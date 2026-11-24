@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a27fc4edf9f61bfe79f833bb098a157c",
+    "content-hash": "81d71aa26a6c22bcddcd4274152a6fab",
     "packages": [
         {
             "name": "brick/math",
@@ -6777,6 +6777,46 @@
             "time": "2026-01-28T22:20:33+00:00"
         },
         {
+            "name": "ilsyaa/lazyui",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/lazyui",
+                "reference": "4a4fb13008b9ca650463eafa16cdafa562d6aab1"
+            },
+            "require": {
+                "livewire/livewire": "^4.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "LazyUI\\LazyServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "LazyUI\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ilsyaa",
+                    "email": "ilsyaa@proton.me",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Beautifully designed components that you can copy and paste into your apps. Accessible. Customizable. Open Source.",
+            "homepage": "https://github.com/ilsyaa/lazyui",
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "jean85/pretty-package-versions",
             "version": "2.1.1",
             "source": {
@@ -10454,7 +10494,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "ilsyaa/lazyui": 20
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
