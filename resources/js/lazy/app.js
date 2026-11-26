@@ -1,58 +1,10 @@
-// LazyUI Core Interactions (Navigation Drawer & Color Scheme Toggle)
+// LazyUI Core Interactions (Theme Toggle delegation & Navigation Drawer)
 
 (() => {
-    const STORAGE_KEY = 'color-scheme';
-
-    function getSystemScheme() {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-
-    function applyColorScheme(value) {
-        const meta = document.querySelector('meta[name="color-scheme"]');
-        if (meta) {
-            meta.content = value ?? 'light dark';
-        }
-    }
-
-    function toggleColorScheme() {
-        let stored = null;
-        try {
-            stored = localStorage.getItem(STORAGE_KEY);
-        } catch {
-            // Storage unavailable
-        }
-
-        const system = getSystemScheme();
-        const current = stored === 'light' || stored === 'dark' ? stored : system;
-        const target = current === 'dark' ? 'light' : 'dark';
-
-        if (target === system) {
-            try {
-                localStorage.removeItem(STORAGE_KEY);
-            } catch {
-                // Storage unavailable
-            }
-            applyColorScheme('light dark');
-        } else {
-            try {
-                localStorage.setItem(STORAGE_KEY, target);
-            } catch {
-                // Storage unavailable
-            }
-            applyColorScheme(target);
-        }
-    }
-
-    window.addEventListener('storage', (event) => {
-        if (event.key === STORAGE_KEY) {
-            applyColorScheme(event.newValue ?? 'light dark');
-        }
-    });
-
     document.addEventListener('click', (event) => {
         const themeTrigger = event.target.closest('[data-lazy-theme-toggle]');
-        if (themeTrigger) {
-            toggleColorScheme();
+        if (themeTrigger && window.LazySettings) {
+            window.LazySettings.setTheme('toggle');
         }
     });
 
