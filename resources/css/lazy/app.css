@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@source "../../views";
+
+@custom-variant dark (&:where(.dark, .dark *), :root:has(> head > meta[name="color-scheme"][content="dark"]) &);
+
+:root {
+    color-scheme: light dark;
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
+    }
+
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+        color-scheme: light;
+    }
+
+    --bg-sidebar: light-dark(#f5f5f4, #0a0a0a);
+    --bg-canvas: light-dark(#fafafa, #111111);
+    --bg-card: light-dark(#ffffff, #1a1a18);
+    --bg-elevated: light-dark(#f0f0ee, #232320);
+    --border-subtle: light-dark(#e5e5e2, #262624);
+
+    --text-primary: light-dark(#09090b, #f4f4f2);
+    --text-secondary: light-dark(#71717a, #a1a19e);
+    --text-muted: light-dark(#a1a1aa, #63635e);
+
+    --accent-primary: light-dark(#18181b, #fafafa);
+    --accent-primary-text: light-dark(#fafafa, #0a0a0a);
+
+    --status-success: light-dark(#10b981, #34d399);
+    --status-warning: light-dark(#f59e0b, #fbbf24);
+    --status-danger: light-dark(#ef4444, #f87171);
+}
+
+@theme inline {
+    --color-sidebar: var(--bg-sidebar);
+    --color-canvas: var(--bg-canvas);
+    --color-card: var(--bg-card);
+    --color-elevated: var(--bg-elevated);
+    --color-subtle: var(--border-subtle);
+    --color-primary: var(--text-primary);
+    --color-secondary: var(--text-secondary);
+    --color-muted: var(--text-muted);
+    --color-accent: var(--accent-primary);
+    --color-accent-foreground: var(--accent-primary-text);
+    --color-success: var(--status-success);
+    --color-warning: var(--status-warning);
+    --color-danger: var(--status-danger);
+}
+
+/* Mobile Navigation Drawer (native <dialog> + scroll-snap) */
+.lazy-drawer {
+    --drawer-width: min(18rem, 82dvw, 100dvw - 24px);
+    --drawer-backdrop: 0;
+
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    overflow: visible;
+}
+
+.lazy-drawer::backdrop {
+    background: #000;
+    opacity: calc(var(--drawer-backdrop) * 0.6);
+}
+
+.lazy-drawer-scroller {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--drawer-width) 100%;
+    overflow-x: scroll;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .lazy-drawer-scroller {
+        scroll-behavior: smooth;
+    }
+}
+
+.lazy-drawer-scroller::after {
+    content: "";
+    scroll-snap-align: end;
+    scroll-initial-target: nearest;
+}
+
+.lazy-drawer-sheet {
+    height: 100svh;
+    overflow-y: auto;
+    scroll-snap-align: start;
+    scrollbar-width: none;
+}
+
+@supports (animation-timeline: scroll()) {
+    .lazy-drawer {
+        timeline-scope: --lazy-drawer-fade;
+        animation: lazy-drawer-backdrop-fade linear both;
+        animation-timeline: --lazy-drawer-fade;
+    }
+
+    .lazy-drawer-scroller {
+        scroll-timeline: --lazy-drawer-fade x;
+    }
+
+    @property --drawer-backdrop {
+        syntax: "<number>";
+        inherits: true;
+        initial-value: 0;
+    }
+
+    @keyframes lazy-drawer-backdrop-fade {
+        0% {
+            --drawer-backdrop: 1;
+        }
+        100% {
+            --drawer-backdrop: 0;
+        }
+    }
+}
