@@ -102,11 +102,11 @@
         </x-lazy::layout.nav>
     </div>
 
-    {{-- Bottom Utility & User Profile --}}
+    {{-- Bottom Utility & Interactive Profile Menu --}}
     <div class="space-y-1 p-3">
         <button
             type="button"
-            data-lazy-settings-open
+            data-lazy-sheet-open="lazy-settings-sheet"
             class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-secondary transition-colors hover:bg-elevated/60 hover:text-primary"
         >
             <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
@@ -116,24 +116,88 @@
             <span>Settings</span>
         </button>
 
-        <div class="flex items-center justify-between rounded-lg px-2 py-1.5">
-            <div class="flex items-center gap-2.5 truncate">
-                <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-medium text-primary">
-                    AD
-                </span>
-                <span class="truncate text-sm font-medium text-primary">Administrator</span>
+        <div class="relative" data-lazy-profile>
+            {{-- Drop-up Profile Menu --}}
+            <div
+                id="lazy-profile-menu"
+                role="menu"
+                hidden
+                class="lazy-surface absolute right-0 bottom-full left-0 z-20 mb-2 rounded-xl bg-card p-1.5"
+            >
+                <div class="px-2.5 py-2">
+                    <p class="truncate text-sm font-medium text-primary">Administrator</p>
+                    <p class="truncate text-xs text-muted">admin@example.com</p>
+                </div>
+
+                <div class="my-1 h-px bg-subtle"></div>
+
+                <a
+                    href="#"
+                    role="menuitem"
+                    class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-secondary transition-colors hover:bg-elevated/70 hover:text-primary"
+                >
+                    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="12" cy="9" r="3" />
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M17.9696 20C17.8105 17.1085 16.9252 15 12.0004 15C7.0757 15 6.1904 17.1085 6.03125 20" />
+                    </svg>
+                    <span>Account</span>
+                </a>
+
+                <button
+                    type="button"
+                    role="menuitem"
+                    data-lazy-sheet-open="lazy-settings-sheet"
+                    class="flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm text-secondary transition-colors hover:bg-elevated/70 hover:text-primary"
+                >
+                    <span class="flex items-center gap-2.5">
+                        <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
+                            <circle cx="12" cy="12" r="5" />
+                            <path d="M12 2V4M12 20V22M4 12L2 12M22 12L20 12M19.7773 4.22217L17.5553 6.25375M4.22266 4.22217L6.44467 6.25375M6.44531 17.5557L4.22309 19.7779M19.7773 19.7778L17.5553 17.5555" />
+                        </svg>
+                        <span>Appearance</span>
+                    </span>
+                    <kbd class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-muted">⌃D</kbd>
+                </button>
+
+                <div class="my-1 h-px bg-subtle"></div>
+
+                <a
+                    href="#"
+                    role="menuitem"
+                    class="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-danger transition-colors hover:bg-danger/10"
+                >
+                    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
+                        <path d="M9.00195 7C9.01406 4.82497 9.11051 3.64706 9.87889 2.87868C10.7576 2 12.1718 2 15.0002 2L16.0002 2C18.8286 2 20.2429 2 21.1215 2.87868C22.0002 3.75736 22.0002 5.17157 22.0002 8L22.0002 16C22.0002 18.8284 22.0002 20.2426 21.1215 21.1213C20.2429 22 18.8286 22 16.0002 22H15.0002C12.1718 22 10.7576 22 9.87889 21.1213C9.11051 20.3529 9.01406 19.175 9.00195 17" />
+                        <path stroke-linejoin="round" d="M15 12L2 12M5.5 15L2 12L5.5 9" />
+                    </svg>
+                    <span>Log out</span>
+                </a>
             </div>
 
+            {{-- Profile Trigger --}}
             <button
                 type="button"
-                onclick="window.LazySettings?.setTheme('toggle')"
-                title="Toggle theme (Ctrl + D)"
-                aria-label="Toggle theme"
-                class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-secondary transition-colors hover:bg-elevated hover:text-primary"
+                data-lazy-profile-toggle
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="lazy-profile-menu"
+                class="flex w-full items-center justify-between gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-elevated/70"
             >
-                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
-                    <circle cx="12" cy="12" r="5" />
-                    <path d="M12 2V4M12 20V22M4 12L2 12M22 12L20 12M19.7773 4.22217L17.5553 6.25375M4.22266 4.22217L6.44467 6.25375M6.44531 17.5557L4.22309 19.7779M19.7773 19.7778L17.5553 17.5555" />
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <span class="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-semibold text-primary">
+                        AD
+                        <span class="absolute right-0 bottom-0 size-2 rounded-full bg-success ring-2 ring-sidebar"></span>
+                    </span>
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-medium leading-tight text-primary">Administrator</p>
+                        <p class="truncate text-xs leading-tight text-muted">admin@example.com</p>
+                    </div>
+                </div>
+
+                <svg class="size-4 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m7 15 5 5 5-5" />
+                    <path d="m7 9 5-5 5 5" />
                 </svg>
             </button>
         </div>

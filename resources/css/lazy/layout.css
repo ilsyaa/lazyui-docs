@@ -29,4 +29,66 @@
     .lazy-nav-collapse::details-content {
         transition: block-size 0.2s ease, content-visibility 0.2s allow-discrete;
     }
+
+    /* Sheet slide-in/out transitions (<dialog data-lazy-sheet>) */
+    .lazy-sheet {
+        transition: transform 0.22s ease, opacity 0.22s ease, display 0.22s allow-discrete, overlay 0.22s allow-discrete;
+        opacity: 0;
+    }
+
+    .lazy-sheet[data-side="right"] {
+        transform: translateX(100%);
+    }
+
+    .lazy-sheet[data-side="left"] {
+        transform: translateX(-100%);
+    }
+
+    .lazy-sheet[data-side="top"] {
+        transform: translateY(-100%);
+    }
+
+    .lazy-sheet[data-side="bottom"] {
+        transform: translateY(100%);
+    }
+
+    .lazy-sheet[open] {
+        opacity: 1;
+        transform: translate(0, 0);
+    }
+
+    .lazy-sheet::backdrop {
+        transition: opacity 0.22s ease, display 0.22s allow-discrete, overlay 0.22s allow-discrete;
+        opacity: 0;
+    }
+
+    .lazy-sheet[open]::backdrop {
+        opacity: 1;
+    }
+
+    @starting-style {
+        .lazy-sheet[open] {
+            opacity: 0;
+        }
+
+        .lazy-sheet[open][data-side="right"] {
+            transform: translateX(100%);
+        }
+
+        .lazy-sheet[open][data-side="left"] {
+            transform: translateX(-100%);
+        }
+
+        .lazy-sheet[open][data-side="top"] {
+            transform: translateY(-100%);
+        }
+
+        .lazy-sheet[open][data-side="bottom"] {
+            transform: translateY(100%);
+        }
+
+        .lazy-sheet[open]::backdrop {
+            opacity: 0;
+        }
+    }
 }
