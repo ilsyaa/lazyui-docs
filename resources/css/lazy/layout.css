@@ -1,0 +1,23 @@
+/* Collapsible navigation group (<details> / ::details-content) */
+.lazy-nav-collapse > summary::-webkit-details-marker {
+    display: none;
+}
+
+.lazy-nav-collapse::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+}
+
+.lazy-nav-collapse:not([open])::details-content {
+    block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .lazy-nav-collapse::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.2s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+    }
+}
