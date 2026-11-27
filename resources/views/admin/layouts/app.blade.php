@@ -81,10 +81,10 @@
             </div>
         </dialog>
 
-        {{-- Inset Rounded Content Panel --}}
-        <div class="flex min-h-0 min-w-0 flex-1 px-2 pb-2 lg:py-2 lg:pr-2 lg:pl-0">
-            <main class="min-w-0 flex-1 overflow-y-auto rounded-2xl bg-canvas">
-                <div class="w-full px-6 py-6 lg:px-10 lg:py-8">
+        {{-- Inset Rounded Content Panel (full-bleed on mobile, inset on desktop) --}}
+        <div class="flex min-h-0 min-w-0 flex-1 lg:py-2 lg:pr-2">
+            <main class="min-w-0 flex-1 overflow-y-auto bg-canvas lg:rounded-2xl">
+                <div class="w-full px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
                     @yield('content')
                     {{ $slot ?? '' }}
                 </div>
