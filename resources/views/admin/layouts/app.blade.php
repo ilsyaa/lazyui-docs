@@ -19,11 +19,11 @@
         <header class="flex h-14 shrink-0 items-center justify-between bg-sidebar px-4 lg:hidden">
             <div class="flex items-center gap-3">
                 <button
-                    id="lazy-drawer-open"
+                    id="lazy-sidebar-open"
                     type="button"
                     aria-label="Open navigation"
                     aria-expanded="false"
-                    aria-controls="lazy-mobile-drawer"
+                    aria-controls="lazy-sidebar"
                     class="inline-flex size-8 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-elevated hover:text-primary"
                 >
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -48,38 +48,21 @@
             </button>
         </header>
 
-        {{-- Desktop Sidebar --}}
-        <aside class="hidden w-64 shrink-0 flex-col bg-sidebar lg:flex">
+        {{-- Mobile Backdrop --}}
+        <div
+            id="lazy-sidebar-backdrop"
+            hidden
+            aria-hidden="true"
+            class="fixed inset-0 z-40 bg-black/50 transition-opacity duration-200 lg:hidden"
+        ></div>
+
+        {{-- Unified Responsive Sidebar (Drawer on mobile, static sidebar on desktop) --}}
+        <aside
+            id="lazy-sidebar"
+            class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[82vw] shrink-0 -translate-x-full flex-col bg-sidebar transition-transform duration-200 ease-out data-open:translate-x-0 lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:transition-none"
+        >
             @include('admin.layouts.sidebar')
         </aside>
-
-        {{-- Mobile Navigation Drawer --}}
-        <dialog
-            id="lazy-mobile-drawer"
-            aria-label="Navigation drawer"
-            class="fixed inset-0 m-0 h-dvh max-h-none w-72 max-w-[82vw] border-0 bg-sidebar p-0 text-primary backdrop:bg-black/60 lg:hidden"
-        >
-            <div class="flex h-full flex-col">
-                <div class="flex h-14 shrink-0 items-center justify-between px-4">
-                    <span class="text-sm font-semibold text-primary">{{ ucfirst('admin') }}</span>
-                    <button
-                        id="lazy-drawer-close"
-                        type="button"
-                        autofocus
-                        aria-label="Close navigation"
-                        class="inline-flex size-8 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-elevated hover:text-primary"
-                    >
-                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M18 6 6 18" />
-                            <path d="m6 6 12 12" />
-                        </svg>
-                    </button>
-                </div>
-                <div class="flex min-h-0 flex-1 flex-col">
-                    @include('admin.layouts.sidebar')
-                </div>
-            </div>
-        </dialog>
 
         {{-- Inset Rounded Content Panel (full-bleed on mobile, inset on desktop) --}}
         <div class="flex min-h-0 min-w-0 flex-1 lg:py-2 lg:pr-2">
