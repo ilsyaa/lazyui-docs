@@ -1,6 +1,0 @@
-@import "tailwindcss";
-@import "./theme.css";
-
-@source "../../views/lazy-components";
-
-@custom-variant dark (&:where([theme-mode="dark"], [theme-mode="dark"] *));
