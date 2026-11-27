@@ -92,6 +92,8 @@
         </div>
     </div>
 
+    @include('admin.layouts.settings-sheet')
+
     @stack('scripts')
 </body>
 </html>

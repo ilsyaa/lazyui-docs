@@ -7,6 +7,7 @@
 
 const LazySettings = {
     defaultMode: window.defaultMode || 'auto',
+    defaultStyle: window.defaultStyle || 'shadow',
     defaultAccent: window.defaultAccent || 'emerald',
     defaultFont: window.defaultFont || 'inter',
     htmlElement: document.documentElement,
@@ -14,6 +15,7 @@ const LazySettings = {
     eventKey: window.eventKey || 'lazy-settings',
     autoInit() {
         this.setTheme(this._get('themeMode') || this.defaultMode, false, false);
+        this.setStyle(this._get('themeStyle') || this.defaultStyle, false, false);
         this.setAccent(this._get('themeAccent') || this.defaultAccent, false, false);
         this.setFont(this._get('themeFont') || this.defaultFont, false, false);
         this.sentEvent(true);
@@ -23,6 +25,7 @@ const LazySettings = {
     */
     resetAppearance() {
         this.setTheme(this.defaultMode, true, false);
+        this.setStyle(this.defaultStyle, true, false);
         this.setFont(this.defaultFont, true, false);
         this.setAccent(this.defaultAccent, true, false);
         this.sentEvent(true);
@@ -54,6 +57,16 @@ const LazySettings = {
         if (saveInStore) this._setLocalStorage('themeMode', original);
         this.sentEvent(dispatchEvent);
     },
+    /*
+        style: 'shadow', 'border', 'flat'
+    */
+    setStyle(style = 'shadow', saveInStore = true, dispatchEvent = true) {
+        const themeStyle = ['shadow', 'border', 'flat'].includes(style) ? style : this.defaultStyle;
+        this.htmlElement.setAttribute('theme-style', themeStyle);
+        this.DOMSettings({ themeStyle });
+        if (saveInStore) this._setLocalStorage('themeStyle', themeStyle);
+        this.sentEvent(dispatchEvent);
+    },
     setAccent(accent, saveInStore = true, dispatchEvent = true) {
         const themeAccent = accent;
         this.htmlElement.setAttribute('theme-accent', themeAccent);
@@ -78,6 +91,20 @@ const LazySettings = {
                     const autoInput = setting.querySelector('#appearance-auto input[type="checkbox"]');
                     if (toggleInput) toggleInput.checked = e.themeMode === 'dark';
                     if (autoInput) autoInput.checked = e.themeMode === 'auto';
+
+                    setting.querySelectorAll('[data-theme-mode]').forEach((el) => {
+                        const isActive = el.getAttribute('data-theme-mode') === e.themeMode;
+                        el.setAttribute('aria-pressed', String(isActive));
+                        el.toggleAttribute('data-active', isActive);
+                    });
+                }
+
+                if (e?.themeStyle) {
+                    setting.querySelectorAll('[data-theme-style]').forEach((el) => {
+                        const isActive = el.getAttribute('data-theme-style') === e.themeStyle;
+                        el.setAttribute('aria-pressed', String(isActive));
+                        el.toggleAttribute('data-active', isActive);
+                    });
                 }
 
                 if (e?.themeAccent) {

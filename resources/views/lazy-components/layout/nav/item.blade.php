@@ -15,7 +15,7 @@
 >
     <span class="flex min-w-0 items-center gap-2.5">
         @isset($icon)
-            <span @class(['shrink-0', 'text-primary' => $active, 'text-secondary' => ! $active])>
+            <span @class(['inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-full', 'text-primary' => $active, 'text-secondary' => ! $active])>
                 {{ $icon }}
             </span>
         @endisset

@@ -14,7 +14,7 @@
         <summary class="flex cursor-pointer list-none items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm text-secondary transition-colors select-none hover:bg-elevated/60 hover:text-primary">
             <span class="flex min-w-0 items-center gap-2.5">
                 @isset($icon)
-                    <span class="shrink-0 text-secondary group-hover/nav-group:text-primary">{{ $icon }}</span>
+                    <span class="inline-flex size-4 shrink-0 items-center justify-center text-secondary group-hover/nav-group:text-primary [&>svg]:size-full">{{ $icon }}</span>
                 @endisset
 
                 <span class="truncate font-medium">{{ $label }}</span>
@@ -25,12 +25,12 @@
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2"
+                stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 aria-hidden="true"
             >
-                <path d="m6 9 6 6 6-6" />
+                <path d="M19 9L12 15L5 9" />
             </svg>
         </summary>
 

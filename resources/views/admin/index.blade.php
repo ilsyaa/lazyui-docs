@@ -17,7 +17,7 @@
         <div class="flex items-center gap-2">
             <button
                 type="button"
-                class="inline-flex items-center justify-center rounded-lg bg-elevated px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-elevated/80"
+                class="lazy-control inline-flex items-center justify-center rounded-lg bg-elevated px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-elevated/80"
             >
                 Export
             </button>
@@ -30,11 +30,11 @@
         </div>
     </div>
 
-    {{-- Simple Flat Card (pure surface separation) --}}
-    <section class="rounded-2xl bg-card p-6">
+    {{-- Adaptive Surface Card (shadow / border / flat) --}}
+    <section class="lazy-surface rounded-2xl bg-card p-6">
         <h2 class="text-base font-semibold text-primary">Welcome to {{ ucfirst('admin') }}</h2>
         <p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-secondary">
-            Ini adalah halaman starter minimalis modern dengan pemisahan permukaan tanpa banyak border. Tekan <kbd class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">Ctrl + D</kbd> untuk ganti tema.
+            Buka <strong class="font-medium text-primary">Settings</strong> di sidebar untuk mengganti tema (Light / Dark / Auto) dan gaya permukaan (Shadow / Border / Flat), atau tekan <kbd class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">Ctrl + D</kbd>.
         </p>
 
         <div class="mt-5 flex flex-wrap items-center gap-2.5">
@@ -46,7 +46,7 @@
             </button>
             <button
                 type="button"
-                class="inline-flex items-center justify-center rounded-lg bg-elevated px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-elevated/80"
+                class="lazy-control inline-flex items-center justify-center rounded-lg bg-elevated px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-elevated/80"
             >
                 Secondary Button
             </button>
