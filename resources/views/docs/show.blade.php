@@ -69,6 +69,47 @@
                     <p class="text-sm text-secondary">Konten preview sheet bawah.</p>
                 </x-lazy::sheet>
             </section>
+        @elseif ($doc['slug'] === 'button')
+            <section class="lazy-surface mb-8 space-y-5 rounded-2xl bg-card p-6">
+                <div>
+                    <h2 class="text-sm font-semibold text-primary">Live Preview</h2>
+                    <p class="mt-1 text-xs text-secondary">Varian, ukuran, ikon, loading state, dan button group.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-lazy::button>Primary</x-lazy::button>
+                    <x-lazy::button variant="secondary">Secondary</x-lazy::button>
+                    <x-lazy::button variant="outline">Outline</x-lazy::button>
+                    <x-lazy::button variant="ghost">Ghost</x-lazy::button>
+                    <x-lazy::button variant="danger">Danger</x-lazy::button>
+                    <x-lazy::button variant="success">Success</x-lazy::button>
+                    <x-lazy::button variant="warning">Warning</x-lazy::button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-lazy::button size="xs" variant="secondary">Extra Small</x-lazy::button>
+                    <x-lazy::button size="sm" variant="secondary">Small</x-lazy::button>
+                    <x-lazy::button size="md" variant="secondary">Medium</x-lazy::button>
+                    <x-lazy::button size="lg" variant="secondary">Large</x-lazy::button>
+                    <x-lazy::button shape="pill">Pill</x-lazy::button>
+                    <x-lazy::button :loading="true">Loading</x-lazy::button>
+                    <x-lazy::button variant="secondary" square aria-label="Add">
+                        <x-slot:icon>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                        </x-slot:icon>
+                    </x-lazy::button>
+                </div>
+
+                <div>
+                    <x-lazy::button.group>
+                        <x-lazy::button variant="secondary" size="sm">Day</x-lazy::button>
+                        <x-lazy::button variant="secondary" size="sm">Week</x-lazy::button>
+                        <x-lazy::button variant="secondary" size="sm">Month</x-lazy::button>
+                    </x-lazy::button.group>
+                </div>
+            </section>
         @endif
 
         {{-- Rendered Markdown Content --}}

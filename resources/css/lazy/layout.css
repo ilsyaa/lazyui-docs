@@ -1,3 +1,10 @@
+@layer base {
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]) {
+        cursor: pointer;
+    }
+}
+
 /* Adaptive Surface & Control Style (controlled by html[theme-style="shadow|border|flat"]) */
 .lazy-surface {
     border: var(--surface-border);
