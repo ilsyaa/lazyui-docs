@@ -2,15 +2,35 @@
     'href' => '#',
     'active' => false,
     'badge' => null,
+    'dot' => null,
+    'disabled' => false,
 ])
 
+@php
+    $dotClass = match ($dot) {
+        true, 'accent' => 'bg-accent',
+        'primary' => 'bg-primary',
+        'success' => 'bg-success',
+        'warning' => 'bg-warning',
+        'danger' => 'bg-danger',
+        'info' => 'bg-info',
+        'chart-1' => 'bg-chart-1',
+        'chart-2' => 'bg-chart-2',
+        'chart-3' => 'bg-chart-3',
+        'chart-4' => 'bg-chart-4',
+        'chart-5' => 'bg-chart-5',
+        default => is_string($dot) && $dot !== '' ? $dot : null,
+    };
+@endphp
+
 <a
-    href="{{ $href }}"
-    @if ($active) aria-current="page" @endif
+    @if (! $disabled) href="{{ $href }}" @else aria-disabled="true" tabindex="-1" @endif
+    @if ($active && ! $disabled) aria-current="page" @endif
     {{ $attributes->class([
         'flex items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
-        'bg-elevated font-medium text-primary' => $active,
-        'text-secondary hover:bg-elevated/60 hover:text-primary' => ! $active,
+        'pointer-events-none opacity-45 select-none text-muted' => $disabled,
+        'bg-elevated font-medium text-primary' => $active && ! $disabled,
+        'text-secondary hover:bg-elevated/60 hover:text-primary' => ! $active && ! $disabled,
     ]) }}
 >
     <span class="flex min-w-0 items-center gap-2.5">
@@ -18,14 +38,26 @@
             <span @class(['inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-full', 'text-primary' => $active, 'text-secondary' => ! $active])>
                 {{ $icon }}
             </span>
+        @elseif ($dotClass)
+            <span class="inline-flex size-4 shrink-0 items-center justify-center" aria-hidden="true">
+                <span class="size-2 rounded-full {{ $dotClass }}"></span>
+            </span>
         @endisset
 
         <span class="truncate">{{ $slot }}</span>
     </span>
 
-    @if ($badge !== null)
-        <span class="shrink-0 rounded-md bg-elevated px-1.5 py-0.5 text-xs font-medium text-secondary">
-            {{ $badge }}
+    @if ($badge !== null || (isset($icon) && $dotClass))
+        <span class="flex shrink-0 items-center gap-1.5">
+            @if (isset($icon) && $dotClass)
+                <span class="size-2 rounded-full {{ $dotClass }}" aria-hidden="true"></span>
+            @endif
+
+            @if ($badge !== null)
+                <span class="rounded-md bg-elevated px-1.5 py-0.5 text-xs font-medium text-secondary">
+                    {{ $badge }}
+                </span>
+            @endif
         </span>
     @endif
 </a>

@@ -105,6 +105,31 @@
                     </x-slot:icon>
                     SVG Gallery
                 </x-lazy::layout.nav.item>
+                <x-lazy::layout.nav.item href="#" badge="12">
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="none" stroke="currentColor" stroke-width="1.5" d="m5.67 9.914l3.062-4.143c1.979-2.678 2.969-4.017 3.892-3.734s.923 1.925.923 5.21v.31c0 1.185 0 1.777.379 2.148l.02.02c.387.363 1.003.363 2.236.363c2.22 0 3.329 0 3.704.673l.018.034c.354.683-.289 1.553-1.574 3.29l-3.062 4.144c-1.98 2.678-2.969 4.017-3.892 3.734s-.923-1.925-.923-5.21v-.31c0-1.185 0-1.777-.379-2.148l-.02-.02c-.387-.363-1.003-.363-2.236-.363c-2.22 0-3.329 0-3.703-.673l-.019-.034c-.354-.683.289-1.552 1.574-3.29Z" />
+                        </svg>
+                    </x-slot:icon>
+                    Badge Nav
+                </x-lazy::layout.nav.item>
+                <x-lazy::layout.nav.item href="#" :disabled="true">
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <g fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" d="m18.5 5.5l-13 13" />
+                                <circle cx="12" cy="12" r="10" />
+                            </g>
+                        </svg>
+                    </x-slot:icon>
+                    Disabled Nav
+                </x-lazy::layout.nav.item>
+            </x-lazy::layout.nav.group>
+
+            <x-lazy::layout.nav.group label="Example Dot" variant="label" collapsible open>
+                <x-lazy::layout.nav.item href="#" dot="success">Changelog</x-lazy::layout.nav.item>
+                <x-lazy::layout.nav.item href="#" dot="warning">Roadmap</x-lazy::layout.nav.item>
+                <x-lazy::layout.nav.item href="#" dot="chart-4">Tokens</x-lazy::layout.nav.item>
             </x-lazy::layout.nav.group>
         </x-lazy::layout.nav>
     </div>
