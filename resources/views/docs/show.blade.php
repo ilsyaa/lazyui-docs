@@ -3,7 +3,7 @@
 @section('title', $doc['title'] . ' — LazyUI Docs')
 
 @section('content')
-    <div class="max-w-4xl">
+    <x-lazy::layout.container size="md">
         {{-- Breadcrumb --}}
         <nav aria-label="Breadcrumb" class="mb-2 flex items-center gap-2 text-xs text-secondary">
             <a href="{{ route('docs.index') }}" class="font-medium text-primary hover:underline">Docs</a>
@@ -116,5 +116,5 @@
         <article class="lazy-prose">
             {!! $html !!}
         </article>
-    </div>
+    </x-lazy::layout.container>
 @endsection

@@ -1,7 +1,7 @@
 <div class="flex min-h-0 flex-1 flex-col">
     {{-- Brand --}}
-    <div class="p-3">
-        <a href="{{ route('docs.index') }}" class="flex items-center justify-between rounded-lg px-2 py-1.5 transition-colors hover:bg-elevated">
+    <div class="px-3 pt-3 pb-2">
+        <a href="{{ route('docs.index') }}" class="flex items-center justify-between rounded-lg px-2.5 py-1.5 transition-colors hover:bg-elevated">
             <div class="flex items-center gap-2.5 truncate">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-xs font-bold text-accent-foreground">
                     L
@@ -15,7 +15,7 @@
     {{-- Docs Navigation --}}
     <div class="flex-1 overflow-y-auto px-3 py-2">
         <x-lazy::layout.nav label="Documentation">
-            <x-lazy::layout.nav.group label="Getting Started">
+            <x-lazy::layout.nav.group label="Getting Started" variant="label" collapsible open>
                 <x-lazy::layout.nav.item href="{{ route('docs.index') }}" :active="request()->routeIs('docs.index')">
                     <x-slot:icon>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
@@ -27,7 +27,7 @@
                 </x-lazy::layout.nav.item>
             </x-lazy::layout.nav.group>
 
-            <x-lazy::layout.nav.group label="Components">
+            <x-lazy::layout.nav.group label="Components" variant="label" collapsible open>
                 @foreach ($navigation ?? [] as $category => $items)
                     <x-lazy::layout.nav.group
                         :label="ucfirst($category)"
@@ -52,14 +52,30 @@
                                     </g>
                                 </svg>
                             </x-slot:icon>
-                        @elseif ($category === 'general')
+                        @elseif ($category === 'display')
                             <x-slot:icon>
                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                     <g fill="none" stroke="currentColor" stroke-width="1.5">
-                                        <rect x="2" y="2" width="9" height="9" rx="2.5" />
-                                        <rect x="13" y="2" width="9" height="9" rx="2.5" opacity=".5" />
-                                        <rect x="2" y="13" width="9" height="9" rx="2.5" opacity=".5" />
-                                        <rect x="13" y="13" width="9" height="9" rx="2.5" />
+                                        <path stroke-linecap="round" d="M20 18.415a3 3 0 0 0 .828-.587C22 16.657 22 14.771 22 11s0-5.657-1.172-6.828S17.771 3 14 3h-4C6.229 3 4.343 3 3.172 4.172S2 7.229 2 11s0 5.657 1.172 6.828c.242.243.514.435.828.587" />
+                                        <path d="M9.95 16.05c.93-.93 1.396-1.396 1.97-1.427q.08-.003.159 0c.574.03 1.04.496 1.971 1.427c2.026 2.026 3.039 3.039 2.755 3.913a1.5 1.5 0 0 1-.09.218C16.297 21 14.865 21 12 21s-4.298 0-4.715-.819a1.5 1.5 0 0 1-.09-.218c-.284-.874.729-1.887 2.755-3.913Z" />
+                                    </g>
+                                </svg>
+                            </x-slot:icon>
+                        @elseif ($category === 'input')
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
+                                        <path d="M2 12c0-2.828 0-4.243.879-5.121C3.757 6 5.172 6 8 6h8c2.828 0 4.243 0 5.121.879C22 7.757 22 9.172 22 12s0 4.243-.879 5.121C20.243 18 18.828 18 16 18H8c-2.828 0-4.243 0-5.121-.879C2 16.243 2 14.828 2 12Z" opacity=".5" />
+                                        <path d="M6 9.5v5" />
+                                    </g>
+                                </svg>
+                            </x-slot:icon>
+                        @elseif ($category === 'external')
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5">
+                                        <path d="M21 12c0 4.243 0 6.364-1.318 7.682S16.242 21 12 21s-6.364 0-7.682-1.318S3 16.242 3 12s0-6.364 1.318-7.682S7.758 3 12 3" opacity=".5" />
+                                        <path stroke-linejoin="round" d="M13 11l8-8m0 0h-5.344M21 3v5.344" />
                                     </g>
                                 </svg>
                             </x-slot:icon>
@@ -75,6 +91,21 @@
                     </x-lazy::layout.nav.group>
                 @endforeach
             </x-lazy::layout.nav.group>
+
+            <x-lazy::layout.nav.group label="Other" variant="label" collapsible open>
+                <x-lazy::layout.nav.item href="#">
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <g fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="2" y="3" width="20" height="18" rx="4" opacity=".5" />
+                                <circle cx="8.5" cy="8.5" r="1.5" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m22 15l-4.586-4.586a2 2 0 0 0-2.828 0L7 18" />
+                            </g>
+                        </svg>
+                    </x-slot:icon>
+                    SVG Gallery
+                </x-lazy::layout.nav.item>
+            </x-lazy::layout.nav.group>
         </x-lazy::layout.nav>
     </div>
 
@@ -83,7 +114,7 @@
         <button
             type="button"
             data-lazy-sheet-open="lazy-settings-sheet"
-            class="flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-sm text-secondary transition-colors hover:bg-elevated/60 hover:text-primary"
+            class="flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-secondary transition-colors hover:bg-elevated/60 hover:text-primary"
         >
             <span class="flex items-center gap-2.5">
                 <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">

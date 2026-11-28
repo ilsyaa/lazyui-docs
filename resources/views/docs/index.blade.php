@@ -3,7 +3,7 @@
 @section('title', 'LazyUI Documentation')
 
 @section('content')
-    <div class="max-w-4xl">
+    <x-lazy::layout.container size="md">
         <nav aria-label="Breadcrumb" class="mb-2 flex items-center gap-2 text-xs text-secondary">
             <span class="font-medium text-primary">LazyUI</span>
             <span class="text-muted">/</span>
@@ -29,6 +29,7 @@
 
         <div class="space-y-8">
             @foreach ($navigation as $category => $items)
+                @continue($items === [])
                 <section>
                     <h2 class="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">{{ ucfirst($category) }}</h2>
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -52,5 +53,5 @@
                 </section>
             @endforeach
         </div>
-    </div>
+    </x-lazy::layout.container>
 @endsection

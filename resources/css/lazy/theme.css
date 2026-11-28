@@ -24,9 +24,9 @@
     --scrollbar-track: transparent;
 
     /* Text Hierarchy */
-    --text-primary: light-dark(var(--color-zinc-800), var(--color-white));
-    --text-secondary: light-dark(var(--color-zinc-500), var(--color-zinc-400));
-    --text-muted: light-dark(var(--color-zinc-400), var(--color-zinc-500));
+    --text-primary: light-dark(var(--color-zinc-900), var(--color-zinc-50));
+    --text-secondary: light-dark(var(--color-zinc-600), var(--color-zinc-300));
+    --text-muted: light-dark(var(--color-zinc-500), var(--color-zinc-400));
 
     /* Action / Brand (Flux UI 3-token accent) */
     --accent-primary: light-dark(var(--color-zinc-800), var(--color-white));

@@ -8,12 +8,12 @@
     href="{{ $href }}"
     @if ($active) aria-current="page" @endif
     {{ $attributes->class([
-        'flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors',
+        'flex items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
         'bg-elevated font-medium text-primary' => $active,
         'text-secondary hover:bg-elevated/60 hover:text-primary' => ! $active,
     ]) }}
 >
-    <span class="flex min-w-0 items-center gap-2">
+    <span class="flex min-w-0 items-center gap-2.5">
         @isset($icon)
             <span @class(['inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-full', 'text-primary' => $active, 'text-secondary' => ! $active])>
                 {{ $icon }}

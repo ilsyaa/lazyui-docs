@@ -48,6 +48,14 @@ class DocsController extends Controller
             return [];
         }
 
+        $ordered = [
+            'display' => [],
+            'input' => [],
+            'layout' => [],
+            'overlay' => [],
+            'external' => [],
+        ];
+
         $grouped = [];
 
         foreach (File::directories($docsDir) as $categoryDir) {
@@ -74,9 +82,7 @@ class DocsController extends Controller
             }
         }
 
-        ksort($grouped);
-
-        return $grouped;
+        return array_merge($ordered, $grouped);
     }
 
     /**

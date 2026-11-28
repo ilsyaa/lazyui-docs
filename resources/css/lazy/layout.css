@@ -27,6 +27,10 @@
 }
 
 /* Lock scrollable app shell containers when an overlay holds scroll lock */
+main {
+    scrollbar-gutter: stable;
+}
+
 html[data-lazy-scroll-locked] main {
     overflow: hidden;
 }
