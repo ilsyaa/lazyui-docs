@@ -13,7 +13,7 @@
     $isDisabled = $disabled || $loading;
 
     $variantClass = match ($variant) {
-        'secondary' => 'lazy-control bg-elevated text-primary hover:bg-elevated/80',
+        'secondary' => 'bg-elevated text-primary hover:bg-elevated/80',
         'outline' => 'border border-strong bg-transparent text-primary hover:bg-elevated/60',
         'ghost' => 'bg-transparent text-secondary hover:bg-elevated/70 hover:text-primary',
         'danger' => 'bg-danger text-white hover:opacity-90',

@@ -36,26 +36,26 @@
                 <p class="mt-1 text-xs text-secondary">Klik tombol di bawah untuk mencoba animasi &amp; posisi sheet secara langsung.</p>
 
                 <div class="mt-4 flex flex-wrap gap-2">
-                    <button type="button" data-lazy-sheet-open="docs-sheet-right" class="rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-accent-foreground">Right</button>
-                    <button type="button" data-lazy-sheet-open="docs-sheet-left" class="lazy-control rounded-lg bg-elevated px-3.5 py-2 text-sm font-medium text-primary">Left</button>
-                    <button type="button" data-lazy-sheet-open="docs-sheet-top" class="lazy-control rounded-lg bg-elevated px-3.5 py-2 text-sm font-medium text-primary">Top</button>
-                    <button type="button" data-lazy-sheet-open="docs-sheet-bottom" class="lazy-control rounded-lg bg-elevated px-3.5 py-2 text-sm font-medium text-primary">Bottom</button>
+                    <x-lazy::button data-lazy-sheet-open="docs-sheet-right">Right</x-lazy::button>
+                    <x-lazy::button variant="secondary" data-lazy-sheet-open="docs-sheet-left">Left</x-lazy::button>
+                    <x-lazy::button variant="secondary" data-lazy-sheet-open="docs-sheet-top">Top</x-lazy::button>
+                    <x-lazy::button variant="secondary" data-lazy-sheet-open="docs-sheet-bottom">Bottom</x-lazy::button>
                 </div>
 
                 <x-lazy::sheet id="docs-sheet-right" title="Right Sheet" description="Floating sheet from the right edge." side="right" size="md">
                     <p class="text-sm text-secondary">Konten preview sheet kanan. Coba buka sheet kedua di atasnya untuk menguji stack levelling &amp; tombol Esc.</p>
                     <div class="mt-4">
-                        <button type="button" data-lazy-sheet-open="docs-sheet-nested" class="lazy-control rounded-lg bg-elevated px-3.5 py-2 text-sm font-medium text-primary">
+                        <x-lazy::button variant="secondary" data-lazy-sheet-open="docs-sheet-nested">
                             Open Stacked Sheet (Level 2)
-                        </button>
+                        </x-lazy::button>
                     </div>
                 </x-lazy::sheet>
                 <x-lazy::sheet id="docs-sheet-nested" title="Stacked Sheet (Level 2)" description="Tekan Esc untuk menutup sheet ini saja tanpa menutup sheet di bawahnya." side="right" size="sm">
                     <p class="text-sm text-secondary">Sheet ini berada di level 2. Cek <code>LazySheet.active()</code> di console browser.</p>
                     <x-slot:footer>
                         <div class="flex justify-end gap-2">
-                            <button type="button" onclick="window.LazySheet?.closeAll()" class="lazy-control rounded-lg bg-elevated px-3 py-1.5 text-xs font-medium text-primary">Close All</button>
-                            <button type="button" data-lazy-sheet-close class="rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground">Close Top</button>
+                            <x-lazy::button variant="secondary" size="sm" onclick="window.LazySheet?.closeAll()">Close All</x-lazy::button>
+                            <x-lazy::button size="sm" data-lazy-sheet-close>Close Top</x-lazy::button>
                         </div>
                     </x-slot:footer>
                 </x-lazy::sheet>

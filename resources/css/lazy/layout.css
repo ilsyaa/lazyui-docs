@@ -16,6 +16,16 @@
     box-shadow: var(--control-shadow);
 }
 
+.lazy-main {
+    box-shadow: var(--main-shadow);
+}
+
+@media (min-width: 64rem) {
+    .lazy-main {
+        border-left: var(--surface-border);
+    }
+}
+
 /* Lock scrollable app shell containers when an overlay holds scroll lock */
 html[data-lazy-scroll-locked] main {
     overflow: hidden;
