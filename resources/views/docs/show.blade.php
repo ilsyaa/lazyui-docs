@@ -6,7 +6,7 @@
     <x-lazy::layout.container size="md">
         {{-- Breadcrumb --}}
         <nav aria-label="Breadcrumb" class="mb-2 flex items-center gap-2 text-xs text-secondary">
-            <a href="{{ route('docs.index') }}" class="font-medium text-primary hover:underline">Docs</a>
+            <a href="{{ route('docs.index') }}" wire:navigate class="font-medium text-primary hover:underline">Docs</a>
             <span class="text-muted">/</span>
             <span>{{ $doc['category'] }}</span>
             <span class="text-muted">/</span>

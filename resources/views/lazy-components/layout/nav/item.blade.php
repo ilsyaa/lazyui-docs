@@ -4,6 +4,7 @@
     'badge' => null,
     'dot' => null,
     'disabled' => false,
+    'navigate' => false,
 ])
 
 @php
@@ -25,6 +26,7 @@
 
 <a
     @if (! $disabled) href="{{ $href }}" @else aria-disabled="true" tabindex="-1" @endif
+    @if ($navigate && ! $disabled) wire:navigate @endif
     @if ($active && ! $disabled) aria-current="page" @endif
     {{ $attributes->class([
         'flex items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors',

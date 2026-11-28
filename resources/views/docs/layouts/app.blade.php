@@ -8,7 +8,7 @@
 
     <title>@yield('title', ucfirst('docs') . ' — ' . config('app.name', 'Laravel'))</title>
 
-    <script src="{{ asset('assets/lazy/theme.js') }}"></script>
+    <script src="{{ asset('assets/lazy/theme.js') }}" data-navigate-once></script>
 
     @vite(['resources/css/lazy/app.css', 'resources/js/lazy/app.js'])
     @stack('styles')
@@ -75,6 +75,7 @@
 
     @include('docs.layouts.settings-sheet')
 
+    @livewireScripts
     @stack('scripts')
 </body>
 </html>

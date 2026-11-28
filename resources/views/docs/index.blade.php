@@ -36,6 +36,7 @@
                         @foreach ($items as $item)
                             <a
                                 href="{{ $item['url'] }}"
+                                wire:navigate
                                 class="lazy-surface group block rounded-2xl bg-card p-5 transition-transform duration-150 hover:-translate-y-0.5"
                             >
                                 <div class="flex items-center justify-between gap-2">
