@@ -74,8 +74,11 @@ const LazySettings = {
         if (saveInStore) this._setLocalStorage('themeAccent', themeAccent);
         this.sentEvent(dispatchEvent);
     },
-    setFont(font, saveInStore = true, dispatchEvent = true) {
-        const themeFont = font;
+    /*
+        font: 'inter', 'sans', 'mono', 'serif'
+    */
+    setFont(font = 'inter', saveInStore = true, dispatchEvent = true) {
+        const themeFont = ['inter', 'sans', 'mono', 'serif'].includes(font) ? font : this.defaultFont;
         this.htmlElement.setAttribute('theme-font', themeFont);
         this.DOMSettings({ themeFont });
         if (saveInStore) this._setLocalStorage('themeFont', themeFont);
@@ -113,8 +116,11 @@ const LazySettings = {
                 }
 
                 if (e?.themeFont) {
-                    setting.querySelectorAll('[data-fonts] [data-font]').forEach((el) => el.classList.remove('active'));
-                    setting.querySelector('[data-fonts] [data-font="' + e.themeFont + '"]')?.classList.add('active');
+                    setting.querySelectorAll('[data-theme-font]').forEach((el) => {
+                        const isActive = el.getAttribute('data-theme-font') === e.themeFont;
+                        el.setAttribute('aria-pressed', String(isActive));
+                        el.toggleAttribute('data-active', isActive);
+                    });
                 }
             } catch (err) {
                 console.error('DOM Settings Error:', err);
