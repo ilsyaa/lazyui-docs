@@ -64,15 +64,13 @@
             @include('docs.layouts.sidebar')
         </aside>
 
-        {{-- Inset Rounded Content Panel (full-bleed on mobile, inset on desktop) --}}
-        <div class="flex min-h-0 min-w-0 flex-1 lg:py-2 lg:pr-2">
-            <main class="min-w-0 flex-1 overflow-y-auto bg-canvas lg:rounded-2xl">
-                <div class="w-full px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
-                    @yield('content')
-                    {{ $slot ?? '' }}
-                </div>
-            </main>
-        </div>
+        {{-- Main Content Panel --}}
+        <main class="min-h-0 min-w-0 flex-1 overflow-y-auto bg-canvas lg:border-l lg:border-subtle">
+            <div class="w-full px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
+                @yield('content')
+                {{ $slot ?? '' }}
+            </div>
+        </main>
     </div>
 
     @include('docs.layouts.settings-sheet')
