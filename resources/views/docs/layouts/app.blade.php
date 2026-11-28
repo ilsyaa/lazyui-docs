@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="color-scheme" content="light dark">
 
-    <title>@yield('title', ucfirst('admin') . ' — ' . config('app.name', 'Laravel'))</title>
+    <title>@yield('title', ucfirst('docs') . ' — ' . config('app.name', 'Laravel'))</title>
 
     <script src="{{ asset('assets/lazy/theme.js') }}"></script>
 
@@ -32,7 +32,7 @@
                         <line x1="4" x2="20" y1="18" y2="18" />
                     </svg>
                 </button>
-                <span class="text-sm font-semibold text-primary">{{ ucfirst('admin') }}</span>
+                <span class="text-sm font-semibold text-primary">{{ ucfirst('docs') }}</span>
             </div>
 
             <button
@@ -61,7 +61,7 @@
             id="lazy-sidebar"
             class="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[82vw] shrink-0 -translate-x-full flex-col bg-sidebar transition-transform duration-200 ease-out data-open:translate-x-0 lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:transition-none"
         >
-            @include('admin.layouts.sidebar')
+            @include('docs.layouts.sidebar')
         </aside>
 
         {{-- Inset Rounded Content Panel (full-bleed on mobile, inset on desktop) --}}
@@ -75,7 +75,7 @@
         </div>
     </div>
 
-    @include('admin.layouts.settings-sheet')
+    @include('docs.layouts.settings-sheet')
 
     @stack('scripts')
 </body>
