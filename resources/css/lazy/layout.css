@@ -46,7 +46,7 @@ html[data-lazy-scroll-locked] main {
 main::-webkit-scrollbar,
 aside::-webkit-scrollbar,
 .lazy-sheet::-webkit-scrollbar,
-.lazy-prose pre::-webkit-scrollbar {
+pre::-webkit-scrollbar {
     width: 6px;
     height: 6px;
 }
@@ -55,7 +55,7 @@ aside::-webkit-scrollbar,
 main::-webkit-scrollbar-button,
 aside::-webkit-scrollbar-button,
 .lazy-sheet::-webkit-scrollbar-button,
-.lazy-prose pre::-webkit-scrollbar-button {
+pre::-webkit-scrollbar-button {
     display: none;
     width: 0;
     height: 0;
@@ -65,7 +65,7 @@ aside::-webkit-scrollbar-button,
 main::-webkit-scrollbar-track,
 aside::-webkit-scrollbar-track,
 .lazy-sheet::-webkit-scrollbar-track,
-.lazy-prose pre::-webkit-scrollbar-track {
+pre::-webkit-scrollbar-track {
     background: transparent;
 }
 
@@ -73,7 +73,7 @@ aside::-webkit-scrollbar-track,
 main::-webkit-scrollbar-thumb,
 aside::-webkit-scrollbar-thumb,
 .lazy-sheet::-webkit-scrollbar-thumb,
-.lazy-prose pre::-webkit-scrollbar-thumb {
+pre::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: 9999px;
 }
@@ -82,7 +82,7 @@ aside::-webkit-scrollbar-thumb,
 main::-webkit-scrollbar-thumb:hover,
 aside::-webkit-scrollbar-thumb:hover,
 .lazy-sheet::-webkit-scrollbar-thumb:hover,
-.lazy-prose pre::-webkit-scrollbar-thumb:hover {
+pre::-webkit-scrollbar-thumb:hover {
     background: var(--text-secondary);
 }
 
@@ -92,7 +92,7 @@ aside::-webkit-scrollbar-thumb:hover,
     main,
     aside,
     .lazy-sheet,
-    .lazy-prose pre {
+    pre {
         scrollbar-width: thin;
         scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
