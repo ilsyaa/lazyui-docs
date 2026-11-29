@@ -35,6 +35,7 @@
     </details>
 @elseif ($collapsible)
     <details
+        data-lazy-nav-group
         @if ($open) open @endif
         @if ($name) name="{{ $name }}" @endif
         {{ $attributes->merge(['class' => 'lazy-nav-collapse group/nav-group']) }}

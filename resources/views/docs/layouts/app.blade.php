@@ -57,12 +57,14 @@
         ></div>
 
         {{-- Unified Responsive Sidebar (Drawer on mobile, static sidebar on desktop) --}}
-        <aside
-            id="lazy-sidebar"
-            class="fixed inset-y-0 left-0 z-50 flex w-68 max-w-[82vw] shrink-0 -translate-x-full flex-col bg-sidebar transition-transform duration-200 ease-out data-open:translate-x-0 lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:transition-none"
-        >
-            @include('docs.layouts.sidebar')
-        </aside>
+        @persist('lazy-sidebar')
+            <aside
+                id="lazy-sidebar"
+                class="fixed inset-y-0 left-0 z-50 flex w-68 max-w-[82vw] shrink-0 -translate-x-full flex-col bg-sidebar transition-transform duration-200 ease-out data-open:translate-x-0 lg:static lg:z-auto lg:max-w-none lg:translate-x-0 lg:transition-none"
+            >
+                @include('docs.layouts.sidebar')
+            </aside>
+        @endpersist
 
         {{-- Main Content Panel --}}
         <main class="lazy-main min-h-0 min-w-0 flex-1 overflow-y-auto bg-canvas">
