@@ -10,7 +10,7 @@
 
     <script src="{{ asset('assets/lazy/theme.js') }}" data-navigate-once></script>
 
-    @vite(['resources/css/lazy/app.css', 'resources/js/lazy/app.js'])
+    @vite(['resources/css/lazy/app.css', 'resources/js/lazy/app.js', 'resources/js/app.js'])
     @stack('styles')
 </head>
 <body class="bg-sidebar font-sans text-primary antialiased selection:bg-accent selection:text-accent-foreground">
@@ -78,6 +78,37 @@
     @include('docs.layouts.settings-sheet')
 
     @livewireScripts
+    <script data-navigate-once>
+        if (!window.__lazyDocsBound) {
+            window.__lazyDocsBound = true;
+
+            document.addEventListener('click', async (event) => {
+                const target = event.target instanceof Element ? event.target : null;
+                if (!target) return;
+
+                const copyBtn = target.closest('[data-docs-copy]');
+                if (copyBtn) {
+                    const wrap = copyBtn.closest('[data-docs-code-wrap]');
+                    const code = wrap?.querySelector('code')?.textContent || '';
+                    if (!code) return;
+
+                    try {
+                        await navigator.clipboard.writeText(code);
+                        const copyIcon = copyBtn.querySelector('[data-copy-icon]');
+                        const checkIcon = copyBtn.querySelector('[data-check-icon]');
+                        copyIcon?.classList.add('hidden');
+                        checkIcon?.classList.remove('hidden');
+                        setTimeout(() => {
+                            copyIcon?.classList.remove('hidden');
+                            checkIcon?.classList.add('hidden');
+                        }, 1500);
+                    } catch {
+                        // Clipboard unavailable
+                    }
+                }
+            });
+        }
+    </script>
     @stack('scripts')
 </body>
 </html>
