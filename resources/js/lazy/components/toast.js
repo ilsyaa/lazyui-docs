@@ -1,20 +1,22 @@
-// LazyUI Toast Manager (Fluent Handle, Promise, Stack, Pause-on-Hover, Flash & Livewire Interop)
-import { animate, LazyUI, prefersReducedMotion } from '../core/index.js';
+// LazyUI Toast Manager (Status Badges, Swipe-to-Dismiss, FLIP Stack, Fluent Handle & Livewire Interop)
+import { animate, prefersReducedMotion } from '../core/index.js';
 
 let counter = 0;
 const activeToasts = new Map();
 
 const STATUS_ICONS = {
+    default:
+        '<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
     success:
-        '<svg class="size-4 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+        '<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
     danger:
-        '<svg class="size-4 text-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>',
+        '<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
     warning:
-        '<svg class="size-4 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+        '<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/></svg>',
     info:
-        '<svg class="size-4 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+        '<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
     loading:
-        '<svg class="size-4 animate-spin text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
+        '<svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
 };
 
 function ensureContainer() {
@@ -34,7 +36,7 @@ function ensureContainer() {
     container.setAttribute('aria-live', 'polite');
     container.setAttribute('aria-relevant', 'additions text');
     container.className =
-        'lazy-toast-container fixed z-80 pointer-events-none flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2';
+        'lazy-toast-container fixed z-80 pointer-events-none flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2.5';
     document.body.appendChild(container);
     return container;
 }
@@ -65,14 +67,17 @@ function normalizeOptions(input, extra = {}, defaults = {}) {
 
 function renderToastContent(el, opts, id) {
     el.innerHTML = '';
-    el.dataset.variant = opts.variant || 'default';
+    const variant = opts.variant || 'default';
+    el.dataset.variant = variant;
 
-    if (STATUS_ICONS[opts.variant]) {
-        const iconWrap = document.createElement('span');
-        iconWrap.className = 'mt-0.5 inline-flex size-4 shrink-0 items-center justify-center';
-        iconWrap.innerHTML = STATUS_ICONS[opts.variant];
-        el.appendChild(iconWrap);
-    }
+    const hasDesc = Boolean(opts.description);
+    el.classList.toggle('items-center', !hasDesc);
+    el.classList.toggle('items-start', hasDesc);
+
+    const badge = document.createElement('span');
+    badge.className = `lazy-toast-badge ${hasDesc ? 'mt-0.5' : ''} inline-flex size-8 shrink-0 items-center justify-center rounded-xl`;
+    badge.innerHTML = STATUS_ICONS[variant] || STATUS_ICONS.default;
+    el.appendChild(badge);
 
     const body = document.createElement('div');
     body.className = 'min-w-0 flex-1';
@@ -91,21 +96,17 @@ function renderToastContent(el, opts, id) {
         body.appendChild(descEl);
     }
 
+    if (opts.action && opts.action.label && hasDesc) {
+        const actionWrap = document.createElement('div');
+        actionWrap.className = 'mt-2';
+        actionWrap.appendChild(createActionButton(opts.action, id));
+        body.appendChild(actionWrap);
+    }
+
     el.appendChild(body);
 
-    if (opts.action && opts.action.label) {
-        const actionBtn = document.createElement('button');
-        actionBtn.type = 'button';
-        actionBtn.className =
-            'shrink-0 rounded-lg bg-elevated px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-elevated/80';
-        actionBtn.textContent = opts.action.label;
-        actionBtn.addEventListener('click', () => {
-            opts.action.onClick?.(id);
-            if (opts.action.dismiss !== false) {
-                LazyToast.dismiss(id);
-            }
-        });
-        el.appendChild(actionBtn);
+    if (opts.action && opts.action.label && !hasDesc) {
+        el.appendChild(createActionButton(opts.action, id));
     }
 
     if (opts.dismissible !== false) {
@@ -113,7 +114,7 @@ function renderToastContent(el, opts, id) {
         closeBtn.type = 'button';
         closeBtn.setAttribute('aria-label', 'Dismiss');
         closeBtn.className =
-            '-mt-0.5 -mr-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-primary';
+            'lazy-toast-close -mr-1 inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-elevated hover:text-primary';
         closeBtn.innerHTML =
             '<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
         closeBtn.addEventListener('click', () => LazyToast.dismiss(id));
@@ -126,6 +127,56 @@ function renderToastContent(el, opts, id) {
     progressBar.className = 'lazy-toast-progress-bar';
     progress.appendChild(progressBar);
     el.appendChild(progress);
+}
+
+function createActionButton(action, id) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className =
+        'inline-flex shrink-0 items-center rounded-lg bg-elevated px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-elevated/80';
+    btn.textContent = action.label;
+    btn.addEventListener('click', () => {
+        action.onClick?.(id);
+        if (action.dismiss !== false) {
+            LazyToast.dismiss(id);
+        }
+    });
+    return btn;
+}
+
+function attachSwipeDismiss(el, id) {
+    let startX = 0;
+    let deltaX = 0;
+    let dragging = false;
+
+    el.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.target.closest('button, a')) return;
+        startX = e.clientX;
+        deltaX = 0;
+        dragging = true;
+        el.setPointerCapture?.(e.pointerId);
+    });
+
+    el.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        deltaX = e.clientX - startX;
+        el.style.transform = `translateX(${deltaX}px)`;
+        el.style.opacity = String(Math.max(0.25, 1 - Math.abs(deltaX) / 160));
+    });
+
+    const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+
+        if (Math.abs(deltaX) > 72) {
+            LazyToast.dismiss(id);
+        } else {
+            animate(el, { x: [deltaX, 0], opacity: [Number(el.style.opacity) || 1, 1] }, { duration: 0.18, ease: 'easeOut' });
+        }
+    };
+
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
 }
 
 function scheduleTimer(record, duration) {
@@ -262,9 +313,12 @@ export const LazyToast = {
         el.id = id;
         el.setAttribute('role', 'status');
         el.className =
-            'lazy-toast-item lazy-surface pointer-events-auto flex w-full items-start gap-3 rounded-xl bg-card px-4 py-3 text-primary';
+            'lazy-toast-item lazy-surface pointer-events-auto flex items-start gap-3 rounded-2xl p-3.5 text-primary';
 
         renderToastContent(el, opts, id);
+        if (opts.dismissible !== false) {
+            attachSwipeDismiss(el, id);
+        }
 
         const record = {
             id,

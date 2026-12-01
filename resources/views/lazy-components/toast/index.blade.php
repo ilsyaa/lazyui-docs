@@ -36,7 +36,7 @@
     @if ($pauseOnHover) data-pause-on-hover @endif
     aria-live="polite"
     aria-relevant="additions text"
-    {{ $attributes->class(['lazy-toast-container fixed z-80 pointer-events-none flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2']) }}
+    {{ $attributes->class(['lazy-toast-container fixed z-80 pointer-events-none flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2.5']) }}
 >
     @if (! empty($flashToasts))
         <script type="application/json" data-lazy-toast-flash>{!! json_encode($flashToasts, $jsonFlags) !!}</script>

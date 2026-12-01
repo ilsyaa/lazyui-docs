@@ -41,21 +41,32 @@
             @endif
         </header>
 
-        {{-- Install Command Bar --}}
-        <div class="mb-10 space-y-2.5">
-            <p class="text-sm text-secondary">
-                Jalankan perintah ini untuk mem-publish komponen ke
-                <code class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">resources/views/lazy-components</code>.
-            </p>
-            <x-docs.code lang="bash" :code="'php artisan lazy:component ' . $installComponent" />
-        </div>
+        {{-- Install & Initial Setup --}}
+        <section class="mb-10 space-y-4">
+            <div class="space-y-2.5">
+                <h2 class="text-base font-medium text-primary">Instalasi</h2>
+                <p class="text-sm text-secondary">
+                    Jalankan perintah ini untuk mem-publish komponen ke
+                    <code class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">resources/views/lazy-components</code>.
+                </p>
+                <x-docs.code lang="bash" :code="'php artisan lazy:component ' . $installComponent" />
+            </div>
 
-        {{-- Tabbed Live Previews (Preview | Code) --}}
+            @if (! empty($setupHtml))
+                <div class="lazy-prose pt-1">
+                    {!! $setupHtml !!}
+                </div>
+            @endif
+        </section>
+
+        {{-- Live Previews --}}
         @includeIf('docs.previews.' . $doc['slug'])
 
-        {{-- Rendered Markdown Content --}}
-        <article class="lazy-prose">
-            {!! $html !!}
-        </article>
+        {{-- API & Reference --}}
+        @if (trim($html) !== '')
+            <article class="lazy-prose">
+                {!! $html !!}
+            </article>
+        @endif
     </x-lazy::layout.container>
 @endsection

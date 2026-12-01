@@ -24,14 +24,20 @@ class DocsController extends Controller
         abort_unless(File::isFile($filePath), 404);
 
         $parsed = $this->parseMarkdownFile($filePath, $category, $slug);
+        $hasPreview = view()->exists("docs.previews.{$slug}");
+        $sections = $this->splitDocSections($parsed['body'], $hasPreview);
+
+        $markdownOptions = [
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+        ];
 
         return view('docs.show', [
             'navigation' => $this->navigation(),
             'doc' => $parsed,
-            'html' => Str::markdown($parsed['body'], [
-                'html_input' => 'strip',
-                'allow_unsafe_links' => false,
-            ]),
+            'hasPreview' => $hasPreview,
+            'setupHtml' => $sections['setup'] !== '' ? Str::markdown($sections['setup'], $markdownOptions) : null,
+            'html' => Str::markdown($sections['reference'], $markdownOptions),
         ]);
     }
 
@@ -118,6 +124,68 @@ class DocsController extends Controller
             'slug' => $slug,
             'component' => $meta['component'],
             'body' => $body,
+        ];
+    }
+
+    /**
+     * Separate initial setup instructions from reference sections and strip duplicated preview/install blocks.
+     *
+     * @return array{setup: string, reference: string}
+     */
+    protected function splitDocSections(string $markdown, bool $hasPreview): array
+    {
+        if (! $hasPreview) {
+            return [
+                'setup' => '',
+                'reference' => $markdown,
+            ];
+        }
+
+        // Remove leading `# Title` + intro paragraph (already rendered in header)
+        $cleaned = preg_replace('/\A\s*#\s+[^\r\n]+\R+(?:(?!^##\s).)*?(?=^##\s|\z)/ms', '', $markdown) ?? $markdown;
+
+        // Split by level-2 headings (`## ...`)
+        $chunks = preg_split('/(?=^##\s)/m', trim($cleaned), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        $setupParts = [];
+        $referenceParts = [];
+
+        foreach ($chunks as $chunk) {
+            if (! preg_match('/^##\s+([^\r\n]+)/', trim($chunk), $headingMatch)) {
+                continue;
+            }
+
+            $heading = mb_strtolower(trim($headingMatch[1]));
+
+            if (str_contains($heading, 'inisialisasi')) {
+                $content = preg_replace('/^##\s+[^\r\n]+\R*/', '', trim($chunk)) ?? '';
+                $content = preg_replace('/\R+---\s*\z/', '', trim($content)) ?? $content;
+                if ($content !== '') {
+                    $setupParts[] = $content;
+                }
+
+                continue;
+            }
+
+            // Skip sections already covered by top install bar & live previews
+            if (
+                $heading === 'instalasi'
+                || $heading === 'penggunaan dasar'
+                || $heading === 'variasi'
+                || $heading === 'ukuran & bentuk'
+            ) {
+                continue;
+            }
+
+            $referenceParts[] = trim($chunk);
+        }
+
+        $reference = implode("\n\n", $referenceParts);
+        $reference = preg_replace('/\A(---\s*\R)+/', '', $reference) ?? $reference;
+
+        return [
+            'setup' => implode("\n\n", $setupParts),
+            'reference' => trim($reference),
         ];
     }
 }
