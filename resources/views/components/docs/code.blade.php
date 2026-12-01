@@ -3,9 +3,9 @@
     'lang' => 'blade',
 ])
 
-<div data-docs-code-wrap class="lazy-surface overflow-hidden rounded-xl bg-sidebar">
-    <div class="flex items-center justify-between bg-elevated/30 px-4 py-2">
-        <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-muted">{{ $lang }}</span>
+<div data-docs-code-wrap class="lazy-surface overflow-hidden rounded-xl bg-card">
+    <div class="flex items-center justify-between bg-sidebar/70 px-4 py-2">
+        <span class="font-mono text-xs text-muted">{{ $lang }}</span>
 
         <button
             type="button"

@@ -73,7 +73,7 @@
                         @if ($title || $description)
                             <div class="min-w-0">
                                 @if ($title)
-                                    <h2 id="{{ $id }}-title" class="text-base font-semibold tracking-tight text-primary">{{ $title }}</h2>
+                                    <h2 id="{{ $id }}-title" class="text-base font-medium text-primary">{{ $title }}</h2>
                                 @endif
                                 @if ($description)
                                     <p class="mt-0.5 text-xs leading-relaxed text-secondary">{{ $description }}</p>

@@ -17,7 +17,7 @@
 <div {{ $attributes->class([
     'lazy-surface rounded-2xl bg-card text-primary',
     $paddingClass,
-    'transition-transform duration-150 hover:-translate-y-0.5' => $hover,
+    'transition-colors duration-150 hover:bg-elevated/50' => $hover,
 ]) }}>
     @if (isset($header) || $title || $description)
         <div @class(['mb-4' => $slot->isNotEmpty()])>
@@ -25,7 +25,7 @@
                 {{ $header }}
             @else
                 @if ($title)
-                    <h3 class="text-base font-semibold tracking-tight text-primary">{{ $title }}</h3>
+                    <h3 class="text-base font-medium text-primary">{{ $title }}</h3>
                 @endif
                 @if ($description)
                     <p class="mt-1 text-sm text-secondary">{{ $description }}</p>

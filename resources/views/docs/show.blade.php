@@ -23,14 +23,14 @@
         {{-- Header --}}
         <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-                <h1 class="text-2xl font-semibold tracking-tight text-primary">{{ $doc['title'] }}</h1>
+                <h1 class="text-2xl font-medium tracking-tight text-primary">{{ $doc['title'] }}</h1>
                 @if ($doc['description'])
                     <p class="mt-1.5 text-sm leading-relaxed text-secondary">{{ $doc['description'] }}</p>
                 @endif
             </div>
 
             @if ($doc['component'])
-                <code class="shrink-0 self-start rounded-lg bg-elevated px-2.5 py-1 font-mono text-xs text-primary">
+                <code class="shrink-0 self-start rounded-md bg-elevated px-2 py-1 font-mono text-xs text-primary">
                     {{ $doc['component'] }}
                 </code>
             @endif
@@ -39,8 +39,8 @@
         {{-- Install Command Bar --}}
         <div class="mb-10 space-y-2.5">
             <p class="text-sm text-secondary">
-                Before you can use this component, run this command to publish it to
-                <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">resources/views/lazy-components</code>.
+                Jalankan perintah ini untuk mem-publish komponen ke
+                <code class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">resources/views/lazy-components</code>.
             </p>
             <x-docs.code lang="bash" :code="'php artisan lazy:component ' . $installComponent" />
         </div>

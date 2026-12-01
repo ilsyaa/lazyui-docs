@@ -1,15 +1,29 @@
 <div class="flex min-h-0 flex-1 flex-col">
     {{-- Brand --}}
-    <div class="px-3 pt-3 pb-2">
-        <a href="{{ route('docs.index') }}" wire:navigate class="flex items-center justify-between rounded-lg px-2.5 py-1.5 transition-colors hover:bg-elevated">
-            <div class="flex items-center gap-2.5 truncate">
+    <div data-lazy-sidebar-header class="relative flex items-center px-3 pt-3 pb-2">
+        <a data-lazy-sidebar-brand href="{{ route('docs.index') }}" wire:navigate class="flex min-w-0 flex-1 items-center justify-between rounded-lg px-2.5 py-1.5 transition-colors hover:bg-elevated lg:mr-10">
+            <div class="flex min-w-0 items-center gap-2.5">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-xs font-bold text-accent-foreground">
                     L
                 </span>
-                <span class="truncate text-sm font-semibold text-primary">LazyUI Docs</span>
+                <span data-sidebar-hide class="truncate text-sm font-semibold text-primary">LazyUI Docs</span>
             </div>
-            <span class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-muted">v2</span>
+            <span data-sidebar-hide class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-muted">v2</span>
         </a>
+
+        <button
+            type="button"
+            data-lazy-sidebar-toggle
+            aria-label="Toggle sidebar"
+            title="Toggle sidebar (Ctrl + B)"
+            class="hidden size-8 shrink-0 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-elevated hover:text-primary lg:absolute lg:top-3.5 lg:right-3.5 lg:inline-flex"
+        >
+            <svg data-lazy-sidebar-toggle-icon class="size-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3" />
+                <path d="M9 4v16" />
+                <path d="m15 10-2 2 2 2" />
+            </svg>
+        </button>
     </div>
 
     {{-- Docs Navigation --}}
@@ -139,7 +153,9 @@
     <div class="space-y-1 p-3">
         <button
             type="button"
+            data-lazy-sidebar-footer-btn
             data-lazy-sheet-open="lazy-settings-sheet"
+            title="Appearance (Ctrl + D)"
             class="flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-secondary transition-colors hover:bg-elevated/60 hover:text-primary"
         >
             <span class="flex items-center gap-2.5">
@@ -147,9 +163,9 @@
                     <circle cx="12" cy="12" r="5" />
                     <path d="M12 2V4M12 20V22M4 12L2 12M22 12L20 12M19.7773 4.22217L17.5553 6.25375M4.22266 4.22217L6.44467 6.25375M6.44531 17.5557L4.22309 19.7779M19.7773 19.7778L17.5553 17.5555" />
                 </svg>
-                <span>Appearance</span>
+                <span data-sidebar-hide>Appearance</span>
             </span>
-            <kbd class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-muted">⌃D</kbd>
+            <kbd data-sidebar-hide class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-muted">⌃D</kbd>
         </button>
     </div>
 </div>

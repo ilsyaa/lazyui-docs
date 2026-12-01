@@ -120,8 +120,7 @@ pre::-webkit-scrollbar-thumb:hover {
 .lazy-prose h2,
 .lazy-prose h3 {
     color: var(--text-primary);
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-weight: 500;
 }
 
 .lazy-prose h1 {
@@ -200,10 +199,8 @@ pre::-webkit-scrollbar-thumb:hover {
     padding: 0.625rem 0.75rem;
     text-align: left;
     font-size: 0.75rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 }
 
 .lazy-prose td {
@@ -244,5 +241,65 @@ pre::-webkit-scrollbar-thumb:hover {
 @media (prefers-reduced-motion: no-preference) {
     .lazy-nav-collapse::details-content {
         transition: block-size 0.2s ease, content-visibility 0.2s allow-discrete;
+    }
+}
+
+/* Desktop Minimal Sidebar Mode (html[sidebar-mode="minimal"]) */
+@media (min-width: 64rem) {
+    #lazy-sidebar [data-sidebar-hide],
+    #lazy-sidebar [data-lazy-nav-label],
+    #lazy-sidebar [data-lazy-nav-badge],
+    #lazy-sidebar [data-lazy-nav-chevron],
+    #lazy-sidebar [data-lazy-nav-dot-trailing] {
+        transition: opacity 120ms ease;
+    }
+
+    #lazy-sidebar [data-lazy-nav-subitems] {
+        max-height: 40rem;
+        overflow: hidden;
+        transition: max-height 200ms ease, opacity 120ms ease, margin 200ms ease;
+    }
+
+    #lazy-sidebar [data-lazy-sidebar-brand] {
+        transition: opacity 120ms ease;
+    }
+
+    html[sidebar-mode="minimal"] #lazy-sidebar {
+        width: 3.75rem;
+        overflow-x: hidden;
+    }
+
+    html[sidebar-mode="minimal"] [data-sidebar-hide],
+    html[sidebar-mode="minimal"] [data-lazy-nav-label],
+    html[sidebar-mode="minimal"] [data-lazy-nav-badge],
+    html[sidebar-mode="minimal"] [data-lazy-nav-chevron],
+    html[sidebar-mode="minimal"] [data-lazy-nav-dot-trailing],
+    html[sidebar-mode="minimal"] [data-lazy-sidebar-brand] {
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    html[sidebar-mode="minimal"] [data-lazy-nav-subitems] {
+        max-height: 0;
+        margin-top: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    html[sidebar-mode="minimal"] [data-lazy-nav-section-label] {
+        height: 1px;
+        margin: 0.5rem 0.5rem;
+        padding: 0;
+        overflow: hidden;
+        background: var(--border-subtle);
+        pointer-events: none;
+    }
+
+    html[sidebar-mode="minimal"] [data-lazy-nav-section-label] > * {
+        opacity: 0;
+    }
+
+    html[sidebar-mode="minimal"] [data-lazy-sidebar-toggle-icon] {
+        transform: rotate(180deg);
     }
 }

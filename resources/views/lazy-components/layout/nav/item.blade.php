@@ -26,12 +26,13 @@
 
 <a
     data-lazy-nav-item
+    title="{{ trim(strip_tags($slot)) }}"
     @if (! $disabled) href="{{ $href }}" @else aria-disabled="true" tabindex="-1" @endif
     @if ($navigate && ! $disabled) wire:navigate @endif
     @if ($active && ! $disabled) aria-current="page" @endif
     {{ $attributes->class([
         'flex items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
-        'pointer-events-none opacity-45 select-none text-muted' => $disabled,
+        'pointer-events-none opacity-55 select-none text-muted' => $disabled,
         'bg-elevated text-primary' => $active && ! $disabled,
         'text-secondary hover:bg-elevated/60 hover:text-primary' => ! $active && ! $disabled,
     ]) }}
@@ -47,13 +48,13 @@
             </span>
         @endisset
 
-        <span class="truncate">{{ $slot }}</span>
+        <span data-lazy-nav-label class="truncate">{{ $slot }}</span>
     </span>
 
     @if ($badge !== null || (isset($icon) && $dotClass))
-        <span class="flex shrink-0 items-center gap-1.5">
+        <span data-lazy-nav-badge class="flex shrink-0 items-center gap-1.5">
             @if (isset($icon) && $dotClass)
-                <span class="size-2 rounded-full {{ $dotClass }}" aria-hidden="true"></span>
+                <span data-lazy-nav-dot-trailing class="size-2 rounded-full {{ $dotClass }}" aria-hidden="true"></span>
             @endif
 
             @if ($badge !== null)

@@ -24,15 +24,15 @@
 
     $sizeClass = $square
         ? match ($size) {
-            'xs' => 'size-6.5 text-[11px]',
+            'xs' => 'size-7 text-xs',
             'sm' => 'size-8 text-xs',
-            'lg' => 'size-10.5 text-sm',
+            'lg' => 'size-10 text-sm',
             default => 'size-9 text-sm',
         }
         : match ($size) {
-            'xs' => 'h-6.5 gap-1 px-2.5 text-[11px]',
+            'xs' => 'h-7 gap-1.5 px-2.5 text-xs',
             'sm' => 'h-8 gap-1.5 px-3 text-xs',
-            'lg' => 'h-10.5 gap-2 px-5 text-sm',
+            'lg' => 'h-10 gap-2 px-5 text-sm',
             default => 'h-9 gap-2 px-4 text-sm',
         };
 
@@ -42,14 +42,12 @@
     };
 
     $iconSizeClass = match ($size) {
-        'xs' => 'size-3',
-        'lg' => 'size-4',
-        default => 'size-3.5',
+        'xs', 'sm' => 'size-3.5',
+        default => 'size-4',
     };
 
     $classes = [
-        'inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap select-none transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:pointer-events-none aria-disabled:pointer-events-none',
-        $loading ? 'disabled:opacity-80 aria-disabled:opacity-80' : 'disabled:opacity-50 aria-disabled:opacity-50',
+        'inline-flex shrink-0 cursor-pointer items-center justify-center font-medium whitespace-nowrap select-none transition-[color,background-color,border-color,opacity,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
         $variantClass,
         $sizeClass,
         $shapeClass,

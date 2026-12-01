@@ -1,9 +1,61 @@
 // Layout JS for sidebar-inset preset (Centralized LazyUI.on + wire:navigate safe)
 import { LazyUI } from '../core/index.js';
 
+const SIDEBAR_MODE_KEY = 'lazy_sidebar_mode';
 const getSidebar = () => document.getElementById('lazy-sidebar');
 const getSidebarScroller = () => getSidebar()?.querySelector('.overflow-y-auto') || null;
 let savedSidebarScrollTop = 0;
+let sidebarWidthAnim = null;
+let sidebarAnimToken = 0;
+
+function getSidebarMode() {
+    try {
+        return localStorage.getItem(SIDEBAR_MODE_KEY) === 'minimal' ? 'minimal' : 'normal';
+    } catch {
+        return 'normal';
+    }
+}
+
+function setSidebarMode(mode, shouldAnimate = true) {
+    const next = mode === 'minimal' ? 'minimal' : 'normal';
+    const sidebar = getSidebar();
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+    const fromWidth = sidebar && shouldAnimate && isDesktop ? sidebar.getBoundingClientRect().width : null;
+
+    document.documentElement.setAttribute('sidebar-mode', next);
+    try {
+        localStorage.setItem(SIDEBAR_MODE_KEY, next);
+    } catch {
+        // Storage unavailable
+    }
+    document.querySelectorAll('[data-lazy-sidebar-toggle]').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(next === 'minimal'));
+    });
+
+    if (sidebar && fromWidth !== null) {
+        const token = ++sidebarAnimToken;
+        sidebarWidthAnim?.stop?.();
+        sidebar.style.overflowX = 'hidden';
+        const targetWidth = next === 'minimal' ? '60px' : '272px';
+        sidebarWidthAnim = LazyUI.animate(
+            sidebar,
+            { width: [`${fromWidth}px`, targetWidth] },
+            { type: 'spring', stiffness: 360, damping: 30, mass: 0.85 },
+        );
+        sidebarWidthAnim.then(() => {
+            if (token !== sidebarAnimToken) return;
+            sidebar.style.width = '';
+            sidebar.style.overflowX = '';
+            sidebarWidthAnim = null;
+        });
+    }
+}
+
+function toggleSidebarMode() {
+    setSidebarMode(getSidebarMode() === 'minimal' ? 'normal' : 'minimal', true);
+}
+
+setSidebarMode(getSidebarMode(), false);
 const getBackdrop = () => document.getElementById('lazy-sidebar-backdrop');
 const getOpenBtn = () => document.getElementById('lazy-sidebar-open');
 const getProfileMenu = () => document.getElementById('lazy-profile-menu');
@@ -46,7 +98,19 @@ function closeSidebar() {
 
 LazyUI.on('click', '#lazy-sidebar-open', openSidebar);
 LazyUI.on('click', '#lazy-sidebar-backdrop', closeSidebar);
+LazyUI.on('click', '[data-lazy-sidebar-toggle]', toggleSidebarMode);
 LazyUI.on('click', '[data-lazy-profile-toggle]', toggleProfileMenu);
+
+LazyUI.on('click', 'details[data-lazy-nav-group] > summary', (summary, event) => {
+    if (getSidebarMode() === 'minimal' && window.matchMedia('(min-width: 1024px)').matches) {
+        event.preventDefault();
+        setSidebarMode('normal');
+        const group = summary.closest('details[data-lazy-nav-group]');
+        if (group) {
+            group.open = true;
+        }
+    }
+});
 
 LazyUI.on('click', '[data-lazy-sheet-open]', () => {
     closeProfileMenu();
@@ -61,6 +125,15 @@ LazyUI.on('click', null, (target) => {
 });
 
 LazyUI.on('keydown', null, (_, event) => {
+    if (event.ctrlKey && event.key.toLowerCase() === 'b' && window.matchMedia('(min-width: 1024px)').matches) {
+        const tag = event.target?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && !event.target?.isContentEditable) {
+            event.preventDefault();
+            toggleSidebarMode();
+            return;
+        }
+    }
+
     if (event.key !== 'Escape') return;
 
     const menu = getProfileMenu();
@@ -138,6 +211,14 @@ function restoreSidebarScroll() {
 }
 
 LazyUI.onNavigate(() => {
+    ++sidebarAnimToken;
+    sidebarWidthAnim?.stop?.();
+    sidebarWidthAnim = null;
+    const sidebar = getSidebar();
+    if (sidebar) {
+        sidebar.style.width = '';
+        sidebar.style.overflowX = '';
+    }
     const scroller = getSidebarScroller();
     savedSidebarScrollTop = scroller ? scroller.scrollTop : 0;
     closeProfileMenu();

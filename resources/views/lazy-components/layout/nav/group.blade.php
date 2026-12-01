@@ -12,9 +12,9 @@
         @if ($name) name="{{ $name }}" @endif
         {{ $attributes->merge(['class' => 'lazy-nav-collapse group/nav-label space-y-1']) }}
     >
-        <summary class="group/nav-label-trigger flex cursor-pointer list-none items-center gap-0 rounded-md px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted transition-all duration-150 select-none hover:gap-1.5 hover:text-secondary">
+        <summary data-lazy-nav-section-label class="group/nav-label-trigger flex cursor-pointer list-none items-center gap-0 rounded-md px-2.5 py-1 text-xs font-medium text-muted transition-[gap,color] duration-150 select-none hover:gap-1.5 hover:text-secondary">
             <svg
-                class="h-3 w-0 shrink-0 text-muted opacity-0 transition-all duration-150 -rotate-90 group-hover/nav-label-trigger:w-3 group-hover/nav-label-trigger:text-secondary group-hover/nav-label-trigger:opacity-100 group-open/nav-label:rotate-0 motion-reduce:transition-none"
+                class="h-3 w-0 shrink-0 text-muted opacity-0 transition-[width,opacity,transform] duration-150 -rotate-90 group-hover/nav-label-trigger:w-3 group-hover/nav-label-trigger:text-secondary group-hover/nav-label-trigger:opacity-100 group-open/nav-label:rotate-0 motion-reduce:transition-none"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -40,16 +40,17 @@
         @if ($name) name="{{ $name }}" @endif
         {{ $attributes->merge(['class' => 'lazy-nav-collapse group/nav-group']) }}
     >
-        <summary class="flex cursor-pointer list-none items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-secondary transition-colors select-none hover:bg-elevated/60 hover:text-primary">
+        <summary data-lazy-nav-summary title="{{ $label }}" class="flex cursor-pointer list-none items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-secondary transition-colors select-none hover:bg-elevated/60 hover:text-primary">
             <span class="flex min-w-0 items-center gap-2.5">
                 @isset($icon)
                     <span class="inline-flex size-4 shrink-0 items-center justify-center text-secondary group-hover/nav-group:text-primary [&>svg]:size-full">{{ $icon }}</span>
                 @endisset
 
-                <span class="truncate font-medium">{{ $label }}</span>
+                <span data-lazy-nav-label class="truncate font-medium">{{ $label }}</span>
             </span>
 
             <svg
+                data-lazy-nav-chevron
                 class="size-3.5 shrink-0 text-secondary/75 transition-transform duration-200 -rotate-90 group-hover/nav-group:text-primary group-open/nav-group:rotate-0 motion-reduce:transition-none"
                 viewBox="0 0 24 24"
                 fill="none"
@@ -63,14 +64,14 @@
             </svg>
         </summary>
 
-        <div class="mt-1 ml-4 space-y-0.5 border-l border-subtle pl-3">
+        <div data-lazy-nav-subitems class="mt-1 ml-4 space-y-0.5 border-l border-subtle pl-3">
             {{ $slot }}
         </div>
     </details>
 @else
     <div {{ $attributes->merge(['class' => 'space-y-1']) }}>
         @if ($label)
-            <p class="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted">{{ $label }}</p>
+            <p data-lazy-nav-section-label class="px-2.5 text-xs font-medium text-muted">{{ $label }}</p>
         @endif
 
         <div class="space-y-0.5">

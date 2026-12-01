@@ -20,7 +20,7 @@
     --border-strong: light-dark(var(--color-zinc-300), color-mix(in oklab, var(--color-white) 18%, transparent));
 
     /* Scrollbar (WCAG 1.4.11 >= 3:1 contrast) */
-    --scrollbar-thumb: light-dark(var(--color-zinc-500), var(--color-zinc-500));
+    --scrollbar-thumb: light-dark(var(--color-zinc-300), var(--color-zinc-600));
     --scrollbar-track: transparent;
 
     /* Text Hierarchy */
@@ -49,11 +49,11 @@
     /* Surface Style Mode (default: shadow) */
     --surface-border: 1px solid transparent;
     --surface-shadow:
-        0 0 16px 0 light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.32)),
-        0 1px 3px 0 light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.22));
+        0 6px 16px -4px light-dark(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.35)),
+        0 1px 3px 0 light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.24));
     --control-border: 1px solid transparent;
     --control-shadow:
-        0 0 8px 0 light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.25)),
+        0 2px 6px -1px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.28)),
         0 1px 2px 0 light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.18));
     --main-shadow: 0 0 16px 0 light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3));
 

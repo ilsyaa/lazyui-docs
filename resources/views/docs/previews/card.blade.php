@@ -1,9 +1,8 @@
 @php
 $usageCode = <<<'BLADE'
-<x-lazy::card class="w-full max-w-md" title="Lorem ipsum dolor sit" description="Displays a clean surface card.">
+<x-lazy::card class="w-full max-w-md" title="API Tokens" description="Manage personal access tokens for your Laravel application.">
     <p class="text-sm leading-relaxed text-secondary">
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Illo facilis, quod dolorum quo,
-        repellat dolores saepe eius aut ipsam quaerat natus cupiditate.
+        Tokens allow third-party services and CLI tools to authenticate with your workspace on your behalf.
     </p>
 </x-lazy::card>
 BLADE;
@@ -46,10 +45,9 @@ BLADE;
 
 <div class="mb-10 space-y-8">
     <x-docs.preview title="Usage" :code="$usageCode">
-        <x-lazy::card class="w-full max-w-md" title="Lorem ipsum dolor sit" description="Displays a clean surface card.">
+        <x-lazy::card class="w-full max-w-md" title="API Tokens" description="Manage personal access tokens for your Laravel application.">
             <p class="text-sm leading-relaxed text-secondary">
-                Lorem ipsum dolor sit amet consectetur adipisicing elit. Illo facilis, quod dolorum quo,
-                repellat dolores saepe eius aut ipsam quaerat natus cupiditate.
+                Tokens allow third-party services and CLI tools to authenticate with your workspace on your behalf.
             </p>
         </x-lazy::card>
     </x-docs.preview>

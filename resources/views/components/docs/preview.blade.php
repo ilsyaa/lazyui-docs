@@ -9,7 +9,7 @@
     @if ($title || $description)
         <div>
             @if ($title)
-                <h2 class="text-base font-semibold tracking-tight text-primary">{{ $title }}</h2>
+                <h2 class="text-base font-medium text-primary">{{ $title }}</h2>
             @endif
             @if ($description)
                 <p class="mt-0.5 text-sm text-secondary">{{ $description }}</p>
@@ -18,7 +18,7 @@
     @endif
 
     {{-- Preview Box --}}
-    <div class="lazy-surface flex min-h-36 flex-wrap items-center justify-center gap-3 rounded-xl bg-sidebar/50 p-6 sm:p-8">
+    <div class="flex min-h-36 flex-wrap items-center justify-center gap-3 rounded-xl bg-sidebar/75 p-6 sm:p-8">
         {{ $slot }}
     </div>
 
