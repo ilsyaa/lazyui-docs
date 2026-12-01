@@ -2,14 +2,21 @@
 
 @section('title', 'LazyUI Documentation')
 
+@section('header')
+    <x-lazy::layout.header>
+        <x-lazy::breadcrumb>
+            <x-lazy::breadcrumb.item>LazyUI</x-lazy::breadcrumb.item>
+            <x-lazy::breadcrumb.item active>Docs</x-lazy::breadcrumb.item>
+        </x-lazy::breadcrumb>
+
+        <x-slot:actions>
+            @include('docs.layouts.header-actions')
+        </x-slot:actions>
+    </x-lazy::layout.header>
+@endsection
+
 @section('content')
     <x-lazy::layout.container size="md">
-        <nav aria-label="Breadcrumb" class="mb-2 flex items-center gap-2 text-xs text-secondary">
-            <span class="font-medium text-primary">LazyUI</span>
-            <span class="text-muted">/</span>
-            <span>Docs</span>
-        </nav>
-
         <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-medium tracking-tight text-primary">Components</h1>

@@ -4,8 +4,9 @@ import { LazyBaseComponent } from './base-component.js';
 import { on } from './event-handler.js';
 import { onNavigate } from './navigate.js';
 import { scrollLock } from './scroll-lock.js';
+import { scrollbar } from './scrollbar.js';
 
-export { animate, LazyBaseComponent, on, onNavigate, prefersReducedMotion, scrollLock, spring };
+export { animate, LazyBaseComponent, on, onNavigate, prefersReducedMotion, scrollbar, scrollLock, spring };
 
 export const LazyUI = {
     BaseComponent: LazyBaseComponent,
@@ -13,6 +14,7 @@ export const LazyUI = {
     spring,
     on,
     onNavigate,
+    scrollbar,
     scrollLock,
 };
 

@@ -104,7 +104,7 @@
                     <span class="text-sm font-medium text-primary">Surface</span>
                 </div>
 
-                <div class="inline-flex items-center gap-1 rounded-xl bg-canvas p-1 inset-ring inset-ring-subtle/60">
+                <div class="inline-flex items-center gap-1 rounded-xl bg-elevated/65 p-1 inset-ring inset-ring-subtle/60 dark:bg-canvas/70">
                     <button
                         type="button"
                         data-theme-style="shadow"
@@ -143,7 +143,7 @@
                     <span class="text-sm font-medium text-primary">Font</span>
                 </div>
 
-                <div class="inline-flex items-center gap-1 rounded-xl bg-canvas p-1 inset-ring inset-ring-subtle/60">
+                <div class="inline-flex items-center gap-1 rounded-xl bg-elevated/65 p-1 inset-ring inset-ring-subtle/60 dark:bg-canvas/70">
                     <button
                         type="button"
                         data-theme-font="inter"
@@ -193,9 +193,9 @@
                     <span class="text-sm font-medium text-primary">Quick toggle</span>
                 </div>
                 <div class="flex shrink-0 items-center gap-1">
-                    <kbd class="lazy-control inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-canvas px-1.5 font-mono text-xs text-secondary">Ctrl</kbd>
+                    <kbd class="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-subtle bg-elevated/60 px-1.5 font-mono text-xs text-secondary">Ctrl</kbd>
                     <span class="text-xs text-muted">+</span>
-                    <kbd class="lazy-control inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-canvas px-1.5 font-mono text-xs text-secondary">D</kbd>
+                    <kbd class="inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-subtle bg-elevated/60 px-1.5 font-mono text-xs text-secondary">D</kbd>
                 </div>
             </div>
         </div>

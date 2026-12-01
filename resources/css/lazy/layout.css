@@ -16,13 +16,31 @@
     box-shadow: var(--control-shadow);
 }
 
-.lazy-main {
-    box-shadow: var(--main-shadow);
+.lazy-header {
+    border-bottom: var(--surface-border);
+    box-shadow: var(--header-shadow);
 }
 
 @media (min-width: 64rem) {
-    .lazy-main {
+    .lazy-header::before {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 1rem;
+        height: 1rem;
+        border-top-left-radius: 1rem;
+        border-top: var(--surface-border);
         border-left: var(--surface-border);
+        box-shadow: -0.35rem -0.35rem 0 0.35rem var(--bg-sidebar);
+        pointer-events: none;
+    }
+
+    #lazy-sidebar {
+        position: relative;
+        z-index: 30;
+        border-right: var(--surface-border);
+        box-shadow: var(--sidebar-shadow);
     }
 }
 
@@ -39,6 +57,55 @@ main {
 
 html[data-lazy-scroll-locked] main {
     overflow: hidden;
+}
+
+/* Floating Overlay Scrollbar ([data-lazy-scroll]) */
+[data-lazy-scroll] {
+    overflow-x: hidden;
+    scrollbar-width: none;
+}
+
+[data-lazy-scroll]::-webkit-scrollbar {
+    display: none;
+}
+
+.lazy-scroll-track {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: block;
+    width: 100%;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.lazy-scroll-thumb {
+    position: absolute;
+    top: 0;
+    right: -8px;
+    width: 4px;
+    border-radius: 9999px;
+    background: var(--scrollbar-thumb);
+    opacity: 0;
+    pointer-events: auto;
+    cursor: grab;
+    transition: opacity 180ms ease, width 150ms ease, background-color 150ms ease;
+}
+
+.lazy-scroll-thumb[data-visible="true"] {
+    opacity: 0.75;
+}
+
+.lazy-scroll-thumb:hover,
+.lazy-scroll-thumb[data-dragging="true"] {
+    width: 6px;
+    opacity: 1;
+    background: var(--text-secondary);
+}
+
+.lazy-scroll-thumb[data-dragging="true"] {
+    cursor: grabbing;
 }
 
 /* Minimalist Pill Scrollbar (no up/down arrow buttons) */
@@ -297,6 +364,12 @@ pre::-webkit-scrollbar-thumb:hover {
 
     html[sidebar-mode="minimal"] [data-lazy-nav-section-label] > * {
         opacity: 0;
+    }
+
+    html[sidebar-mode="minimal"] [data-lazy-sidebar-footer-btn] {
+        justify-content: center;
+        padding: 0.125rem;
+        background: transparent;
     }
 
     html[sidebar-mode="minimal"] [data-lazy-sidebar-toggle-icon] {

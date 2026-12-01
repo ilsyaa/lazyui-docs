@@ -2,6 +2,20 @@
 
 @section('title', $doc['title'] . ' — LazyUI Docs')
 
+@section('header')
+    <x-lazy::layout.header>
+        <x-lazy::breadcrumb>
+            <x-lazy::breadcrumb.item href="{{ route('docs.index') }}" navigate>Docs</x-lazy::breadcrumb.item>
+            <x-lazy::breadcrumb.item>{{ $doc['category'] }}</x-lazy::breadcrumb.item>
+            <x-lazy::breadcrumb.item active>{{ $doc['title'] }}</x-lazy::breadcrumb.item>
+        </x-lazy::breadcrumb>
+
+        <x-slot:actions>
+            @include('docs.layouts.header-actions')
+        </x-slot:actions>
+    </x-lazy::layout.header>
+@endsection
+
 @section('content')
     @php
         $installComponent = match ($doc['slug']) {
@@ -11,15 +25,6 @@
     @endphp
 
     <x-lazy::layout.container size="md">
-        {{-- Breadcrumb --}}
-        <nav aria-label="Breadcrumb" class="mb-2 flex items-center gap-2 text-xs text-secondary">
-            <a href="{{ route('docs.index') }}" wire:navigate class="font-medium text-primary hover:underline">Docs</a>
-            <span class="text-muted">/</span>
-            <span>{{ $doc['category'] }}</span>
-            <span class="text-muted">/</span>
-            <span>{{ $doc['title'] }}</span>
-        </nav>
-
         {{-- Header --}}
         <header class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>

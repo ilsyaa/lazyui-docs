@@ -77,6 +77,7 @@ function closeProfileMenu() {
 function toggleProfileMenu() {
     const menu = getProfileMenu();
     if (!menu) return;
+
     if (menu.hasAttribute('hidden')) {
         menu.removeAttribute('hidden');
         getProfileToggle()?.setAttribute('aria-expanded', 'true');

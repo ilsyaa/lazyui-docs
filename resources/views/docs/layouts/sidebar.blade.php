@@ -27,7 +27,7 @@
     </div>
 
     {{-- Docs Navigation --}}
-    <div class="flex-1 overflow-y-auto px-3 py-2">
+    <div data-lazy-scroll class="flex-1 overflow-y-auto px-3 py-2">
         <x-lazy::layout.nav label="Documentation">
             <x-lazy::layout.nav.group label="Getting Started" variant="label" collapsible open>
                 <x-lazy::layout.nav.item href="{{ route('docs.index') }}" :active="request()->routeIs('docs.index')" :navigate="true">
@@ -147,25 +147,5 @@
                 <x-lazy::layout.nav.item href="#" dot="chart-4">Tokens</x-lazy::layout.nav.item>
             </x-lazy::layout.nav.group>
         </x-lazy::layout.nav>
-    </div>
-
-    {{-- Bottom Appearance Trigger --}}
-    <div class="space-y-1 p-3">
-        <button
-            type="button"
-            data-lazy-sidebar-footer-btn
-            data-lazy-sheet-open="lazy-settings-sheet"
-            title="Appearance (Ctrl + D)"
-            class="flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-secondary transition-colors hover:bg-elevated/60 hover:text-primary"
-        >
-            <span class="flex items-center gap-2.5">
-                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
-                    <circle cx="12" cy="12" r="5" />
-                    <path d="M12 2V4M12 20V22M4 12L2 12M22 12L20 12M19.7773 4.22217L17.5553 6.25375M4.22266 4.22217L6.44467 6.25375M6.44531 17.5557L4.22309 19.7779M19.7773 19.7778L17.5553 17.5555" />
-                </svg>
-                <span data-sidebar-hide>Appearance</span>
-            </span>
-            <kbd data-sidebar-hide class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-muted">⌃D</kbd>
-        </button>
     </div>
 </div>
