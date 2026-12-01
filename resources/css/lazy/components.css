@@ -1,2 +1,3 @@
 /* Auto-populated by `php artisan lazy:component <name>` */
 @import "./components/sheet.css";
+@import "./components/dialog.css";

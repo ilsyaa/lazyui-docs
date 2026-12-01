@@ -216,14 +216,20 @@ LazyUI.on('click', '[data-lazy-sheet-open]', (trigger) => {
 });
 
 LazyUI.on('click', '[data-lazy-sheet-close]', (trigger) => {
-    const targetId = trigger.getAttribute('data-lazy-sheet-close');
-    if (targetId) {
-        LazySheet.close(targetId);
-    } else {
-        const nearest = trigger.closest('dialog[data-lazy-sheet]');
-        if (nearest?.id) {
-            LazySheet.close(nearest.id);
-        }
+    const rawTarget = trigger.getAttribute('data-lazy-sheet-close')?.trim();
+    const explicitTarget =
+        rawTarget && rawTarget !== 'data-lazy-sheet-close' && rawTarget !== 'true' && rawTarget !== '1'
+            ? resolveSheetElement(rawTarget)
+            : null;
+
+    if (explicitTarget) {
+        LazySheet.close(explicitTarget.id);
+        return;
+    }
+
+    const nearest = trigger.closest('dialog[data-lazy-sheet]');
+    if (nearest?.id) {
+        LazySheet.close(nearest.id);
     }
 });
 
