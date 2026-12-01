@@ -51,6 +51,14 @@ $cardCode = <<<'BLADE'
 </x-lazy::radio.group>
 BLADE;
 
+$segmentedCode = <<<'BLADE'
+<x-lazy::radio.group name="interval" label="Billing interval" variant="segmented">
+    <x-lazy::radio value="monthly" label="Monthly" checked />
+    <x-lazy::radio value="quarterly" label="Quarterly" />
+    <x-lazy::radio value="yearly" label="Yearly" />
+</x-lazy::radio.group>
+BLADE;
+
 $horizontalCode = <<<'BLADE'
 <div class="grid gap-6 sm:grid-cols-2">
     <x-lazy::radio.group name="billing_cycle" label="Billing cycle" orientation="horizontal">
@@ -135,6 +143,20 @@ BLADE;
                     </x-slot:icon>
                     <x-slot:trailing>$20/mo</x-slot:trailing>
                 </x-lazy::radio>
+            </x-lazy::radio.group>
+        </div>
+    </x-docs.preview>
+
+    <x-docs.preview
+        title="Segmented Variant"
+        description="Kontrol segmen ringkas berbasis native radio untuk pilihan cepat."
+        :code="$segmentedCode"
+    >
+        <div class="w-full">
+            <x-lazy::radio.group name="preview_interval" label="Billing interval" variant="segmented">
+                <x-lazy::radio value="monthly" label="Monthly" checked />
+                <x-lazy::radio value="quarterly" label="Quarterly" />
+                <x-lazy::radio value="yearly" label="Yearly" />
             </x-lazy::radio.group>
         </div>
     </x-docs.preview>

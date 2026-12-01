@@ -36,17 +36,45 @@
 
     $isInvalid = $invalid || filled($resolvedError);
     $isCard = $variant === 'card';
+    $isSegmented = $variant === 'segmented';
     $inputId = $id ?? $attributes->get('id') ?? uniqid('lazy-radio-');
     $hasLabel = filled($label) || $slot->isNotEmpty();
 
     $sizeConfig = match ($size) {
-        'sm' => ['circle' => 'size-4', 'dot' => 'size-1.5', 'offset' => 'mt-0.5', 'text' => 'text-xs', 'desc' => 'text-xs'],
-        'lg' => ['circle' => 'size-5', 'dot' => 'size-2', 'offset' => 'mt-0', 'text' => 'text-sm', 'desc' => 'text-xs'],
-        default => ['circle' => 'size-[18px]', 'dot' => 'size-2', 'offset' => 'mt-px', 'text' => 'text-sm', 'desc' => 'text-xs'],
+        'sm' => ['circle' => 'size-4', 'dot' => 'size-1.5', 'offset' => 'mt-0.5', 'text' => 'text-xs', 'desc' => 'text-xs', 'seg' => 'h-7 px-2.5 text-xs'],
+        'lg' => ['circle' => 'size-5', 'dot' => 'size-2', 'offset' => 'mt-0', 'text' => 'text-sm', 'desc' => 'text-xs', 'seg' => 'h-9 px-4 text-sm'],
+        default => ['circle' => 'size-[18px]', 'dot' => 'size-2', 'offset' => 'mt-px', 'text' => 'text-sm', 'desc' => 'text-xs', 'seg' => 'h-8 px-3 text-xs'],
     };
 @endphp
 
-<div {{ $attributes->only('class')->class(['lazy-radio-wrapper']) }}>
+<div {{ $attributes->only('class')->class(['lazy-radio-wrapper', 'flex-1' => $isSegmented]) }}>
+    @if ($isSegmented)
+        <label
+            for="{{ $inputId }}"
+            @class([
+                'lazy-radio-segmented group relative flex w-full items-center justify-center gap-1.5 rounded-md font-medium select-none transition-[color,background-color,box-shadow] duration-150',
+                $sizeConfig['seg'],
+                'cursor-pointer text-secondary hover:text-primary' => ! $disabled,
+                'cursor-not-allowed opacity-55 text-muted' => $disabled,
+            ])
+        >
+            <input
+                type="radio"
+                id="{{ $inputId }}"
+                @if ($name) name="{{ $name }}" @endif
+                value="{{ $value }}"
+                @checked($isChecked)
+                @disabled($disabled)
+                @required($required)
+                @if ($isInvalid) aria-invalid="true" @endif
+                {{ $attributes->except(['class', 'id'])->class(['lazy-radio-input peer sr-only']) }}
+            >
+            @isset($icon)
+                <span class="inline-flex size-3.5 shrink-0 items-center justify-center [&>svg]:size-full">{{ $icon }}</span>
+            @endisset
+            <span class="truncate">{{ $label ?? $slot }}</span>
+        </label>
+    @else
     <label
         for="{{ $inputId }}"
         @class([
@@ -137,8 +165,16 @@
             </span>
         @endif
     </label>
+    @endif
 
     @if ($resolvedError)
-        <p class="mt-1.5 text-xs text-danger">{{ $resolvedError }}</p>
+        <p class="mt-1.5 flex items-center gap-1.5 text-xs text-danger">
+            <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 8v4" />
+                <path d="M12 16h.01" />
+            </svg>
+            <span>{{ $resolvedError }}</span>
+        </p>
     @endif
 </div>
