@@ -20,7 +20,14 @@ function setSidebarMode(mode, shouldAnimate = true) {
     const next = mode === 'minimal' ? 'minimal' : 'normal';
     const sidebar = getSidebar();
     const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
-    const fromWidth = sidebar && shouldAnimate && isDesktop ? sidebar.getBoundingClientRect().width : null;
+    const canAnimate = Boolean(sidebar && shouldAnimate && isDesktop);
+    const fromWidth = canAnimate ? sidebar.getBoundingClientRect().width : null;
+
+    if (canAnimate) {
+        sidebarWidthAnim?.stop?.();
+        sidebar.style.width = `${fromWidth}px`;
+        sidebar.style.overflowX = 'hidden';
+    }
 
     document.documentElement.setAttribute('sidebar-mode', next);
     try {
@@ -32,18 +39,17 @@ function setSidebarMode(mode, shouldAnimate = true) {
         btn.setAttribute('aria-pressed', String(next === 'minimal'));
     });
 
-    if (sidebar && fromWidth !== null) {
+    if (canAnimate) {
         const token = ++sidebarAnimToken;
-        sidebarWidthAnim?.stop?.();
-        sidebar.style.overflowX = 'hidden';
         const targetWidth = next === 'minimal' ? '60px' : '272px';
         sidebarWidthAnim = LazyUI.animate(
             sidebar,
             { width: [`${fromWidth}px`, targetWidth] },
-            { type: 'spring', stiffness: 360, damping: 30, mass: 0.85 },
+            { type: 'spring', stiffness: 420, damping: 40, mass: 1 },
         );
         sidebarWidthAnim.then(() => {
             if (token !== sidebarAnimToken) return;
+            sidebarWidthAnim?.cancel?.();
             sidebar.style.width = '';
             sidebar.style.overflowX = '';
             sidebarWidthAnim = null;
