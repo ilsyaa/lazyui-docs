@@ -25,6 +25,21 @@ html[theme-style="flat"] .lazy-tabs-indicator-vertical {
     box-shadow: none;
 }
 
+.lazy-tabs-indicator {
+    will-change: transform, width, height;
+    transition:
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lazy-tabs-indicator {
+        transition: none;
+    }
+}
+
 .lazy-tabs-tab[data-active="true"] {
     color: var(--text-primary);
 }

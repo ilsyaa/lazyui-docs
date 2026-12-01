@@ -1,5 +1,5 @@
-// LazyUI Tabs Manager (Pill, Underline & Vertical Variants, Motion Sliding Indicator & Keyboard Nav)
-import { animate, LazyBaseComponent, LazyUI, prefersReducedMotion } from '../core/index.js';
+// LazyUI Tabs Manager (Pill, Underline & Vertical Variants, Synchronized Sliding Indicator & Keyboard Nav)
+import { LazyBaseComponent, LazyUI, prefersReducedMotion } from '../core/index.js';
 
 class TabsComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.tabs';
@@ -13,7 +13,6 @@ class TabsComponent extends LazyBaseComponent {
 
         this.list = element.querySelector('[data-lazy-tabs-list]');
         this.indicator = element.querySelector('[data-lazy-tabs-indicator]');
-        this.indicatorAnim = null;
         this.activeName = null;
 
         this.init();
@@ -66,8 +65,13 @@ class TabsComponent extends LazyBaseComponent {
         }
 
         if (this.list && typeof ResizeObserver !== 'undefined') {
+            this.lastListWidth = this.list.clientWidth;
             this.resizeObserver = new ResizeObserver(() => {
-                this.moveIndicator(false);
+                const nextWidth = this.list.clientWidth;
+                if (nextWidth !== this.lastListWidth) {
+                    this.lastListWidth = nextWidth;
+                    this.moveIndicator(false);
+                }
             });
             this.resizeObserver.observe(this.list);
         }
@@ -81,38 +85,24 @@ class TabsComponent extends LazyBaseComponent {
             return;
         }
 
-        this.indicatorAnim?.stop?.();
+        const instant = !shouldAnimate || prefersReducedMotion();
+        if (instant) {
+            this.indicator.style.transition = 'none';
+        }
+
+        this.indicator.style.opacity = '1';
 
         if (this.isVertical) {
-            const top = activeTab.offsetTop;
-            const height = activeTab.offsetHeight;
-            this.indicator.style.opacity = '1';
-
-            if (!shouldAnimate || prefersReducedMotion()) {
-                this.indicator.style.transform = `translateY(${top}px)`;
-                this.indicator.style.height = `${height}px`;
-            } else {
-                this.indicatorAnim = animate(
-                    this.indicator,
-                    { y: top, height },
-                    { type: 'spring', stiffness: 480, damping: 36, mass: 0.8 },
-                );
-            }
+            this.indicator.style.transform = `translateY(${activeTab.offsetTop}px)`;
+            this.indicator.style.height = `${activeTab.offsetHeight}px`;
         } else {
-            const left = activeTab.offsetLeft;
-            const width = activeTab.offsetWidth;
-            this.indicator.style.opacity = '1';
+            this.indicator.style.transform = `translateX(${activeTab.offsetLeft}px)`;
+            this.indicator.style.width = `${activeTab.offsetWidth}px`;
+        }
 
-            if (!shouldAnimate || prefersReducedMotion()) {
-                this.indicator.style.transform = `translateX(${left}px)`;
-                this.indicator.style.width = `${width}px`;
-            } else {
-                this.indicatorAnim = animate(
-                    this.indicator,
-                    { x: left, width },
-                    { type: 'spring', stiffness: 480, damping: 36, mass: 0.8 },
-                );
-            }
+        if (instant) {
+            void this.indicator.offsetWidth;
+            this.indicator.style.transition = '';
         }
     }
 
