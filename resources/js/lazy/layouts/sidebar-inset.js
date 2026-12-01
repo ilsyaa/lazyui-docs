@@ -243,6 +243,7 @@ document.addEventListener('livewire:navigate', (event) => {
 });
 
 document.addEventListener('livewire:navigated', () => {
+    setSidebarMode(getSidebarMode(), false);
     syncActiveNav(window.location.pathname, false);
     restoreSidebarScroll();
 

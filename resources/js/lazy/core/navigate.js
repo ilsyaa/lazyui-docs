@@ -14,10 +14,7 @@ document.addEventListener('livewire:navigating', () => {
 
 document.addEventListener('livewire:navigated', () => {
     if (window.LazySettings) {
-        window.LazySettings.DOMSettings({
-            themeMode: window.LazySettings._get('themeMode') || window.LazySettings.defaultMode,
-            themeStyle: window.LazySettings._get('themeStyle') || window.LazySettings.defaultStyle,
-        });
+        window.LazySettings.autoInit();
     }
 });
 
