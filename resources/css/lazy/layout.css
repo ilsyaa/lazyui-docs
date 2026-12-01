@@ -254,11 +254,41 @@ pre::-webkit-scrollbar-thumb:hover {
     color: var(--text-primary);
 }
 
+.lazy-prose-table {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    margin-block: 1.25rem;
+    -webkit-overflow-scrolling: touch;
+}
+
+.lazy-prose-table table {
+    width: max-content;
+    min-width: 100%;
+    margin-block: 0;
+}
+
+.lazy-prose > table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
 .lazy-prose table {
     width: 100%;
     margin-block: 1.25rem;
     border-collapse: collapse;
     font-size: 0.875rem;
+}
+
+.lazy-prose th,
+.lazy-prose td {
+    white-space: nowrap;
+}
+
+.lazy-prose td:last-child {
+    white-space: normal;
+    min-width: 18rem;
 }
 
 .lazy-prose th {

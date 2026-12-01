@@ -32,12 +32,19 @@ class DocsController extends Controller
             'allow_unsafe_links' => false,
         ];
 
+        $referenceHtml = Str::markdown($sections['reference'], $markdownOptions);
+        $referenceHtml = str_replace(
+            ['<table>', '</table>'],
+            ['<div class="lazy-prose-table"><table>', '</table></div>'],
+            $referenceHtml,
+        );
+
         return view('docs.show', [
             'navigation' => $this->navigation(),
             'doc' => $parsed,
             'hasPreview' => $hasPreview,
             'setupHtml' => $sections['setup'] !== '' ? Str::markdown($sections['setup'], $markdownOptions) : null,
-            'html' => Str::markdown($sections['reference'], $markdownOptions),
+            'html' => $referenceHtml,
         ]);
     }
 
