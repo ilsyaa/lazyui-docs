@@ -1,3 +1,5 @@
 /* Auto-populated by `php artisan lazy:component <name>` */
 @import "./components/sheet.css";
 @import "./components/dialog.css";
+@import "./components/input.css";
+@import "./components/textarea.css";

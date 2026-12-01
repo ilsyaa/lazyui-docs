@@ -18,7 +18,7 @@
     @endif
 
     {{-- Preview Box --}}
-    <div class="flex min-h-36 flex-wrap items-center justify-center gap-3 rounded-xl bg-elevated/55 p-6 sm:p-8 dark:bg-sidebar/75">
+    <div class="lazy-surface flex min-h-36 flex-wrap items-center justify-center gap-3 rounded-xl bg-card p-6 sm:p-8">
         {{ $slot }}
     </div>
 
