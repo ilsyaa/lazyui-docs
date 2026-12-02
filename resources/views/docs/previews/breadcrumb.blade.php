@@ -49,7 +49,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage"
-        description="Breadcrumb standar dengan pemisah chevron dan status halaman aktif."
+        description="Standard breadcrumb with chevron separators and an active page state."
         :code="$usageCode"
     >
         <x-lazy::breadcrumb>
@@ -61,7 +61,7 @@ BLADE;
 
     <x-docs.preview
         title="With Icon"
-        description="Tambahkan slot icon pada item breadcrumb (misalnya ikon Home di item pertama)."
+        description="Add an icon slot to a breadcrumb item (such as a Home icon on the first item)."
         :code="$iconsCode"
     >
         <x-lazy::breadcrumb>
@@ -81,7 +81,7 @@ BLADE;
 
     <x-docs.preview
         title="Separators"
-        description="Mendukung gaya pemisah chevron (default), slash, dot, dan arrow."
+        description="Supports chevron (default), slash, dot, and arrow separator styles."
         :code="$separatorsCode"
     >
         <div class="space-y-3">

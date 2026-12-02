@@ -177,7 +177,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage & Variants"
-        description="Basic custom select dengan varian outline dan filled yang mengikuti surface style."
+        description="Basic custom select with outline and filled variants that follow the surface style."
         :code="$usageCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -202,7 +202,7 @@ BLADE;
 
     <x-docs.preview
         title="Rich Options (SVG Icon, Image & Description)"
-        description="Mendukung gambar/SVG via prop image maupun inline SVG lewat slot icon beserta deskripsi."
+        description="Supports images/SVGs via the image prop or inline SVGs via the icon slot alongside descriptions."
         :code="$richCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -244,7 +244,7 @@ BLADE;
 
     <x-docs.preview
         title="Multi-Select & Large Dataset (1,000 Options)"
-        description="Pilihan ganda dengan chip tags (SSR existing value) serta performa ringan untuk 1.000+ opsi."
+        description="Multi-select with chip tags (SSR existing values) and smooth performance for 1,000+ options."
         :code="$multiCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -274,7 +274,7 @@ BLADE;
 
     <x-docs.preview
         title="Native Mode, Sizes & Validation"
-        description="Mendukung mode native, tinggi sejajar dengan Button, serta state error dan disabled."
+        description="Supports native mode, height parity with Button, as well as error and disabled states."
         :code="$nativeSizesCode"
     >
         <div class="w-full space-y-4">

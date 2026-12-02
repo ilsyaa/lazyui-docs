@@ -35,22 +35,22 @@ $placementsCode = <<<'BLADE'
 <div class="flex flex-wrap items-center gap-3">
     <x-lazy::popover position="top" arrow title="Top Placement">
         <x-slot:trigger><x-lazy::button variant="secondary" size="sm">Top + Arrow</x-lazy::button></x-slot:trigger>
-        <p class="text-xs leading-relaxed text-secondary">Popover muncul di atas trigger dengan panah penunjuk.</p>
+        <p class="text-xs leading-relaxed text-secondary">Popover appears above the trigger with a pointer arrow.</p>
     </x-lazy::popover>
 
     <x-lazy::popover position="bottom" arrow title="Bottom Placement">
         <x-slot:trigger><x-lazy::button variant="secondary" size="sm">Bottom + Arrow</x-lazy::button></x-slot:trigger>
-        <p class="text-xs leading-relaxed text-secondary">Popover muncul terpusat di bawah trigger.</p>
+        <p class="text-xs leading-relaxed text-secondary">Popover appears centered below the trigger.</p>
     </x-lazy::popover>
 
     <x-lazy::popover position="left" arrow title="Left Placement">
         <x-slot:trigger><x-lazy::button variant="secondary" size="sm">Left + Arrow</x-lazy::button></x-slot:trigger>
-        <p class="text-xs leading-relaxed text-secondary">Muncul di sebelah kiri trigger.</p>
+        <p class="text-xs leading-relaxed text-secondary">Appears to the left of the trigger.</p>
     </x-lazy::popover>
 
     <x-lazy::popover position="right" arrow title="Right Placement">
         <x-slot:trigger><x-lazy::button variant="secondary" size="sm">Right + Arrow</x-lazy::button></x-slot:trigger>
-        <p class="text-xs leading-relaxed text-secondary">Muncul di sebelah kanan trigger.</p>
+        <p class="text-xs leading-relaxed text-secondary">Appears to the right of the trigger.</p>
     </x-lazy::popover>
 </div>
 BLADE;
@@ -82,7 +82,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage (Interactive Filter Popover)"
-        description="Popover berisi komponen form interaktif (Select, Switch) dengan header dan footer opsional."
+        description="Popover containing interactive form components (Select, Switch) with optional header and footer."
         :code="$usageCode"
     >
         <x-lazy::popover title="Filter deployments" description="Narrow down results by status." width="w-80" close-button>
@@ -118,35 +118,35 @@ BLADE;
 
     <x-docs.preview
         title="Placements & Arrow"
-        description="Mendukung 8 arah posisi dengan auto-flip serta panah penunjuk opsional."
+        description="Supports 8 placement directions with auto-flip and an optional pointer arrow."
         :code="$placementsCode"
     >
         <div class="flex flex-wrap items-center gap-3">
             <x-lazy::popover position="top" arrow title="Top Placement">
                 <x-slot:trigger><x-lazy::button variant="secondary" size="sm">Top + Arrow</x-lazy::button></x-slot:trigger>
-                <p class="text-xs leading-relaxed text-secondary">Popover muncul di atas trigger dengan panah penunjuk.</p>
+                <p class="text-xs leading-relaxed text-secondary">Popover appears above the trigger with a pointer arrow.</p>
             </x-lazy::popover>
 
             <x-lazy::popover position="bottom" arrow title="Bottom Placement">
                 <x-slot:trigger><x-lazy::button variant="secondary" size="sm">Bottom + Arrow</x-lazy::button></x-slot:trigger>
-                <p class="text-xs leading-relaxed text-secondary">Popover muncul terpusat di bawah trigger.</p>
+                <p class="text-xs leading-relaxed text-secondary">Popover appears centered below the trigger.</p>
             </x-lazy::popover>
 
             <x-lazy::popover position="left" arrow title="Left Placement">
                 <x-slot:trigger><x-lazy::button variant="secondary" size="sm">Left + Arrow</x-lazy::button></x-slot:trigger>
-                <p class="text-xs leading-relaxed text-secondary">Muncul di sebelah kiri trigger.</p>
+                <p class="text-xs leading-relaxed text-secondary">Appears to the left of the trigger.</p>
             </x-lazy::popover>
 
             <x-lazy::popover position="right" arrow title="Right Placement">
                 <x-slot:trigger><x-lazy::button variant="secondary" size="sm">Right + Arrow</x-lazy::button></x-slot:trigger>
-                <p class="text-xs leading-relaxed text-secondary">Muncul di sebelah kanan trigger.</p>
+                <p class="text-xs leading-relaxed text-secondary">Appears to the right of the trigger.</p>
             </x-lazy::popover>
         </div>
     </x-docs.preview>
 
     <x-docs.preview
         title="Hover Trigger & Bare Mode"
-        description="Arahkan kursor untuk membuka kartu profil dengan mode bare tanpa header/footer default."
+        description="Hover to open a profile card in bare mode without the default header or footer."
         :code="$hoverBareCode"
     >
         <x-lazy::popover hover position="bottom-start" width="w-72" bare>

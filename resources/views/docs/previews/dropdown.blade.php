@@ -89,7 +89,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage"
-        description="Menu aksi dengan label, ikon, shortcut keycap, separator, dan varian danger."
+        description="Action menu with labels, icons, shortcut keycaps, separators, and a danger variant."
         :code="$usageCode"
     >
         <x-lazy::dropdown>
@@ -136,7 +136,7 @@ BLADE;
 
     <x-docs.preview
         title="Placements"
-        description="Atur posisi dropdown terhadap trigger dengan auto-flip di tepi viewport."
+        description="Position the dropdown relative to its trigger with automatic viewport edge flipping."
         :code="$placementsCode"
     >
         <div class="flex flex-wrap items-center gap-3">
@@ -165,7 +165,7 @@ BLADE;
 
     <x-docs.preview
         title="Descriptions, Checkboxes & Submenu"
-        description="Mendukung item berdeskripsi, indikator checked + keep-open, serta nested submenu."
+        description="Supports items with descriptions, checked indicators + keep-open, and nested submenus."
         :code="$advancedCode"
     >
         <x-lazy::dropdown width="w-64">

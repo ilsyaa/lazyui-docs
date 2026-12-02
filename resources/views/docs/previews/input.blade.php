@@ -132,7 +132,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage & Variants"
-        description="Mendukung label, labelTrailing, hint, serta varian outline dan filled."
+        description="Supports label, labelTrailing, hint, as well as outline and filled variants."
         :code="$usageCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -157,7 +157,7 @@ BLADE;
 
     <x-docs.preview
         title="Sizes & Button Parity"
-        description="Setiap ukuran (xs, sm, md, lg) memiliki tinggi dan radius yang sama persis dengan komponen Button."
+        description="Each size (xs, sm, md, lg) matches the exact height and border radius of the Button component."
         :code="$sizesCode"
     >
         <div class="w-full space-y-3">
@@ -182,7 +182,7 @@ BLADE;
 
     <x-docs.preview
         title="Icons, Prefix, Suffix & Keycap"
-        description="Sisipkan ikon, teks prefix/suffix, loading spinner, atau shortcut keycap di dalam input."
+        description="Embed icons, prefix/suffix text, a loading spinner, or a shortcut keycap inside the input."
         :code="$addonsCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -205,7 +205,7 @@ BLADE;
 
     <x-docs.preview
         title="Interactive Controls"
-        description="Fitur bawaan revealable password, tombol clear (×), dan copy-to-clipboard."
+        description="Built-in revealable password toggle, clear (×) button, and copy-to-clipboard."
         :code="$interactiveCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-3">
@@ -235,7 +235,7 @@ BLADE;
 
     <x-docs.preview
         title="Input Group"
-        description="Gabungkan input, addon statis, dan tombol aksi dalam satu frame terpadu."
+        description="Combine inputs, static addons, and action buttons into a single unified frame."
         :code="$groupCode"
     >
         <div class="w-full space-y-3">
@@ -254,7 +254,7 @@ BLADE;
 
     <x-docs.preview
         title="Validation & Input Types"
-        description="Mendukung state error/invalid, disabled, date picker, dan file upload."
+        description="Supports error/invalid, disabled, date picker, and file upload states."
         :code="$statesCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">

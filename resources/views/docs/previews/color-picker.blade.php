@@ -3,15 +3,15 @@
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::color-picker
         name="brand_color"
-        label="Warna Utama (Outline)"
+        label="Primary Color (Outline)"
         value="#3B82F6"
     />
 
     <x-lazy::color-picker
         name="accent_color"
-        label="Warna Aksen (Filled)"
+        label="Accent Color (Filled)"
         variant="filled"
-        placeholder="Pilih warna aksen..."
+        placeholder="Pick an accent color..."
     />
 </div>
 BLADE;
@@ -20,10 +20,10 @@ BLADE;
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::color-picker
         name="overlay_color"
-        label="Dengan Alpha / Opacity"
+        label="With Alpha / Opacity"
         :alpha="true"
         value="#6366F1CC"
-        hint="Mendukung output hex 8-digit (#RRGGBBAA)."
+        hint="Supports 8-digit hex output (#RRGGBBAA)."
     />
 
     <x-lazy::color-picker
@@ -41,25 +41,25 @@ BLADE;
         <div class="w-56">
             <x-lazy::color-picker
                 name="tag_color"
-                label="Warna Label (SM)"
+                label="Label Color (SM)"
                 size="sm"
                 value="#10B981"
             />
         </div>
-        <x-lazy::button size="sm" variant="primary">Terapkan</x-lazy::button>
+        <x-lazy::button size="sm" variant="primary">Apply</x-lazy::button>
     </div>
 
     <div class="grid gap-4 md:grid-cols-2">
         <x-lazy::color-picker
             name="required_color"
-            label="Warna Wajib"
+            label="Required Color"
             :required="true"
-            error="Warna tema wajib dipilih."
+            error="Theme color is required."
         />
 
         <x-lazy::color-picker
             name="locked_color"
-            label="Warna Terkunci"
+            label="Locked Color"
             value="#8B5CF6"
             :disabled="true"
         />
@@ -71,37 +71,37 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage & Variants"
-        description="Pemilih warna dengan kanvas HSV 2D, hue slider, input hex, EyeDropper, dan palet swatches."
+        description="Color picker with a 2D HSV canvas, hue slider, hex input, EyeDropper, and swatch palette."
         :code="$usageCode"
     >
         <div class="grid gap-4 md:grid-cols-2">
             <x-lazy::color-picker
                 name="brand_color"
-                label="Warna Utama (Outline)"
+                label="Primary Color (Outline)"
                 value="#3B82F6"
             />
 
             <x-lazy::color-picker
                 name="accent_color"
-                label="Warna Aksen (Filled)"
+                label="Accent Color (Filled)"
                 variant="filled"
-                placeholder="Pilih warna aksen..."
+                placeholder="Pick an accent color..."
             />
         </div>
     </x-docs.preview>
 
     <x-docs.preview
         title="Alpha & Custom Swatches"
-        description="Aktifkan slider transparansi atau tentukan daftar swatch palet warna Anda sendiri."
+        description="Enable the transparency slider or define your own custom color palette swatches."
         :code="$alphaSwatchesCode"
     >
         <div class="grid gap-4 md:grid-cols-2">
             <x-lazy::color-picker
                 name="overlay_color"
-                label="Dengan Alpha / Opacity"
+                label="With Alpha / Opacity"
                 :alpha="true"
                 value="#6366F1CC"
-                hint="Mendukung output hex 8-digit (#RRGGBBAA)."
+                hint="Supports 8-digit hex output (#RRGGBBAA)."
             />
 
             <x-lazy::color-picker
@@ -115,7 +115,7 @@ BLADE;
 
     <x-docs.preview
         title="Sizes & Validation"
-        description="Ukuran trigger sejajar dengan komponen button/input serta dukungan state error dan disabled."
+        description="Trigger sizes align with button/input components, with support for error and disabled states."
         :code="$sizesValidationCode"
     >
         <div class="space-y-4">
@@ -123,25 +123,25 @@ BLADE;
                 <div class="w-56">
                     <x-lazy::color-picker
                         name="tag_color"
-                        label="Warna Label (SM)"
+                        label="Label Color (SM)"
                         size="sm"
                         value="#10B981"
                     />
                 </div>
-                <x-lazy::button size="sm" variant="primary">Terapkan</x-lazy::button>
+                <x-lazy::button size="sm" variant="primary">Apply</x-lazy::button>
             </div>
 
             <div class="grid gap-4 md:grid-cols-2">
                 <x-lazy::color-picker
                     name="required_color"
-                    label="Warna Wajib"
+                    label="Required Color"
                     :required="true"
-                    error="Warna tema wajib dipilih."
+                    error="Theme color is required."
                 />
 
                 <x-lazy::color-picker
                     name="locked_color"
-                    label="Warna Terkunci"
+                    label="Locked Color"
                     value="#8B5CF6"
                     :disabled="true"
                 />

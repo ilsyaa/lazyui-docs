@@ -6,16 +6,16 @@
         label="Cover Image (Single)"
         accept="image/png,image/jpeg,image/webp"
         max-size="2MB"
-        hint="Mendukung PNG, JPG, atau WebP maksimal 2MB."
+        hint="Supports PNG, JPG, or WebP up to 2MB."
     />
 
     <x-lazy::file-upload
         name="attachments"
-        label="Lampiran Multi-File"
+        label="Multi-File Attachments"
         :multiple="true"
         :max-files="4"
         max-size="5MB"
-        hint="Pilih hingga 4 file sekaligus."
+        hint="Select up to 4 files at once."
     />
 </div>
 BLADE;
@@ -27,21 +27,21 @@ BLADE;
     onsubmit="event.preventDefault(); window.__inspectPondForm(this)"
     class="space-y-4"
 >
-    <x-lazy::input name="title" label="Judul Produk" value="Mechanical Keyboard 75%" />
+    <x-lazy::input name="title" label="Product Title" value="Mechanical Keyboard 75%" />
 
     <x-lazy::file-upload
         id="demo-pond-gallery"
         name="gallery"
-        label="Galeri Produk (Reorderable + Existing)"
+        label="Product Gallery (Reorderable + Existing)"
         :multiple="true"
         :reorderable="true"
         accept="image/png,image/jpeg,image/webp,image/svg+xml"
         max-size="5MB"
         :existing="$demoExisting"
-        hint="Tambah file, geser untuk mengurutkan ulang, lalu klik Submit untuk melihat payload request()->all()."
+        hint="Add files, drag to reorder, then click Submit to inspect the request()->all() payload."
     />
 
-    <x-lazy::button type="submit" size="sm" variant="primary">Submit &amp; Lihat request()->all()</x-lazy::button>
+    <x-lazy::button type="submit" size="sm" variant="primary">Submit &amp; View request()->all()</x-lazy::button>
 </form>
 BLADE;
 
@@ -49,16 +49,16 @@ BLADE;
 <div class="grid gap-6 md:grid-cols-2">
     <x-lazy::file-upload
         name="required_doc"
-        label="Dokumen Wajib"
+        label="Required Document"
         :required="true"
-        error="Dokumen pendukung wajib diunggah."
+        error="Supporting document is required."
     />
 
     <x-lazy::file-upload
         name="locked_doc"
-        label="Upload Dinonaktifkan"
+        label="Disabled Upload"
         :disabled="true"
-        placeholder="Upload sedang dikunci"
+        placeholder="Upload is locked"
     />
 </div>
 BLADE;
@@ -72,7 +72,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Single & Multiple (FilePond)"
-        description="Dropzone FilePond dengan image preview, validasi tipe MIME, dan batas ukuran file."
+        description="FilePond dropzone with image previews, MIME type validation, and file size limits."
         :code="$usageCode"
     >
         <div class="grid gap-6 md:grid-cols-2">
@@ -81,23 +81,23 @@ BLADE;
                 label="Cover Image (Single)"
                 accept="image/png,image/jpeg,image/webp"
                 max-size="2MB"
-                hint="Mendukung PNG, JPG, atau WebP maksimal 2MB."
+                hint="Supports PNG, JPG, or WebP up to 2MB."
             />
 
             <x-lazy::file-upload
                 name="attachments"
-                label="Lampiran Multi-File"
+                label="Multi-File Attachments"
                 :multiple="true"
                 :max-files="4"
                 max-size="5MB"
-                hint="Pilih hingga 4 file sekaligus."
+                hint="Select up to 4 files at once."
             />
         </div>
     </x-docs.preview>
 
     <x-docs.preview
         title="Existing Files, Reorder & Live request()->all() Inspector"
-        description="Contoh mode Edit dengan existing files, drag-to-reorder bawaan FilePond, dan simulasi payload form submit."
+        description="Edit mode example with existing files, built-in FilePond drag-to-reorder, and simulated form submission payload."
         :code="$editSubmitCode"
     >
         <div class="space-y-4">
@@ -107,32 +107,32 @@ BLADE;
                 onsubmit="event.preventDefault(); window.__inspectPondForm(this)"
                 class="space-y-4"
             >
-                <x-lazy::input name="title" label="Judul Produk" value="Mechanical Keyboard 75%" />
+                <x-lazy::input name="title" label="Product Title" value="Mechanical Keyboard 75%" />
 
                 <x-lazy::file-upload
                     id="demo-pond-gallery"
                     name="gallery"
-                    label="Galeri Produk (Reorderable + Existing)"
+                    label="Product Gallery (Reorderable + Existing)"
                     :multiple="true"
                     :reorderable="true"
                     accept="image/png,image/jpeg,image/webp,image/svg+xml"
                     max-size="5MB"
                     :existing="$demoExisting"
-                    hint="Tambah file, geser untuk mengurutkan ulang, lalu klik Submit untuk melihat payload request()->all()."
+                    hint="Add files, drag to reorder, then click Submit to inspect the request()->all() payload."
                 />
 
-                <x-lazy::button type="submit" size="sm" variant="primary">Submit &amp; Lihat request()-&gt;all()</x-lazy::button>
+                <x-lazy::button type="submit" size="sm" variant="primary">Submit &amp; View request()-&gt;all()</x-lazy::button>
             </form>
 
             <div id="demo-pond-output-wrap" class="hidden min-w-0 max-w-full overflow-hidden rounded-xl border border-subtle bg-sidebar">
                 <div class="flex items-center justify-between border-b border-subtle/60 px-3 py-1.5 text-[11px] font-medium text-muted">
-                    <span>Simulasi Payload <code>request()->all()</code></span>
+                    <span>Simulated <code>request()->all()</code> Payload</span>
                     <button
                         type="button"
                         onclick="document.getElementById('demo-pond-output-wrap').classList.add('hidden')"
                         class="cursor-pointer text-muted hover:text-primary"
                     >
-                        Tutup
+                        Close
                     </button>
                 </div>
                 <pre id="demo-pond-output" class="max-w-full overflow-x-auto whitespace-pre-wrap break-all p-3 font-mono text-xs leading-relaxed text-primary"></pre>
@@ -168,22 +168,22 @@ BLADE;
 
     <x-docs.preview
         title="Validation & Disabled States"
-        description="Mendukung pesan error validasi Laravel serta mode disabled."
+        description="Supports Laravel validation error messages and disabled state."
         :code="$statesCode"
     >
         <div class="grid gap-6 md:grid-cols-2">
             <x-lazy::file-upload
                 name="required_doc"
-                label="Dokumen Wajib"
+                label="Required Document"
                 :required="true"
-                error="Dokumen pendukung wajib diunggah."
+                error="Supporting document is required."
             />
 
             <x-lazy::file-upload
                 name="locked_doc"
-                label="Upload Dinonaktifkan"
+                label="Disabled Upload"
                 :disabled="true"
-                placeholder="Upload sedang dikunci"
+                placeholder="Upload is locked"
             />
         </div>
     </x-docs.preview>

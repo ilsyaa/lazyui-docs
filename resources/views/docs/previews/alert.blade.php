@@ -112,7 +112,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Action Choice Alert (Zero-Component)"
-        description="Panggil LazyAlert.choose() langsung tanpa tag Blade untuk menampilkan pilihan multi-aksi dengan tombol batal terpisah."
+        description="Call LazyAlert.choose() directly without any Blade tags to display multi-action choices with a separate cancel button."
         :code="$chooseCode"
     >
         <x-lazy::button
@@ -133,7 +133,7 @@ BLADE;
 
     <x-docs.preview
         title="Semantic Status Alerts"
-        description="Varian error/danger, success, dan warning dengan hero icon semantik serta subtle top ambient tint."
+        description="Error/danger, success, and warning variants with semantic hero icons and a subtle top ambient tint."
         :code="$statusCode"
     >
         <div class="flex flex-wrap items-center gap-2.5">
@@ -182,7 +182,7 @@ BLADE;
 
     <x-docs.preview
         title="Delete Confirmation & Persistent Mode"
-        description="Default-nya alert dapat ditutup lewat backdrop/Esc. Tambahkan persistent: true jika ingin menahan modal dan memicu attention focus."
+        description="By default, alerts can be dismissed via backdrop click or Esc. Add persistent: true to keep the modal open and trigger attention focus."
         :code="$confirmCode"
     >
         <div class="flex flex-wrap items-center gap-2.5">
@@ -218,7 +218,7 @@ BLADE;
 
     <x-docs.preview
         title="Declarative Blade Component (Optional)"
-        description="Jika membutuhkan slot Blade kustom, Anda tetap dapat memakai tag <x-lazy::alert> secara deklaratif."
+        description="If you need custom Blade slots, you can still use the <x-lazy::alert> tag declaratively."
         :code="$declarativeCode"
     >
         <x-lazy::alert

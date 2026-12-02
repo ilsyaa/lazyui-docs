@@ -2,15 +2,15 @@
 $usageCode = <<<'BLADE'
 <x-lazy::accordion>
     <x-lazy::accordion.item title="How does LazyUI publish components?" open>
-        Komponen disalin langsung ke folder resources/views/lazy-components/ menggunakan Artisan sehingga kamu bebas memodifikasi kode Blade, CSS, dan JS-nya kapan saja.
+        Components are copied directly into the resources/views/lazy-components/ folder via Artisan, so you are free to modify the Blade, CSS, and JS code anytime.
     </x-lazy::accordion.item>
 
     <x-lazy::accordion.item title="Does it work with Livewire wire:navigate?">
-        Ya. Seluruh komponen interaktif memakai delegated event listener (LazyUI.on) dan hook livewire:navigated sehingga aman saat DOM di-swap.
+        Yes. All interactive components use delegated event listeners (LazyUI.on) and the livewire:navigated hook, making them safe during DOM swaps.
     </x-lazy::accordion.item>
 
     <x-lazy::accordion.item title="Can I customize the theme & surface style?">
-        Semua komponen memakai semantic tokens dari theme.css dan otomatis beradaptasi dengan mode Light/Dark serta Shadow/Border/Flat.
+        All components use semantic tokens from theme.css and automatically adapt to Light/Dark mode as well as Shadow/Border/Flat surfaces.
     </x-lazy::accordion.item>
 </x-lazy::accordion>
 BLADE;
@@ -22,14 +22,14 @@ $separatedCode = <<<'BLADE'
         description="Encrypted snapshots stored across 2 availability zones."
         open
     >
-        Backup dijalankan setiap pukul 02:00 UTC dan disimpan selama 30 hari terakhir.
+        Backups run daily at 02:00 UTC and are retained for the last 30 days.
     </x-lazy::accordion.item>
 
     <x-lazy::accordion.item
         title="Custom domain & TLS certificates"
         description="Zero-config HTTPS provisioning via Let's Encrypt."
     >
-        Cukup arahkan CNAME ke edge endpoint dan sertifikat TLS akan terbit otomatis dalam hitungan detik.
+        Simply point your CNAME to the edge endpoint and a TLS certificate will be issued automatically within seconds.
     </x-lazy::accordion.item>
 </x-lazy::accordion>
 BLADE;
@@ -42,7 +42,7 @@ $ghostCode = <<<'BLADE'
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
             </svg>
         </x-slot:icon>
-        Secrets dienkripsi dengan AES-256 dan hanya didekripsi saat container boot.
+        Secrets are encrypted with AES-256 and only decrypted when the container boots.
     </x-lazy::accordion.item>
 
     <x-lazy::accordion.item title="Build cache & artifacts">
@@ -51,11 +51,11 @@ $ghostCode = <<<'BLADE'
                 <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
             </svg>
         </x-slot:icon>
-        Dependency composer dan npm di-cache antar-build untuk mempercepat deployment.
+        Composer and npm dependencies are cached between builds to speed up deployments.
     </x-lazy::accordion.item>
 
     <x-lazy::accordion.item title="Enterprise audit logs" disabled>
-        Tersedia pada paket Enterprise.
+        Available on the Enterprise plan.
     </x-lazy::accordion.item>
 </x-lazy::accordion>
 BLADE;
@@ -64,21 +64,21 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage (Grouped Card)"
-        description="Varian default menampilkan semua item dalam satu kartu terpadu; membuka item baru otomatis menutup item sebelumnya."
+        description="The default variant groups all items into a single unified card; opening a new item automatically closes the previous one."
         :code="$usageCode"
     >
         <div class="w-full">
             <x-lazy::accordion>
                 <x-lazy::accordion.item title="How does LazyUI publish components?" open>
-                    Komponen disalin langsung ke folder <code class="text-xs text-primary">resources/views/lazy-components/</code> menggunakan Artisan sehingga kamu bebas memodifikasi kode Blade, CSS, dan JS-nya kapan saja.
+                    Components are copied directly into the <code class="text-xs text-primary">resources/views/lazy-components/</code> folder via Artisan, so you are free to modify the Blade, CSS, and JS code anytime.
                 </x-lazy::accordion.item>
 
                 <x-lazy::accordion.item title="Does it work with Livewire wire:navigate?">
-                    Ya. Seluruh komponen interaktif memakai delegated event listener (<code class="text-xs text-primary">LazyUI.on</code>) dan hook <code class="text-xs text-primary">livewire:navigated</code> sehingga aman saat DOM di-swap.
+                    Yes. All interactive components use delegated event listeners (<code class="text-xs text-primary">LazyUI.on</code>) and the <code class="text-xs text-primary">livewire:navigated</code> hook, making them safe during DOM swaps.
                 </x-lazy::accordion.item>
 
                 <x-lazy::accordion.item title="Can I customize the theme & surface style?">
-                    Semua komponen memakai semantic tokens dari <code class="text-xs text-primary">theme.css</code> dan otomatis beradaptasi dengan mode Light/Dark serta Shadow/Border/Flat.
+                    All components use semantic tokens from <code class="text-xs text-primary">theme.css</code> and automatically adapt to Light/Dark mode as well as Shadow/Border/Flat surfaces.
                 </x-lazy::accordion.item>
             </x-lazy::accordion>
         </div>
@@ -86,7 +86,7 @@ BLADE;
 
     <x-docs.preview
         title="Separated, Multiple & Plus Icon"
-        description="Gunakan variant='separated', multiple, dan icon-type='plus' untuk kartu terpisah yang bisa dibuka bersamaan."
+        description="Use variant='separated', multiple, and icon-type='plus' for separate cards that can be expanded simultaneously."
         :code="$separatedCode"
     >
         <div class="w-full">
@@ -96,14 +96,14 @@ BLADE;
                     description="Encrypted snapshots stored across 2 availability zones."
                     open
                 >
-                    Backup dijalankan setiap pukul 02:00 UTC dan disimpan selama 30 hari terakhir.
+                    Backups run daily at 02:00 UTC and are retained for the last 30 days.
                 </x-lazy::accordion.item>
 
                 <x-lazy::accordion.item
                     title="Custom domain & TLS certificates"
                     description="Zero-config HTTPS provisioning via Let's Encrypt."
                 >
-                    Cukup arahkan CNAME ke edge endpoint dan sertifikat TLS akan terbit otomatis dalam hitungan detik.
+                    Simply point your CNAME to the edge endpoint and a TLS certificate will be issued automatically within seconds.
                 </x-lazy::accordion.item>
             </x-lazy::accordion>
         </div>
@@ -111,7 +111,7 @@ BLADE;
 
     <x-docs.preview
         title="Ghost Variant, Left Indicator & Icons"
-        description="Varian ghost tanpa kartu luar dengan indikator di kiri, slot icon, dan item disabled."
+        description="Ghost variant without an outer card, featuring a left-aligned indicator, icon slot, and a disabled item."
         :code="$ghostCode"
     >
         <div class="w-full">
@@ -122,7 +122,7 @@ BLADE;
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
                         </svg>
                     </x-slot:icon>
-                    Secrets dienkripsi dengan AES-256 dan hanya didekripsi saat container boot.
+                    Secrets are encrypted with AES-256 and only decrypted when the container boots.
                 </x-lazy::accordion.item>
 
                 <x-lazy::accordion.item title="Build cache & artifacts">
@@ -131,11 +131,11 @@ BLADE;
                             <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
                         </svg>
                     </x-slot:icon>
-                    Dependency composer dan npm di-cache antar-build untuk mempercepat deployment.
+                    Composer and npm dependencies are cached between builds to speed up deployments.
                 </x-lazy::accordion.item>
 
                 <x-lazy::accordion.item title="Enterprise audit logs" disabled>
-                    Tersedia pada paket Enterprise.
+                    Available on the Enterprise plan.
                 </x-lazy::accordion.item>
             </x-lazy::accordion>
         </div>

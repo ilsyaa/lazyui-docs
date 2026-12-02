@@ -3,16 +3,16 @@
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::date-picker
         name="event_date"
-        label="Tanggal Acara (Outline)"
-        placeholder="Pilih tanggal..."
+        label="Event Date (Outline)"
+        placeholder="Select a date..."
         value="2026-08-17"
     />
 
     <x-lazy::date-picker
         name="billing_date"
-        label="Tanggal Tagihan (Filled)"
+        label="Billing Date (Filled)"
         variant="filled"
-        placeholder="Pilih tanggal tagihan..."
+        placeholder="Select billing date..."
         :clearable="true"
     />
 </div>
@@ -22,11 +22,11 @@ BLADE;
 <div class="max-w-md">
     <x-lazy::date-picker
         name="report_range"
-        label="Periode Laporan"
+        label="Report Period"
         mode="range"
         :presets="true"
-        placeholder="Pilih rentang tanggal..."
-        hint="Pilih tanggal mulai dan selesai atau gunakan preset cepat."
+        placeholder="Select a date range..."
+        hint="Select a start and end date or use a quick preset."
     />
 </div>
 BLADE;
@@ -35,7 +35,7 @@ BLADE;
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::date-picker
         name="publish_at"
-        label="Jadwal Publish (24h)"
+        label="Publish Schedule (24h)"
         :time="true"
         :time-step="15"
         value="2026-08-17 14:30"
@@ -43,11 +43,11 @@ BLADE;
 
     <x-lazy::date-picker
         name="meeting_at"
-        label="Jadwal Meeting (12h)"
+        label="Meeting Schedule (12h)"
         :time="true"
         time-format="12h"
         :time-step="30"
-        placeholder="Pilih tanggal & jam..."
+        placeholder="Select date & time..."
     />
 </div>
 BLADE;
@@ -56,20 +56,20 @@ BLADE;
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::date-picker
         name="schedule_date"
-        label="Jadwal Kerja (Senin–Jumat)"
+        label="Work Schedule (Mon–Fri)"
         locale="id-ID"
         min="2026-01-01"
         max="2026-12-31"
         :disable-weekends="true"
-        placeholder="Hanya hari kerja..."
+        placeholder="Weekdays only..."
     />
 
     <x-lazy::date-picker
         name="blackout_dates"
-        label="Pilih Beberapa Tanggal"
+        label="Select Multiple Dates"
         mode="multiple"
         locale="id-ID"
-        placeholder="Pilih satu atau lebih tanggal..."
+        placeholder="Select one or more dates..."
     />
 </div>
 BLADE;
@@ -80,25 +80,25 @@ BLADE;
         <div class="w-64">
             <x-lazy::date-picker
                 name="filter_date"
-                label="Filter Cepat (SM)"
+                label="Quick Filter (SM)"
                 size="sm"
-                placeholder="Pilih tanggal..."
+                placeholder="Select a date..."
             />
         </div>
-        <x-lazy::button size="sm" variant="primary">Terapkan</x-lazy::button>
+        <x-lazy::button size="sm" variant="primary">Apply</x-lazy::button>
     </div>
 
     <div class="grid gap-4 md:grid-cols-2">
         <x-lazy::date-picker
             name="deadline"
-            label="Batas Waktu"
+            label="Deadline"
             :required="true"
-            error="Tanggal batas waktu wajib diisi."
+            error="Deadline date is required."
         />
 
         <x-lazy::date-picker
             name="locked_date"
-            label="Tanggal Terkunci"
+            label="Locked Date"
             value="2026-05-01"
             :disabled="true"
         />
@@ -110,22 +110,22 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage & Variants"
-        description="Pemilih tanggal standar dengan dukungan varian outline, filled, dan tombol clearable."
+        description="Standard date picker supporting outline and filled variants plus a clearable button."
         :code="$usageCode"
     >
         <div class="grid gap-4 md:grid-cols-2">
             <x-lazy::date-picker
                 name="event_date"
-                label="Tanggal Acara (Outline)"
-                placeholder="Pilih tanggal..."
+                label="Event Date (Outline)"
+                placeholder="Select a date..."
                 value="2026-08-17"
             />
 
             <x-lazy::date-picker
                 name="billing_date"
-                label="Tanggal Tagihan (Filled)"
+                label="Billing Date (Filled)"
                 variant="filled"
-                placeholder="Pilih tanggal tagihan..."
+                placeholder="Select billing date..."
                 :clearable="true"
             />
         </div>
@@ -133,30 +133,30 @@ BLADE;
 
     <x-docs.preview
         title="Date Range & Quick Presets"
-        description="Mode rentang tanggal dengan hover preview serta sidebar preset cepat."
+        description="Date range mode with hover preview and a quick presets sidebar."
         :code="$rangePresetsCode"
     >
         <div class="max-w-md">
             <x-lazy::date-picker
                 name="report_range"
-                label="Periode Laporan"
+                label="Report Period"
                 mode="range"
                 :presets="true"
-                placeholder="Pilih rentang tanggal..."
-                hint="Pilih tanggal mulai dan selesai atau gunakan preset cepat."
+                placeholder="Select a date range..."
+                hint="Select a start and end date or use a quick preset."
             />
         </div>
     </x-docs.preview>
 
     <x-docs.preview
         title="Date & Time Picker"
-        description="Aktifkan prop time pada date-picker untuk memilih tanggal sekaligus jam (output YYYY-MM-DD HH:mm)."
+        description="Enable the time prop on date-picker to select both date and time (outputs YYYY-MM-DD HH:mm)."
         :code="$dateTimeCode"
     >
         <div class="grid gap-4 md:grid-cols-2">
             <x-lazy::date-picker
                 name="publish_at"
-                label="Jadwal Publish (24h)"
+                label="Publish Schedule (24h)"
                 :time="true"
                 :time-step="15"
                 value="2026-08-17 14:30"
@@ -164,44 +164,44 @@ BLADE;
 
             <x-lazy::date-picker
                 name="meeting_at"
-                label="Jadwal Meeting (12h)"
+                label="Meeting Schedule (12h)"
                 :time="true"
                 time-format="12h"
                 :time-step="30"
-                placeholder="Pilih tanggal & jam..."
+                placeholder="Select date & time..."
             />
         </div>
     </x-docs.preview>
 
     <x-docs.preview
         title="Constraints & Locale"
-        description="Pembatasan rentang min/max, penonaktifan akhir pekan, lokalisasi Intl, dan mode multiple."
+        description="Min/max range limits, weekend disabling, Intl localization, and multiple selection mode."
         :code="$constraintsLocaleCode"
     >
         <div class="grid gap-4 md:grid-cols-2">
             <x-lazy::date-picker
                 name="schedule_date"
-                label="Jadwal Kerja (Senin–Jumat)"
+                label="Work Schedule (Mon–Fri)"
                 locale="id-ID"
                 min="2026-01-01"
                 max="2026-12-31"
                 :disable-weekends="true"
-                placeholder="Hanya hari kerja..."
+                placeholder="Weekdays only..."
             />
 
             <x-lazy::date-picker
                 name="blackout_dates"
-                label="Pilih Beberapa Tanggal"
+                label="Select Multiple Dates"
                 mode="multiple"
                 locale="id-ID"
-                placeholder="Pilih satu atau lebih tanggal..."
+                placeholder="Select one or more dates..."
             />
         </div>
     </x-docs.preview>
 
     <x-docs.preview
         title="Sizes & Validation"
-        description="Ukuran trigger sejajar dengan komponen button/input serta dukungan state error dan disabled."
+        description="Trigger sizes align with button/input components, with support for error and disabled states."
         :code="$sizesValidationCode"
     >
         <div class="space-y-4">
@@ -209,25 +209,25 @@ BLADE;
                 <div class="w-64">
                     <x-lazy::date-picker
                         name="filter_date"
-                        label="Filter Cepat (SM)"
+                        label="Quick Filter (SM)"
                         size="sm"
-                        placeholder="Pilih tanggal..."
+                        placeholder="Select a date..."
                     />
                 </div>
-                <x-lazy::button size="sm" variant="primary">Terapkan</x-lazy::button>
+                <x-lazy::button size="sm" variant="primary">Apply</x-lazy::button>
             </div>
 
             <div class="grid gap-4 md:grid-cols-2">
                 <x-lazy::date-picker
                     name="deadline"
-                    label="Batas Waktu"
+                    label="Deadline"
                     :required="true"
-                    error="Tanggal batas waktu wajib diisi."
+                    error="Deadline date is required."
                 />
 
                 <x-lazy::date-picker
                     name="locked_date"
-                    label="Tanggal Terkunci"
+                    label="Locked Date"
                     value="2026-05-01"
                     :disabled="true"
                 />

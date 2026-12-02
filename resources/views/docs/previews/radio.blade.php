@@ -85,7 +85,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage"
-        description="Radio group dasar dengan pewarisan name otomatis via @aware."
+        description="Basic radio group with automatic name inheritance via @aware."
         :code="$usageCode"
     >
         <div class="w-full">
@@ -111,7 +111,7 @@ BLADE;
 
     <x-docs.preview
         title="Card Variant"
-        description="Gunakan variant='card' dengan slot icon dan trailing untuk pilihan paket atau konfigurasi."
+        description="Use variant='card' with icon and trailing slots for plan or configuration selection."
         :code="$cardCode"
     >
         <div class="w-full">
@@ -149,7 +149,7 @@ BLADE;
 
     <x-docs.preview
         title="Segmented Variant"
-        description="Kontrol segmen ringkas berbasis native radio untuk pilihan cepat."
+        description="Compact segmented control built on native radio inputs for quick selection."
         :code="$segmentedCode"
     >
         <div class="w-full">
@@ -163,7 +163,7 @@ BLADE;
 
     <x-docs.preview
         title="Horizontal & Validation States"
-        description="Mendukung tata letak horizontal, error group, dan opsi disabled."
+        description="Supports horizontal layout, group errors, and disabled options."
         :code="$horizontalCode"
     >
         <div class="grid w-full gap-6 sm:grid-cols-2">
@@ -181,7 +181,7 @@ BLADE;
 
     <x-docs.preview
         title="Sizes"
-        description="Tersedia dalam ukuran sm, md, dan lg."
+        description="Available in sm, md, and lg sizes."
         :code="$sizesCode"
     >
         <div class="w-full">

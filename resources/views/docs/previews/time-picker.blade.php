@@ -3,15 +3,15 @@
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::time-picker
         name="start_time"
-        label="Jam Mulai (Outline)"
+        label="Start Time (Outline)"
         value="09:00"
     />
 
     <x-lazy::time-picker
         name="end_time"
-        label="Jam Selesai (Filled)"
+        label="End Time (Filled)"
         variant="filled"
-        placeholder="Pilih jam selesai..."
+        placeholder="Select end time..."
     />
 </div>
 BLADE;
@@ -20,14 +20,14 @@ BLADE;
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::time-picker
         name="meeting_time"
-        label="Format 12 Jam (AM/PM)"
+        label="12-Hour Format (AM/PM)"
         format="12h"
         value="14:30"
     />
 
     <x-lazy::time-picker
         name="exact_time"
-        label="Dengan Kolom Detik"
+        label="With Seconds Column"
         :seconds="true"
         value="08:15:30"
     />
@@ -38,19 +38,19 @@ BLADE;
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::time-picker
         name="slot_time"
-        label="Interval 15 Menit (08:00 – 17:00)"
+        label="15-Minute Interval (08:00 – 17:00)"
         :step="15"
         min="08:00"
         max="17:00"
-        hint="Hanya tersedia di jam kerja."
+        hint="Available during business hours only."
     />
 
     <x-lazy::time-picker
         name="preset_time"
-        label="Dengan Quick Presets"
+        label="With Quick Presets"
         :presets="true"
         :step="30"
-        placeholder="Pilih atau klik preset..."
+        placeholder="Select or click a preset..."
     />
 </div>
 BLADE;
@@ -61,25 +61,25 @@ BLADE;
         <div class="w-56">
             <x-lazy::time-picker
                 name="reminder_time"
-                label="Pengingat (SM)"
+                label="Reminder (SM)"
                 size="sm"
-                placeholder="Pilih jam..."
+                placeholder="Select time..."
             />
         </div>
-        <x-lazy::button size="sm" variant="primary">Simpan</x-lazy::button>
+        <x-lazy::button size="sm" variant="primary">Save</x-lazy::button>
     </div>
 
     <div class="grid gap-4 md:grid-cols-2">
         <x-lazy::time-picker
             name="deadline_time"
-            label="Batas Jam"
+            label="Deadline Time"
             :required="true"
-            error="Jam batas waktu wajib diisi."
+            error="Deadline time is required."
         />
 
         <x-lazy::time-picker
             name="locked_time"
-            label="Jam Terkunci"
+            label="Locked Time"
             value="10:00"
             :disabled="true"
         />
@@ -91,7 +91,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage & Variants"
-        description="Pemilih waktu standar 24 jam dengan dukungan varian outline, filled, dan tombol clearable."
+        description="Standard 24-hour time picker supporting outline and filled variants plus a clearable button."
         :code="$usageCode"
     >
         <div class="grid gap-4 md:grid-cols-2">
@@ -112,7 +112,7 @@ BLADE;
 
     <x-docs.preview
         title="12h Format & Seconds"
-        description="Mendukung format tampilan 12 jam (AM/PM) maupun kolom detik penuh."
+        description="Supports 12-hour (AM/PM) display format as well as a full seconds column."
         :code="$formatSecondsCode"
     >
         <div class="grid gap-4 md:grid-cols-2">
@@ -134,7 +134,7 @@ BLADE;
 
     <x-docs.preview
         title="Step Interval, Min/Max & Presets"
-        description="Atur interval menit, batasi rentang jam kerja, atau tampilkan preset waktu cepat."
+        description="Configure minute intervals, restrict working hour ranges, or display quick time presets."
         :code="$stepMinMaxCode"
     >
         <div class="grid gap-4 md:grid-cols-2">
@@ -159,7 +159,7 @@ BLADE;
 
     <x-docs.preview
         title="Sizes & Validation"
-        description="Ukuran trigger sejajar dengan komponen button/input serta dukungan state error dan disabled."
+        description="Trigger sizes align with button and input components, with support for error and disabled states."
         :code="$sizesValidationCode"
     >
         <div class="space-y-4">
@@ -167,25 +167,25 @@ BLADE;
                 <div class="w-56">
                     <x-lazy::time-picker
                         name="reminder_time"
-                        label="Pengingat (SM)"
+                        label="Reminder (SM)"
                         size="sm"
-                        placeholder="Pilih jam..."
+                        placeholder="Select time..."
                     />
                 </div>
-                <x-lazy::button size="sm" variant="primary">Simpan</x-lazy::button>
+                <x-lazy::button size="sm" variant="primary">Save</x-lazy::button>
             </div>
 
             <div class="grid gap-4 md:grid-cols-2">
                 <x-lazy::time-picker
                     name="deadline_time"
-                    label="Batas Jam"
+                    label="Deadline Time"
                     :required="true"
-                    error="Jam batas waktu wajib diisi."
+                    error="Deadline time is required."
                 />
 
                 <x-lazy::time-picker
                     name="locked_time"
-                    label="Jam Terkunci"
+                    label="Locked Time"
                     value="10:00"
                     :disabled="true"
                 />

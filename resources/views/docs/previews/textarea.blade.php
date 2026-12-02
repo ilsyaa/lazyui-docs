@@ -72,7 +72,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage & Variants"
-        description="Mendukung label, labelTrailing, hint, serta varian outline dan filled yang mengikuti surface style."
+        description="Supports label, labelTrailing, hint, and outline or filled variants that adapt to the surface style."
         :code="$usageCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -95,7 +95,7 @@ BLADE;
 
     <x-docs.preview
         title="Auto-Resize, Counter, Clear & Copy"
-        description="Gunakan resize='auto', show-count, clearable, dan copyable sesuai kebutuhan form atau prompt."
+        description="Use resize='auto', show-count, clearable, and copyable to fit your form or prompt needs."
         :code="$featuresCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -119,7 +119,7 @@ BLADE;
 
     <x-docs.preview
         title="Composer with Actions Slot"
-        description="Sisipkan toolbar atau tombol aksi di bagian bawah di dalam container textarea."
+        description="Embed a toolbar or action buttons at the bottom inside the textarea container."
         :code="$composerCode"
     >
         <div class="w-full">
@@ -139,7 +139,7 @@ BLADE;
 
     <x-docs.preview
         title="Validation & States"
-        description="Mendukung state error/invalid dan disabled secara konsisten."
+        description="Consistently supports error/invalid and disabled states."
         :code="$statesCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">

@@ -9,13 +9,13 @@ $pillCode = <<<'BLADE'
     </x-lazy::tabs.list>
 
     <x-lazy::tabs.panel name="overview">
-        <p class="text-sm text-secondary">Ringkasan status produksi dan health check layanan.</p>
+        <p class="text-sm text-secondary">Summary of production status and service health checks.</p>
     </x-lazy::tabs.panel>
     <x-lazy::tabs.panel name="deployments">
-        <p class="text-sm text-secondary">Daftar 12 deployment terbaru beserta commit hash.</p>
+        <p class="text-sm text-secondary">List of the 12 most recent deployments with commit hashes.</p>
     </x-lazy::tabs.panel>
     <x-lazy::tabs.panel name="analytics">
-        <p class="text-sm text-secondary">Metrik latensi p95, throughput, dan error rate.</p>
+        <p class="text-sm text-secondary">Metrics for p95 latency, throughput, and error rate.</p>
     </x-lazy::tabs.panel>
 </x-lazy::tabs>
 BLADE;
@@ -37,13 +37,13 @@ $underlineCode = <<<'BLADE'
     </x-lazy::tabs.list>
 
     <x-lazy::tabs.panel name="general">
-        <p class="text-sm text-secondary">Pengaturan nama workspace, slug, dan zona waktu default.</p>
+        <p class="text-sm text-secondary">Settings for workspace name, slug, and default timezone.</p>
     </x-lazy::tabs.panel>
     <x-lazy::tabs.panel name="members">
-        <p class="text-sm text-secondary">Kelola 4 anggota tim dan peran akses mereka.</p>
+        <p class="text-sm text-secondary">Manage 4 team members and their access roles.</p>
     </x-lazy::tabs.panel>
     <x-lazy::tabs.panel name="domains">
-        <p class="text-sm text-secondary">Hubungkan custom domain dan sertifikat TLS otomatis.</p>
+        <p class="text-sm text-secondary">Connect custom domains and automatic TLS certificates.</p>
     </x-lazy::tabs.panel>
 </x-lazy::tabs>
 BLADE;
@@ -58,15 +58,15 @@ $verticalCode = <<<'BLADE'
 
     <x-lazy::tabs.panel name="profile">
         <p class="text-sm font-medium text-primary">Profile details</p>
-        <p class="mt-1 text-xs text-secondary">Ubah nama tampilan, avatar, dan email utama akunmu.</p>
+        <p class="mt-1 text-xs text-secondary">Update your display name, avatar, and primary account email.</p>
     </x-lazy::tabs.panel>
     <x-lazy::tabs.panel name="security">
         <p class="text-sm font-medium text-primary">Security &amp; 2FA</p>
-        <p class="mt-1 text-xs text-secondary">Aktifkan autentikator atau kelola sesi login aktif.</p>
+        <p class="mt-1 text-xs text-secondary">Enable an authenticator or manage active login sessions.</p>
     </x-lazy::tabs.panel>
     <x-lazy::tabs.panel name="tokens">
         <p class="text-sm font-medium text-primary">Personal access tokens</p>
-        <p class="mt-1 text-xs text-secondary">Buat dan cabut token API untuk integrasi CI/CD.</p>
+        <p class="mt-1 text-xs text-secondary">Create and revoke API tokens for CI/CD integrations.</p>
     </x-lazy::tabs.panel>
 </x-lazy::tabs>
 BLADE;
@@ -75,7 +75,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Pill Variant (Default)"
-        description="Varian segmented pill dengan indikator aktif meluncur halus, badge count, dan status disabled."
+        description="Segmented pill variant with a smooth sliding active indicator, badge count, and disabled state."
         :code="$pillCode"
     >
         <div class="w-full">
@@ -102,7 +102,7 @@ BLADE;
 
     <x-docs.preview
         title="Underline Variant"
-        description="Tab horizontal minimalis dengan garis bawah meluncur dan dukungan ikon."
+        description="Minimalist horizontal tabs with a sliding underline and icon support."
         :code="$underlineCode"
     >
         <div class="w-full">
@@ -136,7 +136,7 @@ BLADE;
 
     <x-docs.preview
         title="Vertical Variant"
-        description="Navigasi tab vertikal di sisi kiri untuk halaman pengaturan."
+        description="Left-aligned vertical tab navigation for settings pages."
         :code="$verticalCode"
     >
         <div class="w-full">

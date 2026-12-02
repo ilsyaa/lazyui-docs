@@ -21,7 +21,7 @@
             <div>
                 <h1 class="text-2xl font-medium tracking-tight text-primary">Components</h1>
                 <p class="mt-1 text-sm text-secondary">
-                    Komponen UI copy-paste untuk Laravel Blade dan Tailwind CSS v4.
+                    Copy-paste UI components for Laravel Blade and Tailwind CSS v4.
                 </p>
             </div>
 

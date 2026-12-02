@@ -94,7 +94,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage"
-        description="Checkbox dasar dengan label dan deskripsi yang mengikuti surface style."
+        description="Basic checkbox with a label and description that adapts to the active surface style."
         :code="$usageCode"
     >
         <div class="w-full space-y-4">
@@ -115,7 +115,7 @@ BLADE;
 
     <x-docs.preview
         title="Group & Select All (Indeterminate)"
-        description="Kelompokkan checkbox dengan <x-lazy::checkbox.group> atau hubungkan Select All otomatis."
+        description="Group checkboxes with <x-lazy::checkbox.group> or wire up an automatic Select All toggle."
         :code="$groupCode"
     >
         <div class="grid w-full gap-6 sm:grid-cols-2">
@@ -142,7 +142,7 @@ BLADE;
 
     <x-docs.preview
         title="Card Variant"
-        description="Gunakan variant='card' untuk pilihan pengaturan atau add-on yang lebih menonjol."
+        description="Use variant='card' for more prominent settings or add-on selections."
         :code="$cardCode"
     >
         <div class="w-full">
@@ -183,7 +183,7 @@ BLADE;
 
     <x-docs.preview
         title="Sizes & States"
-        description="Mendukung ukuran sm, md, lg serta state indeterminate, disabled, dan error."
+        description="Supports sm, md, and lg sizes along with indeterminate, disabled, and error states."
         :code="$sizesStatesCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">

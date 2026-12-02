@@ -77,7 +77,7 @@ BLADE;
 
     <x-docs.preview
         title="Variants"
-        description="Klik tombol di bawah untuk memicu varian default, success, warning, error, dan info."
+        description="Click a button below to trigger the default, success, warning, error, and info variants."
         :code="$variantsCode"
     >
         <x-lazy::button variant="secondary" onclick="window.LazyToast?.show({ title: 'Event created', description: 'Monday, Dec 2 at 9:00 AM' })">
@@ -99,7 +99,7 @@ BLADE;
 
     <x-docs.preview
         title="Loading Handle (toast.success / toast.error)"
-        description="Simpan LazyToast.loading(...) ke variabel lalu perbarui statusnya setelah proses async selesai."
+        description="Store LazyToast.loading(...) in a variable and update its status once the async task completes."
         :code="$handleCode"
     >
         <x-lazy::button onclick="(async () => { const t = window.LazyToast?.loading('Deploying build...', { description: 'Uploading assets to edge.' }); await new Promise((r) => setTimeout(r, 1400)); t?.success('Deployed!', { description: 'Release v2.4.1 is live.' }); })()">
@@ -112,7 +112,7 @@ BLADE;
 
     <x-docs.preview
         title="Action Button & Positions"
-        description="Tambahkan tombol aksi inline (Undo) atau ubah posisi container secara dinamis."
+        description="Add an inline action button (Undo) or dynamically change the container position."
         :code="$actionPositionCode"
     >
         <x-lazy::button variant="secondary" onclick="window.LazyToast?.show({ title: 'Project archived', description: 'acme-api moved to archive.', action: { label: 'Undo', onClick: () => window.LazyToast?.info('Archive undone') } })">

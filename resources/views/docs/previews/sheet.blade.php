@@ -5,7 +5,7 @@ $sheetCode = <<<'BLADE'
 </x-lazy::button>
 
 <x-lazy::sheet id="demo-sheet" title="Edit Profile" description="Update your account information." side="right" size="md">
-    <p class="text-sm text-secondary">Konten form atau informasi di sini.</p>
+    <p class="text-sm text-secondary">Form content or information goes here.</p>
 
     <x-slot:footer>
         <div class="flex justify-end gap-2">
@@ -20,7 +20,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage"
-        description="Klik tombol di bawah untuk mencoba animasi spring & 4 arah sisi sheet."
+        description="Click a button below to try the spring animation and all 4 sheet sides."
         :code="$sheetCode"
     >
         <x-lazy::button data-lazy-sheet-open="docs-sheet-right">Right</x-lazy::button>
@@ -30,15 +30,15 @@ BLADE;
     </x-docs.preview>
 
     <x-lazy::sheet id="docs-sheet-right" title="Right Sheet" description="Floating sheet from the right edge." side="right" size="md">
-        <p class="text-sm text-secondary">Konten preview sheet kanan. Coba buka sheet kedua di atasnya untuk menguji stack levelling &amp; tombol Esc.</p>
+        <p class="text-sm text-secondary">Right sheet preview content. Try opening a second sheet on top of it to test stack layering &amp; the Esc key.</p>
         <div class="mt-4">
             <x-lazy::button variant="secondary" data-lazy-sheet-open="docs-sheet-nested">
                 Open Stacked Sheet (Level 2)
             </x-lazy::button>
         </div>
     </x-lazy::sheet>
-    <x-lazy::sheet id="docs-sheet-nested" title="Stacked Sheet (Level 2)" description="Tekan Esc untuk menutup sheet ini saja tanpa menutup sheet di bawahnya." side="right" size="sm">
-        <p class="text-sm text-secondary">Sheet ini berada di level 2. Cek <code>LazySheet.active()</code> di console browser.</p>
+    <x-lazy::sheet id="docs-sheet-nested" title="Stacked Sheet (Level 2)" description="Press Esc to close only this sheet without closing the one underneath." side="right" size="sm">
+        <p class="text-sm text-secondary">This sheet is at level 2. Check <code>LazySheet.active()</code> in the browser console.</p>
         <x-slot:footer>
             <div class="flex justify-end gap-2">
                 <x-lazy::button variant="secondary" size="sm" onclick="window.LazySheet?.closeAll()">Close All</x-lazy::button>
@@ -47,12 +47,12 @@ BLADE;
         </x-slot:footer>
     </x-lazy::sheet>
     <x-lazy::sheet id="docs-sheet-left" title="Left Sheet" description="Floating sheet from the left edge." side="left" size="sm">
-        <p class="text-sm text-secondary">Konten preview sheet kiri.</p>
+        <p class="text-sm text-secondary">Left sheet preview content.</p>
     </x-lazy::sheet>
     <x-lazy::sheet id="docs-sheet-top" title="Top Sheet" description="Floating sheet from the top edge." side="top" size="sm">
-        <p class="text-sm text-secondary">Konten preview sheet atas.</p>
+        <p class="text-sm text-secondary">Top sheet preview content.</p>
     </x-lazy::sheet>
     <x-lazy::sheet id="docs-sheet-bottom" title="Bottom Sheet" description="Floating sheet from the bottom edge." side="bottom" size="sm">
-        <p class="text-sm text-secondary">Konten preview sheet bawah.</p>
+        <p class="text-sm text-secondary">Bottom sheet preview content.</p>
     </x-lazy::sheet>
 </div>

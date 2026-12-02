@@ -10,7 +10,7 @@ $basicCode = <<<'BLADE'
     description="Members will keep read-only access until you restore it."
 >
     <p class="text-sm leading-relaxed text-secondary">
-        Data proyek, riwayat deployment, dan variabel lingkungan tetap tersimpan aman dan bisa dipulihkan kapan saja dari halaman pengaturan.
+        Project data, deployment history, and environment variables remain safely stored and can be restored anytime from settings.
     </p>
 
     <x-slot:footer>
@@ -23,7 +23,7 @@ $basicCode = <<<'BLADE'
 BLADE;
 
 $advancedCode = <<<'BLADE'
-{{-- Tanpa header & footer: tombol close mengambang di pojok kanan atas --}}
+{{-- Without header & footer: close button floats in the top-right corner --}}
 <x-lazy::dialog id="minimal-dialog" size="sm">
     <div class="py-2 text-center">
         <div class="mx-auto mb-3 inline-flex size-10 items-center justify-center rounded-xl bg-elevated text-success">
@@ -39,7 +39,7 @@ $advancedCode = <<<'BLADE'
     </div>
 </x-lazy::dialog>
 
-{{-- Mode bare + subkomponen untuk layout split / kustom --}}
+{{-- Bare mode + subcomponents for split / custom layouts --}}
 <x-lazy::dialog id="bare-split-dialog" size="lg" bare>
     <div class="grid sm:grid-cols-5">
         <div class="flex flex-col justify-between border-b border-subtle/60 bg-elevated/45 p-6 sm:col-span-2 sm:border-r sm:border-b-0">
@@ -53,7 +53,7 @@ $advancedCode = <<<'BLADE'
                 </span>
                 <p class="mt-4 text-sm font-medium text-primary">Invite collaborator</p>
                 <p class="mt-1 text-xs leading-relaxed text-secondary">
-                    Anggota baru langsung mendapat akses ke repositori, preview deploy, dan log runtime.
+                    New members immediately get access to repositories, deploy previews, and runtime logs.
                 </p>
             </div>
 
@@ -71,7 +71,7 @@ $advancedCode = <<<'BLADE'
         <div class="flex flex-col sm:col-span-3">
             <x-lazy::dialog.header
                 title="Member details"
-                description="Masukkan email dan pilih peran akses."
+                description="Enter an email address and choose an access role."
             />
             <x-lazy::dialog.body class="space-y-4 pt-0">
                 <div>
@@ -118,11 +118,11 @@ $scrollCode = <<<'BLADE'
 <x-lazy::dialog
     id="dialog-scroll"
     title="Release Notes"
-    description="Header dan footer tetap diam saat konten panjang di-scroll dengan floating scrollbar."
+    description="Header and footer stay fixed while long content scrolls with a floating scrollbar."
     size="md"
 >
     <div class="space-y-4 text-sm leading-relaxed text-secondary">
-        {{-- Konten panjang otomatis memakai data-lazy-scroll --}}
+        {{-- Long content automatically uses data-lazy-scroll --}}
     </div>
 
     <x-slot:footer>
@@ -139,8 +139,8 @@ $stackedCode = <<<'BLADE'
     Open Stacked Dialog
 </x-lazy::button>
 
-<x-lazy::dialog id="dialog-stack-1" title="API Key Settings" description="Kelola akses token integrasi aplikasi." size="md">
-    <p class="text-sm text-secondary">Klik tombol di bawah untuk membuka dialog konfirmasi Level 2 di atas dialog ini.</p>
+<x-lazy::dialog id="dialog-stack-1" title="API Key Settings" description="Manage access tokens for application integrations." size="md">
+    <p class="text-sm text-secondary">Click the button below to open a Level 2 confirmation dialog on top of this one.</p>
 
     <x-slot:footer>
         <div class="flex justify-end gap-2">
@@ -150,8 +150,8 @@ $stackedCode = <<<'BLADE'
     </x-slot:footer>
 </x-lazy::dialog>
 
-<x-lazy::dialog id="dialog-stack-2" title="Confirm revoke" description="Tekan Esc untuk menutup dialog ini saja." size="xs">
-    <p class="text-sm text-secondary">Integrasi yang menggunakan token ini akan langsung terputus.</p>
+<x-lazy::dialog id="dialog-stack-2" title="Confirm revoke" description="Press Esc to close only this dialog." size="xs">
+    <p class="text-sm text-secondary">Integrations using this token will be disconnected immediately.</p>
 
     <x-slot:footer>
         <div class="flex justify-end gap-2">
@@ -166,7 +166,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage"
-        description="Modal dialog dasar dengan judul, deskripsi, dan tonal footer."
+        description="Basic modal dialog with a title, description, and tonal footer."
         :code="$basicCode"
     >
         <x-lazy::button data-lazy-dialog-open="docs-dialog-basic">
@@ -176,7 +176,7 @@ BLADE;
 
     <x-docs.preview
         title="Optional Header & Footer (Advanced)"
-        description="Header dan footer bersifat opsional. Gunakan tanpa header/footer untuk status ringkas, atau aktifkan prop bare dengan subkomponen dialog untuk layout split kustom."
+        description="Header and footer are optional. Omit them for compact status messages, or enable the bare prop with dialog subcomponents for custom split layouts."
         :code="$advancedCode"
     >
         <x-lazy::button variant="secondary" data-lazy-dialog-open="docs-dialog-minimal">
@@ -189,7 +189,7 @@ BLADE;
 
     <x-docs.preview
         title="Sizes & Position"
-        description="Atur lebar modal (xs hingga full), posisi vertikal (center / top), dan backdrop (dim / blur / none)."
+        description="Configure modal width (xs to full), vertical position (center / top), and backdrop (dim / blur / none)."
         :code="$sizesCode"
     >
         <x-lazy::button variant="secondary" data-lazy-dialog-open="docs-dialog-sm">Small (sm)</x-lazy::button>
@@ -199,7 +199,7 @@ BLADE;
 
     <x-docs.preview
         title="Scrollable Content"
-        description="Body dialog otomatis menggunakan floating scrollbar (data-lazy-scroll) saat konten melebihi tinggi viewport."
+        description="The dialog body automatically uses a floating scrollbar (data-lazy-scroll) when content exceeds the viewport height."
         :code="$scrollCode"
     >
         <x-lazy::button variant="secondary" data-lazy-dialog-open="docs-dialog-scroll">
@@ -209,7 +209,7 @@ BLADE;
 
     <x-docs.preview
         title="Stacked Dialog"
-        description="Buka dialog bertingkat; dialog di belakang otomatis meredup dan tombol Esc hanya menutup dialog paling atas."
+        description="Open nested dialogs; background dialogs dim automatically and pressing Esc closes only the topmost dialog."
         :code="$stackedCode"
     >
         <x-lazy::button variant="secondary" data-lazy-dialog-open="docs-dialog-stack-1">
@@ -224,7 +224,7 @@ BLADE;
         description="Members will keep read-only access until you restore it."
     >
         <p class="text-sm leading-relaxed text-secondary">
-            Data proyek, riwayat deployment, dan variabel lingkungan tetap tersimpan aman dan bisa dipulihkan kapan saja dari halaman pengaturan.
+            Project data, deployment history, and environment variables remain safely stored and can be restored anytime from settings.
         </p>
 
         <x-slot:footer>
@@ -265,7 +265,7 @@ BLADE;
                     </span>
                     <p class="mt-4 text-sm font-medium text-primary">Invite collaborator</p>
                     <p class="mt-1 text-xs leading-relaxed text-secondary">
-                        Anggota baru langsung mendapat akses ke repositori, preview deploy, dan log runtime.
+                        New members immediately get access to repositories, deploy previews, and runtime logs.
                     </p>
                 </div>
 
@@ -283,7 +283,7 @@ BLADE;
             <div class="flex flex-col sm:col-span-3">
                 <x-lazy::dialog.header
                     title="Member details"
-                    description="Masukkan email dan pilih peran akses."
+                    description="Enter an email address and choose an access role."
                 />
                 <x-lazy::dialog.body class="space-y-4 pt-0">
                     <div>
@@ -316,9 +316,9 @@ BLADE;
     </x-lazy::dialog>
 
     {{-- Sizes & Position Dialogs --}}
-    <x-lazy::dialog id="docs-dialog-sm" title="Small Dialog" description="Ukuran max-w-md cocok untuk konfirmasi ringkas." size="sm">
+    <x-lazy::dialog id="docs-dialog-sm" title="Small Dialog" description="The max-w-md size is ideal for concise confirmations." size="sm">
         <p class="text-sm leading-relaxed text-secondary">
-            Gunakan ukuran <code class="text-xs text-primary">xs</code> atau <code class="text-xs text-primary">sm</code> untuk pesan singkat agar fokus tetap terjaga.
+            Use <code class="text-xs text-primary">xs</code> or <code class="text-xs text-primary">sm</code> for brief messages to keep the user's focus.
         </p>
         <x-slot:footer>
             <div class="flex justify-end">
@@ -327,15 +327,15 @@ BLADE;
         </x-slot:footer>
     </x-lazy::dialog>
 
-    <x-lazy::dialog id="docs-dialog-lg" title="Workspace Permissions" description="Ukuran max-w-2xl untuk form multi-kolom atau daftar detail." size="lg">
+    <x-lazy::dialog id="docs-dialog-lg" title="Workspace Permissions" description="The max-w-2xl size works well for multi-column forms or detailed lists." size="lg">
         <div class="grid gap-3 sm:grid-cols-2">
             <div class="rounded-xl bg-elevated/60 p-4">
                 <p class="text-sm font-medium text-primary">Deployment Access</p>
-                <p class="mt-1 text-xs leading-relaxed text-secondary">Izinkan anggota menjalankan build preview dan rollback rilis.</p>
+                <p class="mt-1 text-xs leading-relaxed text-secondary">Allow members to run preview builds and roll back releases.</p>
             </div>
             <div class="rounded-xl bg-elevated/60 p-4">
                 <p class="text-sm font-medium text-primary">Environment Secrets</p>
-                <p class="mt-1 text-xs leading-relaxed text-secondary">Hanya owner yang dapat membaca atau memutar ulang API token produksi.</p>
+                <p class="mt-1 text-xs leading-relaxed text-secondary">Only owners can view or rotate production API tokens.</p>
             </div>
         </div>
         <x-slot:footer>
@@ -346,9 +346,9 @@ BLADE;
         </x-slot:footer>
     </x-lazy::dialog>
 
-    <x-lazy::dialog id="docs-dialog-top" title="Top Positioned Dialog" description="Muncul di bagian atas viewport dengan efek backdrop blur." position="top" size="md" backdrop="blur">
+    <x-lazy::dialog id="docs-dialog-top" title="Top Positioned Dialog" description="Appears at the top of the viewport with a blurred backdrop." position="top" size="md" backdrop="blur">
         <p class="text-sm leading-relaxed text-secondary">
-            Posisi <code class="text-xs text-primary">top</code> cocok untuk dialog pencarian cepat, command palette, atau form dengan tinggi dinamis.
+            The <code class="text-xs text-primary">top</code> position works well for quick search dialogs, command palettes, or forms with dynamic height.
         </p>
         <x-slot:footer>
             <div class="flex justify-end">
@@ -361,50 +361,50 @@ BLADE;
     <x-lazy::dialog
         id="docs-dialog-scroll"
         title="Release Notes"
-        description="Arahkan kursor atau scroll area isi untuk melihat floating scrollbar."
+        description="Hover or scroll the content area to see the floating scrollbar."
         size="md"
     >
         <div class="space-y-5 pb-2 text-sm leading-relaxed text-secondary">
             <div>
                 <h3 class="font-medium text-primary">v2.4 — Floating Overlay Scrollbar</h3>
                 <p class="mt-1">
-                    Semua area gulir pada sidebar, sheet, dan dialog kini menggunakan modul <code class="text-xs text-primary">data-lazy-scroll</code> yang mengambang di atas konten tanpa menggeser layout dan otomatis tersembunyi saat idle.
+                    All scrollable areas in sidebars, sheets, and dialogs now use the <code class="text-xs text-primary">data-lazy-scroll</code> module, floating over content without shifting the layout and auto-hiding when idle.
                 </p>
             </div>
             <div>
                 <h3 class="font-medium text-primary">v2.3 — Centered Dialog Component</h3>
                 <p class="mt-1">
-                    Menambahkan komponen modal berbasis native <code class="text-xs text-primary">&lt;dialog&gt;</code> dengan focus trap bawaan, animasi spring Motion, serta manajemen stack untuk modal bertingkat.
+                    Added a modal component built on native <code class="text-xs text-primary">&lt;dialog&gt;</code> with built-in focus trapping, Motion spring animations, and stack management for nested modals.
                 </p>
             </div>
             <div>
                 <h3 class="font-medium text-primary">v2.2 — Collapsible Minimal Sidebar</h3>
                 <p class="mt-1">
-                    Sidebar desktop mendukung transisi mulus antara mode normal dan minimal icon rail melalui tombol header maupun pintasan keyboard <code class="text-xs text-primary">Ctrl + B</code>.
+                    The desktop sidebar supports smooth transitions between normal mode and a minimal icon rail via the header button or the <code class="text-xs text-primary">Ctrl + B</code> keyboard shortcut.
                 </p>
             </div>
             <div>
                 <h3 class="font-medium text-primary">v2.1 — Surface Style Contrast System</h3>
                 <p class="mt-1">
-                    Mode <code class="text-xs text-primary">Shadow</code>, <code class="text-xs text-primary">Border</code>, dan <code class="text-xs text-primary">Flat</code> kini memisahkan elevasi permukaan struktural dari kontrol parsial di dalamnya agar tetap konsisten di mode Light dan Dark.
+                    <code class="text-xs text-primary">Shadow</code>, <code class="text-xs text-primary">Border</code>, and <code class="text-xs text-primary">Flat</code> modes now separate structural surface elevation from inner controls to stay consistent across Light and Dark modes.
                 </p>
             </div>
             <div>
                 <h3 class="font-medium text-primary">v2.0 — Livewire Navigate Persistence</h3>
                 <p class="mt-1">
-                    Navigasi antar halaman terasa instan dengan mempertahankan state sidebar, posisi scroll, serta sinkronisasi highlight menu aktif tanpa flicker.
+                    Page-to-page navigation feels instant while preserving sidebar state, scroll position, and active menu highlights without flickering.
                 </p>
             </div>
             <div>
                 <h3 class="font-medium text-primary">v1.9 — Semantic Design Tokens</h3>
                 <p class="mt-1">
-                    Seluruh komponen memakai token warna semantik berbasis CSS custom properties dan <code class="text-xs text-primary">light-dark()</code> sehingga pergantian tema berlangsung seketika tanpa flash.
+                    All components use semantic color tokens powered by CSS custom properties and <code class="text-xs text-primary">light-dark()</code> so theme switching happens instantly without a flash.
                 </p>
             </div>
             <div>
                 <h3 class="font-medium text-primary">v1.8 — Typography &amp; Font Switcher</h3>
                 <p class="mt-1">
-                    Pilihan font Inter, System Sans, Monospace, dan Serif tersedia langsung dari panel Appearance Settings tanpa memerlukan konfigurasi build tambahan.
+                    Inter, System Sans, Monospace, and Serif font options are available directly from the Appearance Settings panel with no extra build configuration required.
                 </p>
             </div>
         </div>
@@ -421,7 +421,7 @@ BLADE;
     <x-lazy::dialog
         id="docs-dialog-stack-1"
         title="API Key Settings"
-        description="Kelola token akses untuk integrasi eksternal."
+        description="Manage access tokens for external integrations."
         size="md"
     >
         <x-slot:icon>
@@ -431,7 +431,7 @@ BLADE;
         </x-slot:icon>
 
         <p class="text-sm leading-relaxed text-secondary">
-            Token produksi terakhir digunakan 4 menit lalu. Klik tombol <strong>Revoke Key</strong> untuk membuka dialog konfirmasi Level 2 di atas dialog ini.
+            Production token was last used 4 minutes ago. Click <strong>Revoke Key</strong> to open a Level 2 confirmation dialog on top of this one.
         </p>
 
         <x-slot:footer>
@@ -445,11 +445,11 @@ BLADE;
     <x-lazy::dialog
         id="docs-dialog-stack-2"
         title="Revoke production key?"
-        description="Tekan Esc untuk menutup dialog ini saja tanpa menutup dialog di bawahnya."
+        description="Press Esc to close only this dialog without closing the one underneath."
         size="xs"
     >
         <p class="text-sm leading-relaxed text-secondary">
-            Semua layanan yang memakai token ini akan kehilangan akses sampai token baru dipasang.
+            All services using this token will lose access until a new token is configured.
         </p>
 
         <x-slot:footer>

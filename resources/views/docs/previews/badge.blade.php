@@ -64,7 +64,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Variants & Appearances"
-        description="Mendukung varian semantik dalam tampilan soft (default), solid, dan outline."
+        description="Supports semantic variants in soft (default), solid, and outline appearances."
         :code="$variantsCode"
     >
         <div class="w-full space-y-3">
@@ -99,7 +99,7 @@ BLADE;
 
     <x-docs.preview
         title="Status Dots & Icons"
-        description="Gunakan dot (dan pulse untuk status live) atau slot icon untuk konteks tambahan."
+        description="Use dot (with pulse for live status) or the icon slot for extra context."
         :code="$dotsIconsCode"
     >
         <div class="flex flex-wrap items-center gap-2">
@@ -121,7 +121,7 @@ BLADE;
 
     <x-docs.preview
         title="Sizes, Shapes & Removable"
-        description="Ukuran xs hingga lg, bentuk pill/rounded, serta tag yang bisa dihapus."
+        description="Sizes from xs to lg, pill or rounded shapes, and removable tags."
         :code="$sizesRemovableCode"
     >
         <div class="flex flex-wrap items-center gap-2">

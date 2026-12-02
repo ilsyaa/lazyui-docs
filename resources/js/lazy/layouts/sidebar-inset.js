@@ -1,5 +1,5 @@
 // Layout JS for sidebar-inset preset (Centralized LazyUI.on + wire:navigate safe)
-import { LazyUI } from '../core/index.js';
+import { animate, LazyUI, prefersReducedMotion } from '../core/index.js';
 
 const SIDEBAR_MODE_KEY = 'lazy_sidebar_mode';
 const getSidebar = () => document.getElementById('lazy-sidebar');
@@ -7,6 +7,8 @@ const getSidebarScroller = () => getSidebar()?.querySelector('.overflow-y-auto')
 let savedSidebarScrollTop = 0;
 let sidebarWidthAnim = null;
 let sidebarAnimToken = 0;
+let isWireNavigating = false;
+let pageAnimControl = null;
 
 function getSidebarMode() {
     try {
@@ -233,6 +235,7 @@ LazyUI.onNavigate(() => {
 });
 
 document.addEventListener('livewire:navigate', (event) => {
+    isWireNavigating = true;
     const scroller = getSidebarScroller();
     savedSidebarScrollTop = scroller ? scroller.scrollTop : 0;
 
@@ -243,10 +246,41 @@ document.addEventListener('livewire:navigate', (event) => {
     }
 });
 
+document.addEventListener('livewire:navigating', () => {
+    isWireNavigating = true;
+});
+
 document.addEventListener('livewire:navigated', () => {
     setSidebarMode(getSidebarMode(), false);
     syncActiveNav(window.location.pathname, false);
     restoreSidebarScroll();
+
+    if (isWireNavigating && !prefersReducedMotion()) {
+        isWireNavigating = false;
+        const main = document.querySelector('.lazy-main') || document.querySelector('main');
+        const targets = main
+            ? Array.from(main.children).filter((el) => el.tagName !== 'HEADER' && el.tagName !== 'NAV')
+            : [];
+        if (targets.length > 0) {
+            pageAnimControl?.stop?.();
+            targets.forEach((el) => {
+                el.style.opacity = '0';
+            });
+            pageAnimControl = animate(
+                targets,
+                { opacity: [0, 1], y: [10, 0] },
+                { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+            );
+            pageAnimControl.then(() => {
+                targets.forEach((el) => {
+                    el.style.opacity = '';
+                    el.style.transform = '';
+                });
+            });
+        }
+    } else {
+        isWireNavigating = false;
+    }
 
     requestAnimationFrame(() => {
         restoreSidebarScroll();

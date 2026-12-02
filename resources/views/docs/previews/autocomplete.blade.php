@@ -58,7 +58,7 @@ BLADE;
 
 $multipleCode = <<<'BLADE'
 <div class="grid gap-4 sm:grid-cols-2">
-    {{-- Multiple tags dengan koma (,) + custom tag bebas --}}
+    {{-- Multiple tags with comma (,) + custom free-text tags --}}
     <x-lazy::autocomplete
         name="tags"
         label="Tags (Comma separated)"
@@ -68,10 +68,10 @@ $multipleCode = <<<'BLADE'
         placeholder="Type tag + comma (,) or pick..."
         :options="$stackOptions"
         :value="['laravel', 'livewire']"
-        hint="Tekan koma (,) atau Enter untuk menambah tag baru; Backspace untuk hapus."
+        hint="Press comma (,) or Enter to add a new tag; Backspace to remove."
     />
 
-    {{-- Multiple strict: hanya boleh pilih dari daftar saran --}}
+    {{-- Multiple strict: only allow selecting from the suggestion list --}}
     <x-lazy::autocomplete
         name="strict_tags"
         label="Required skills (Strict)"
@@ -81,7 +81,7 @@ $multipleCode = <<<'BLADE'
         placeholder="Pick from list only..."
         :options="$stackOptions"
         :value="['tailwind']"
-        hint="Strict mode menolak teks bebas di luar daftar opsi."
+        hint="Strict mode rejects free-text outside the options list."
     />
 </div>
 BLADE;
@@ -128,7 +128,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage & Variants"
-        description="Input teks langsung dengan saran otomatis, highlight kata cocok, serta varian outline dan filled."
+        description="Live text input with autocomplete suggestions, match highlighting, and outline or filled variants."
         :code="$usageCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -153,7 +153,7 @@ BLADE;
 
     <x-docs.preview
         title="Multiple Tags (Comma Separator & Strict)"
-        description="Ketik lalu tekan koma (,) atau Enter untuk membuat chip, atau tempel teks dipisah koma."
+        description="Type and press comma (,) or Enter to create a chip, or paste comma-separated text."
         :code="$multipleCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -166,7 +166,7 @@ BLADE;
                 placeholder="Type tag + comma (,) or pick..."
                 :options="$stackOptions"
                 :value="['laravel', 'livewire']"
-                hint="Tekan koma (,) atau Enter untuk menambah tag baru; Backspace untuk hapus."
+                hint="Press comma (,) or Enter to add a new tag; Backspace to remove."
             />
 
             <x-lazy::autocomplete
@@ -178,14 +178,14 @@ BLADE;
                 placeholder="Pick from list only..."
                 :options="$stackOptions"
                 :value="['tailwind']"
-                hint="Strict mode menolak teks bebas di luar daftar opsi."
+                hint="Strict mode rejects free-text outside the options list."
             />
         </div>
     </x-docs.preview>
 
     <x-docs.preview
         title="Rich Suggestions & Min Chars"
-        description="Mendukung gambar/SVG, deskripsi, match highlighting, dan batas minimal karakter sebelum saran tampil."
+        description="Supports images/SVG, descriptions, match highlighting, and a minimum character threshold before showing suggestions."
         :code="$richCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
@@ -208,7 +208,7 @@ BLADE;
 
     <x-docs.preview
         title="Large Dataset (1,000 Items) & Validation"
-        description="Filter instan untuk ribuan data dengan max-render serta tampilan state error yang konsisten."
+        description="Instant filtering across thousands of items with max-render and consistent error state styling."
         :code="$largeCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">

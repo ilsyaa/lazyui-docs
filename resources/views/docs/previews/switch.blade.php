@@ -70,7 +70,7 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage"
-        description="Toggle switch dasar dengan label dan deskripsi yang mengikuti surface style."
+        description="Basic toggle switch with label and description that adapts to the surface style."
         :code="$usageCode"
     >
         <div class="w-full space-y-4">
@@ -91,7 +91,7 @@ BLADE;
 
     <x-docs.preview
         title="Right Alignment & Card Variant"
-        description="Gunakan align='right' untuk daftar pengaturan atau variant='card' dengan slot icon."
+        description="Use align='right' for settings lists or variant='card' with an icon slot."
         :code="$alignCardCode"
     >
         <div class="grid w-full gap-6 sm:grid-cols-2">
@@ -129,7 +129,7 @@ BLADE;
 
     <x-docs.preview
         title="Sizes & States"
-        description="Tersedia dalam ukuran sm, md, dan lg serta state disabled dan error."
+        description="Available in sm, md, and lg sizes as well as disabled and error states."
         :code="$sizesStatesCode"
     >
         <div class="grid w-full gap-4 sm:grid-cols-2">
