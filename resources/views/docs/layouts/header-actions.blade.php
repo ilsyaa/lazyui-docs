@@ -2,9 +2,10 @@
     {{-- Search --}}
     <button
         type="button"
+        data-lazy-dialog-open="lazy-docs-search"
         aria-label="Search"
-        title="Search"
-        class="inline-flex size-8 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-elevated hover:text-primary"
+        title="Search (Ctrl + K)"
+        class="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-secondary transition-colors hover:bg-elevated hover:text-primary"
     >
         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
             <circle cx="11.5" cy="11.5" r="8.5" />
@@ -27,63 +28,72 @@
     </button>
 
     {{-- Profile --}}
-    <div class="relative ml-1">
-        <button
-            type="button"
-            data-lazy-profile-toggle
-            aria-haspopup="menu"
-            aria-expanded="false"
-            aria-controls="lazy-profile-menu"
-            aria-label="Profile"
-            class="relative flex size-8 items-center justify-center rounded-full bg-elevated text-xs font-medium text-primary transition-colors hover:bg-elevated/80"
-        >
-            IP
-            <span class="absolute right-0 bottom-0 size-2 rounded-full bg-success ring-2 ring-sidebar" aria-hidden="true"></span>
-        </button>
+    <x-lazy::dropdown position="bottom-end" width="w-56" class="ml-1">
+        <x-slot:trigger>
+            <button
+                type="button"
+                aria-label="Profile"
+                class="relative flex size-8 cursor-pointer items-center justify-center rounded-full bg-elevated text-xs font-medium text-primary ring-1 ring-subtle/70 transition-all hover:bg-elevated/80 hover:ring-strong/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+                IP
+                <span class="absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-success ring-2 ring-canvas" aria-hidden="true"></span>
+            </button>
+        </x-slot:trigger>
 
-        {{-- Profile Dropdown --}}
-        <div
-            id="lazy-profile-menu"
-            role="menu"
-            hidden
-            class="lazy-surface absolute top-full right-0 z-40 mt-2 w-56 overflow-hidden rounded-2xl bg-card ring-1 ring-subtle dark:bg-canvas"
-        >
-            <div class="flex items-center gap-2.5 px-3 py-2.5">
-                <span class="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-medium text-primary">
-                    IP
-                    <span class="absolute right-0 bottom-0 size-2 rounded-full bg-success ring-2 ring-card" aria-hidden="true"></span>
-                </span>
-                <div class="min-w-0 leading-tight">
-                    <p class="truncate text-sm font-medium text-primary">Ilham Pratama</p>
-                    <p class="truncate text-xs text-muted">ilham@lazyui.dev</p>
-                </div>
-            </div>
-
-            <div class="h-px bg-subtle/70"></div>
-
-            <div class="space-y-0.5 p-1.5">
-                <a href="{{ route('docs.index') }}" wire:navigate role="menuitem" class="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-secondary transition-colors hover:bg-elevated/70 hover:text-primary">
-                    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
-                        <path d="M7.88403 3.86687L5.88403 5.10813C3.98695 6.28551 3.0384 6.87421 2.5192 7.82274C2 8.77128 2 9.91549 2 12.2039V13.725C2 17.6258 2 19.5763 3.17157 20.7881C4.34315 22 6.22876 22 10 22H14C17.7712 22 19.6569 22 20.8284 20.7881C22 19.5763 22 17.6258 22 13.725V12.2039C22 9.91549 22 8.77128 21.4808 7.82274C20.9616 6.87421 20.0131 6.28551 18.116 5.10812L16.116 3.86687C14.1106 2.62229 13.1079 2 12 2C10.8921 2 9.88939 2.62229 7.88403 3.86687Z" />
-                        <path d="M12 15L12 18" />
-                    </svg>
-                    <span>Overview</span>
-                </a>
-                <button type="button" role="menuitem" data-lazy-sheet-open="lazy-settings-sheet" class="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm text-secondary transition-colors hover:bg-elevated/70 hover:text-primary">
-                    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" aria-hidden="true">
-                        <circle cx="12" cy="12" r="5" />
-                        <path d="M12 2V4M12 20V22M4 12L2 12M22 12L20 12M19.7773 4.22217L17.5553 6.25375M4.22266 4.22217L6.44467 6.25375M6.44531 17.5557L4.22309 19.7779M19.7773 19.7778L17.5553 17.5555" />
-                    </svg>
-                    <span>Preferences</span>
-                </button>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 bg-elevated/35 px-3 py-2 dark:bg-sidebar/80">
-                <a href="#" class="text-xs text-muted transition-colors hover:text-primary">Feedback</a>
-                <button type="button" class="rounded-lg bg-elevated px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-elevated/80">
-                    Logout
-                </button>
+        {{-- Account Header --}}
+        <div class="flex items-center gap-2.5 px-2 py-2">
+            <span class="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-elevated text-xs font-medium text-primary ring-1 ring-subtle/70">
+                IP
+                <span class="absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-success ring-2 ring-card" aria-hidden="true"></span>
+            </span>
+            <div class="min-w-0 flex-1 leading-tight">
+                <p class="truncate text-[13px] font-medium text-primary">Ilham Pratama</p>
+                <p class="truncate text-[11px] text-muted">ilham@lazyui.dev</p>
             </div>
         </div>
-    </div>
+
+        <x-lazy::dropdown.separator />
+
+        <x-lazy::dropdown.item :href="route('docs.index')" :navigate="true">
+            <x-slot:icon>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                    <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                </svg>
+            </x-slot:icon>
+            Overview
+        </x-lazy::dropdown.item>
+
+        <x-lazy::dropdown.item data-lazy-sheet-open="lazy-settings-sheet" kbd="⌃D">
+            <x-slot:icon>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+            </x-slot:icon>
+            Preferences
+        </x-lazy::dropdown.item>
+
+        <x-lazy::dropdown.item href="#">
+            <x-slot:icon>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+            </x-slot:icon>
+            Feedback
+        </x-lazy::dropdown.item>
+
+        <x-lazy::dropdown.separator />
+
+        <x-lazy::dropdown.item variant="danger">
+            <x-slot:icon>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+            </x-slot:icon>
+            Log out
+        </x-lazy::dropdown.item>
+    </x-lazy::dropdown>
 </div>

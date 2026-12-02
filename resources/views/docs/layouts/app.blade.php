@@ -81,6 +81,7 @@
     </div>
 
     @include('docs.layouts.settings-sheet')
+    @include('docs.layouts.search-dialog')
 
     @livewireScripts
     <script data-navigate-once>
@@ -109,6 +110,121 @@
                         }, 1500);
                     } catch {
                         // Clipboard unavailable
+                    }
+                    return;
+                }
+
+                const searchItem = target.closest('#lazy-docs-search [data-search-item]');
+                if (searchItem) {
+                    const action = searchItem.getAttribute('data-search-action');
+                    window.LazyDialog?.close('lazy-docs-search', true);
+                    if (action === 'settings') {
+                        window.LazySheet?.open('lazy-settings-sheet');
+                    }
+                }
+            });
+
+            const getVisibleSearchItems = () =>
+                Array.from(document.querySelectorAll('#lazy-docs-search [data-search-item]')).filter(
+                    (el) => !el.hidden
+                );
+
+            const setActiveSearchItem = (items, index) => {
+                items.forEach((el, i) => {
+                    const active = i === index;
+                    el.setAttribute('data-active', active ? 'true' : 'false');
+                    if (active) {
+                        el.scrollIntoView({ block: 'nearest' });
+                    }
+                });
+            };
+
+            const filterSearchItems = (query) => {
+                const root = document.getElementById('lazy-docs-search');
+                if (!root) return;
+
+                const q = query.trim().toLowerCase();
+                const groups = root.querySelectorAll('[data-search-group]');
+                let visibleCount = 0;
+
+                groups.forEach((group) => {
+                    let groupVisible = 0;
+                    group.querySelectorAll('[data-search-item]').forEach((item) => {
+                        const text = item.getAttribute('data-search-text') || '';
+                        const match = q === '' || text.includes(q);
+                        item.hidden = !match;
+                        item.setAttribute('data-active', 'false');
+                        if (match) {
+                            groupVisible++;
+                            visibleCount++;
+                        }
+                    });
+                    group.hidden = groupVisible === 0;
+                });
+
+                const empty = document.getElementById('lazy-docs-search-empty');
+                if (empty) empty.hidden = visibleCount > 0;
+
+                const visible = getVisibleSearchItems();
+                if (visible.length > 0) {
+                    setActiveSearchItem(visible, 0);
+                }
+            };
+
+            const focusSearchInput = () => {
+                requestAnimationFrame(() => {
+                    const input = document.getElementById('lazy-docs-search-input');
+                    if (input instanceof HTMLInputElement) {
+                        input.value = '';
+                        filterSearchItems('');
+                        input.focus();
+                    }
+                });
+            };
+
+            document.addEventListener('click', (event) => {
+                const target = event.target instanceof Element ? event.target : null;
+                if (target?.closest('[data-lazy-dialog-open="lazy-docs-search"]')) {
+                    focusSearchInput();
+                }
+            });
+
+            document.addEventListener('input', (event) => {
+                const target = event.target;
+                if (target instanceof HTMLInputElement && target.id === 'lazy-docs-search-input') {
+                    filterSearchItems(target.value);
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                    event.preventDefault();
+                    if (window.LazyDialog?.isOpen('lazy-docs-search')) {
+                        window.LazyDialog.close('lazy-docs-search');
+                    } else {
+                        window.LazyDialog?.open('lazy-docs-search');
+                        focusSearchInput();
+                    }
+                    return;
+                }
+
+                const dialog = document.getElementById('lazy-docs-search');
+                if (!(dialog instanceof HTMLDialogElement) || !dialog.open) return;
+
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    const visible = getVisibleSearchItems();
+                    if (visible.length === 0) return;
+
+                    const currentIndex = visible.findIndex((el) => el.getAttribute('data-active') === 'true');
+                    const delta = event.key === 'ArrowDown' ? 1 : -1;
+                    const nextIndex = (currentIndex + delta + visible.length) % visible.length;
+                    setActiveSearchItem(visible, nextIndex);
+                } else if (event.key === 'Enter') {
+                    const active = document.querySelector('#lazy-docs-search [data-search-item][data-active="true"]');
+                    if (active instanceof HTMLElement && !active.hidden) {
+                        event.preventDefault();
+                        active.click();
                     }
                 }
             });
