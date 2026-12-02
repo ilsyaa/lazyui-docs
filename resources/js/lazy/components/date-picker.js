@@ -22,6 +22,17 @@ function parseIso(iso) {
     return d;
 }
 
+function parseDateTime(val) {
+    if (typeof val !== 'string') return null;
+    const m = val.trim().match(/^(\d{4}-\d{2}-\d{2})(?:[ T]([01]?\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?)?$/);
+    if (!m || !parseIso(m[1])) return null;
+    return {
+        date: m[1],
+        hour: m[2] !== undefined ? Number(m[2]) : null,
+        minute: m[3] !== undefined ? Number(m[3]) : null,
+    };
+}
+
 function addDays(date, days) {
     const d = new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
     return d;
@@ -71,12 +82,26 @@ class DatePickerComponent extends LazyBaseComponent {
         this.minIso = element.dataset.min || null;
         this.maxIso = element.dataset.max || null;
         this.disableWeekends = element.hasAttribute('data-disable-weekends');
+        this.withTime = element.hasAttribute('data-time') && this.mode === 'single';
+        this.timeFormat = element.dataset.timeFormat === '12h' ? '12h' : '24h';
+        this.timeStep = Math.max(1, Math.min(60, parseInt(element.dataset.timeStep || '1', 10) || 1));
         this.hasPresets = element.hasAttribute('data-presets');
         this.clearable = element.hasAttribute('data-clearable');
         this.name = element.dataset.name || null;
 
         this.disabledSet = new Set(parseJsonScript(element, '[data-lazy-datepicker-disabled]').map(String));
-        this.selectedDates = parseJsonScript(element, '[data-lazy-datepicker-value]').filter((d) => parseIso(d));
+        const rawInitial = parseJsonScript(element, '[data-lazy-datepicker-value]');
+        this.selectedTime = null;
+
+        if (this.withTime && rawInitial[0]) {
+            const dt = parseDateTime(String(rawInitial[0]));
+            this.selectedDates = dt ? [dt.date] : [];
+            if (dt && dt.hour !== null && dt.minute !== null) {
+                this.selectedTime = { hour: dt.hour, minute: dt.minute };
+            }
+        } else {
+            this.selectedDates = rawInitial.filter((d) => parseIso(d));
+        }
 
         const anchorDate = parseIso(this.selectedDates[0]) || new Date();
         this.viewYear = anchorDate.getFullYear();
@@ -115,6 +140,9 @@ class DatePickerComponent extends LazyBaseComponent {
             }
         } else if (this.selectedDates.length === 1) {
             text = formatDisplay(this.selectedDates[0], this.locale);
+            if (this.withTime && this.selectedTime) {
+                text += `, ${this.formatTimePart()}`;
+            }
         }
 
         const hasValue = text !== '';
@@ -159,7 +187,7 @@ class DatePickerComponent extends LazyBaseComponent {
                 if (this.name) input.name = this.name;
                 this.inputsContainer.appendChild(input);
             }
-            const nextVal = this.selectedDates[0] ?? '';
+            const nextVal = this.getSingleValue() ?? '';
             if (input.value !== nextVal) {
                 input.value = nextVal;
                 if (dispatchEvents) {
@@ -177,6 +205,34 @@ class DatePickerComponent extends LazyBaseComponent {
         }
     }
 
+    formatTimePart(time = this.selectedTime) {
+        if (!time) return '';
+        if (this.timeFormat === '12h') {
+            const period = time.hour >= 12 ? 'PM' : 'AM';
+            const h12 = time.hour % 12 || 12;
+            return `${pad2(h12)}:${pad2(time.minute)} ${period}`;
+        }
+        return `${pad2(time.hour)}:${pad2(time.minute)}`;
+    }
+
+    ensureSelectedTime() {
+        if (this.selectedTime) return this.selectedTime;
+        const now = new Date();
+        const snappedMin = Math.floor(now.getMinutes() / this.timeStep) * this.timeStep;
+        this.selectedTime = { hour: now.getHours(), minute: snappedMin };
+        return this.selectedTime;
+    }
+
+    getSingleValue() {
+        const date = this.selectedDates[0] ?? null;
+        if (!date) return null;
+        if (this.withTime) {
+            const t = this.ensureSelectedTime();
+            return `${date} ${pad2(t.hour)}:${pad2(t.minute)}`;
+        }
+        return date;
+    }
+
     getValue() {
         if (this.mode === 'range') {
             return {
@@ -187,7 +243,7 @@ class DatePickerComponent extends LazyBaseComponent {
         if (this.mode === 'multiple') {
             return [...this.selectedDates];
         }
-        return this.selectedDates[0] ?? null;
+        return this.getSingleValue();
     }
 
     setValue(val) {
@@ -198,6 +254,10 @@ class DatePickerComponent extends LazyBaseComponent {
         } else if (this.mode === 'multiple') {
             const arr = Array.isArray(val) ? val : val ? [val] : [];
             this.selectedDates = [...new Set(arr.filter((d) => parseIso(d)))].sort();
+        } else if (this.withTime) {
+            const dt = parseDateTime(val);
+            this.selectedDates = dt ? [dt.date] : [];
+            this.selectedTime = dt && dt.hour !== null && dt.minute !== null ? { hour: dt.hour, minute: dt.minute } : null;
         } else {
             this.selectedDates = parseIso(val) ? [val] : [];
         }
@@ -214,6 +274,7 @@ class DatePickerComponent extends LazyBaseComponent {
 
     clear() {
         this.selectedDates = [];
+        this.selectedTime = null;
         this.hoverIso = null;
         this.syncDisplay();
         this.syncHiddenInputs(true);
@@ -246,6 +307,12 @@ class DatePickerComponent extends LazyBaseComponent {
                 this.selectedDates.push(iso);
                 this.selectedDates.sort();
             }
+            this.syncDisplay();
+            this.syncHiddenInputs(true);
+            this.renderCalendar();
+        } else if (this.withTime) {
+            this.selectedDates = [iso];
+            this.ensureSelectedTime();
             this.syncDisplay();
             this.syncHiddenInputs(true);
             this.renderCalendar();
@@ -394,6 +461,10 @@ class DatePickerComponent extends LazyBaseComponent {
             calWrap.appendChild(this.buildDaysGrid());
         }
 
+        if (this.withTime) {
+            calWrap.appendChild(this.buildTimeBar());
+        }
+
         // Footer with Today button
         const footer = document.createElement('div');
         footer.className = 'mt-2.5 flex items-center justify-between border-t border-subtle/60 pt-2';
@@ -426,11 +497,132 @@ class DatePickerComponent extends LazyBaseComponent {
         clearAction.addEventListener('click', () => this.clear());
 
         footer.appendChild(todayBtn);
-        footer.appendChild(clearAction);
+
+        const rightActions = document.createElement('div');
+        rightActions.className = 'flex items-center gap-1';
+        rightActions.appendChild(clearAction);
+
+        if (this.withTime) {
+            const doneBtn = document.createElement('button');
+            doneBtn.type = 'button';
+            doneBtn.className = 'cursor-pointer rounded-md bg-elevated px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-elevated/80';
+            doneBtn.textContent = 'Done';
+            doneBtn.addEventListener('click', () => {
+                this.close();
+                this.trigger?.focus();
+            });
+            rightActions.appendChild(doneBtn);
+        }
+
+        footer.appendChild(rightActions);
         calWrap.appendChild(footer);
 
         outer.appendChild(calWrap);
         this.panel.appendChild(outer);
+    }
+
+    buildTimeBar() {
+        const bar = document.createElement('div');
+        bar.className = 'mt-2.5 flex items-center justify-between gap-2 border-t border-subtle/60 pt-2.5';
+
+        const labelWrap = document.createElement('div');
+        labelWrap.className = 'flex items-center gap-1.5 text-xs font-medium text-muted';
+        labelWrap.innerHTML = `
+            <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>Waktu</span>
+        `;
+        bar.appendChild(labelWrap);
+
+        const current = this.selectedTime ?? { hour: new Date().getHours(), minute: Math.floor(new Date().getMinutes() / this.timeStep) * this.timeStep };
+        const controls = document.createElement('div');
+        controls.className = 'flex items-center gap-1';
+
+        const selectClass = 'h-7 cursor-pointer rounded-md border border-subtle/70 bg-elevated/60 px-1.5 text-xs font-medium tabular-nums text-primary focus:border-accent focus:outline-none';
+
+        const hourSelect = document.createElement('select');
+        hourSelect.className = selectClass;
+        hourSelect.setAttribute('aria-label', 'Hour');
+
+        if (this.timeFormat === '12h') {
+            for (let h12 = 1; h12 <= 12; h12++) {
+                const opt = document.createElement('option');
+                opt.value = String(h12);
+                opt.textContent = pad2(h12);
+                const cur12 = current.hour % 12 || 12;
+                if (h12 === cur12) opt.selected = true;
+                hourSelect.appendChild(opt);
+            }
+        } else {
+            for (let h = 0; h < 24; h++) {
+                const opt = document.createElement('option');
+                opt.value = String(h);
+                opt.textContent = pad2(h);
+                if (h === current.hour) opt.selected = true;
+                hourSelect.appendChild(opt);
+            }
+        }
+
+        const sep = document.createElement('span');
+        sep.className = 'text-xs font-medium text-muted';
+        sep.textContent = ':';
+
+        const minSelect = document.createElement('select');
+        minSelect.className = selectClass;
+        minSelect.setAttribute('aria-label', 'Minute');
+        for (let m = 0; m < 60; m += this.timeStep) {
+            const opt = document.createElement('option');
+            opt.value = String(m);
+            opt.textContent = pad2(m);
+            if (m === current.minute) opt.selected = true;
+            minSelect.appendChild(opt);
+        }
+
+        let periodSelect = null;
+        if (this.timeFormat === '12h') {
+            periodSelect = document.createElement('select');
+            periodSelect.className = selectClass;
+            periodSelect.setAttribute('aria-label', 'AM/PM');
+            const curPeriod = current.hour >= 12 ? 'PM' : 'AM';
+            ['AM', 'PM'].forEach((p) => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                if (p === curPeriod) opt.selected = true;
+                periodSelect.appendChild(opt);
+            });
+        }
+
+        const applyTimeChange = () => {
+            if (this.selectedDates.length === 0) {
+                const todayIso = toIso(new Date());
+                if (!this.isDateDisabled(todayIso)) {
+                    this.selectedDates = [todayIso];
+                }
+            }
+            let h = parseInt(hourSelect.value, 10);
+            if (this.timeFormat === '12h' && periodSelect) {
+                h = periodSelect.value === 'PM' ? (h % 12) + 12 : h % 12;
+            }
+            const m = parseInt(minSelect.value, 10);
+            this.selectedTime = { hour: h, minute: m };
+            this.syncDisplay();
+            this.syncHiddenInputs(true);
+        };
+
+        hourSelect.addEventListener('change', applyTimeChange);
+        minSelect.addEventListener('change', applyTimeChange);
+        periodSelect?.addEventListener('change', applyTimeChange);
+
+        controls.appendChild(hourSelect);
+        controls.appendChild(sep);
+        controls.appendChild(minSelect);
+        if (periodSelect) controls.appendChild(periodSelect);
+        bar.appendChild(controls);
+
+        return bar;
     }
 
     buildPresetsSidebar() {

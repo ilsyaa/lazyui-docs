@@ -31,6 +31,27 @@ BLADE;
 </div>
 BLADE;
 
+    $dateTimeCode = <<<'BLADE'
+<div class="grid gap-4 md:grid-cols-2">
+    <x-lazy::date-picker
+        name="publish_at"
+        label="Jadwal Publish (24h)"
+        :time="true"
+        :time-step="15"
+        value="2026-08-17 14:30"
+    />
+
+    <x-lazy::date-picker
+        name="meeting_at"
+        label="Jadwal Meeting (12h)"
+        :time="true"
+        time-format="12h"
+        :time-step="30"
+        placeholder="Pilih tanggal & jam..."
+    />
+</div>
+BLADE;
+
     $constraintsLocaleCode = <<<'BLADE'
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::date-picker
@@ -123,6 +144,31 @@ BLADE;
                 :presets="true"
                 placeholder="Pilih rentang tanggal..."
                 hint="Pilih tanggal mulai dan selesai atau gunakan preset cepat."
+            />
+        </div>
+    </x-docs.preview>
+
+    <x-docs.preview
+        title="Date & Time Picker"
+        description="Aktifkan prop time pada date-picker untuk memilih tanggal sekaligus jam (output YYYY-MM-DD HH:mm)."
+        :code="$dateTimeCode"
+    >
+        <div class="grid gap-4 md:grid-cols-2">
+            <x-lazy::date-picker
+                name="publish_at"
+                label="Jadwal Publish (24h)"
+                :time="true"
+                :time-step="15"
+                value="2026-08-17 14:30"
+            />
+
+            <x-lazy::date-picker
+                name="meeting_at"
+                label="Jadwal Meeting (12h)"
+                :time="true"
+                time-format="12h"
+                :time-step="30"
+                placeholder="Pilih tanggal & jam..."
             />
         </div>
     </x-docs.preview>

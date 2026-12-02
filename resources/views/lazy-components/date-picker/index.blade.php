@@ -14,6 +14,9 @@
     'disableWeekends' => false,
     'presets' => false,
     'locale' => 'en-US',
+    'time' => false,
+    'timeFormat' => '24h',
+    'timeStep' => 1,
     'size' => 'md',
     'variant' => 'outline',
     'clearable' => false,
@@ -69,7 +72,21 @@
     }
 
     // Format initial SSR display text
-    $formatIso = static function (string $iso): string {
+    $resolvedTimeFormat = $timeFormat === '12h' ? '12h' : '24h';
+    $resolvedTimeStep = max(1, min(60, (int) $timeStep));
+    $formatIso = static function (string $iso) use ($time, $resolvedTimeFormat): string {
+        if ($time && preg_match('/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})/', trim($iso), $m)) {
+            $ts = strtotime($m[1]);
+            $dateStr = $ts ? date('d M Y', $ts) : $m[1];
+            $h = (int) $m[2];
+            $min = (int) $m[3];
+            if ($resolvedTimeFormat === '12h') {
+                $period = $h >= 12 ? 'PM' : 'AM';
+                $h12 = $h % 12 ?: 12;
+                return sprintf('%s, %02d:%02d %s', $dateStr, $h12, $min, $period);
+            }
+            return sprintf('%s, %02d:%02d', $dateStr, $h, $min);
+        }
         $ts = strtotime($iso);
         return $ts ? date('d M Y', $ts) : $iso;
     };
@@ -114,6 +131,7 @@
     @if ($min) data-min="{{ $min }}" @endif
     @if ($max) data-max="{{ $max }}" @endif
     @if ($disableWeekends) data-disable-weekends @endif
+    @if ($time) data-time data-time-format="{{ $resolvedTimeFormat }}" data-time-step="{{ $resolvedTimeStep }}" @endif
     @if ($presets) data-presets @endif
     @if ($clearable) data-clearable @endif
     @if ($cleanName) data-name="{{ $cleanName }}" @endif
