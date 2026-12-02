@@ -580,6 +580,9 @@ class SelectComponent extends LazyBaseComponent {
             this.syncSlotOptionStates();
         }
 
+        if (!prefersReducedMotion()) {
+            this.panel.style.opacity = '0';
+        }
         this.panel.classList.remove('hidden');
         this.positionPanel();
 
@@ -590,11 +593,13 @@ class SelectComponent extends LazyBaseComponent {
         window.addEventListener('resize', this.repositionBound);
 
         if (!prefersReducedMotion()) {
-            const yOffset = this.panel.dataset.placement === 'top' ? 4 : -4;
+            const isTop = this.panel.dataset.placement === 'top';
+            const yOffset = isTop ? 6 : -6;
+            this.panel.style.transformOrigin = isTop ? 'bottom center' : 'top center';
             this.animControl = animate(
                 this.panel,
-                { opacity: [0, 1], y: [yOffset, 0], scale: [0.98, 1] },
-                { duration: 0.14, ease: [0.16, 1, 0.3, 1] },
+                { opacity: [0, 1], y: [yOffset, 0], scale: [0.95, 1] },
+                { type: 'spring', stiffness: 450, damping: 17, mass: 0.58 },
             );
         }
 
@@ -620,6 +625,7 @@ class SelectComponent extends LazyBaseComponent {
             this.panel.classList.add('hidden');
             this.panel.style.opacity = '';
             this.panel.style.transform = '';
+            this.panel.style.transformOrigin = '';
             this.highlightedIndex = -1;
         };
 
@@ -628,10 +634,13 @@ class SelectComponent extends LazyBaseComponent {
             return;
         }
 
+        const isTop = this.panel.dataset.placement === 'top';
+        const yOffset = isTop ? 4 : -4;
+        this.panel.style.transformOrigin = isTop ? 'bottom center' : 'top center';
         this.animControl = animate(
             this.panel,
-            { opacity: [1, 0], scale: [1, 0.98] },
-            { duration: 0.1, ease: 'easeOut' },
+            { opacity: [1, 0], y: [0, yOffset], scale: [1, 0.98] },
+            { duration: 0.11, ease: [0.32, 0.72, 0, 1] },
         );
         this.animControl.then(finalize);
     }
