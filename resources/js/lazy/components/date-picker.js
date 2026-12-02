@@ -626,7 +626,6 @@ class DatePickerComponent extends LazyBaseComponent {
         }
 
         this.animControl?.stop?.();
-        this.innerAnimControl?.stop?.();
         this.isOpen = true;
         activePicker = this;
         this.viewMode = 'days';
@@ -646,23 +645,13 @@ class DatePickerComponent extends LazyBaseComponent {
 
         if (!prefersReducedMotion()) {
             const isTop = this.panel.dataset.placement === 'top';
-            const yOffset = isTop ? 10 : -10;
-            this.panel.style.transformOrigin = isTop ? 'bottom left' : 'top left';
-            this.panel.style.filter = '';
+            const yOffset = isTop ? 6 : -6;
+            this.panel.style.transformOrigin = isTop ? 'bottom center' : 'top center';
             this.animControl = animate(
                 this.panel,
-                { opacity: [0, 1], y: [yOffset, 0], scale: [0.92, 1] },
-                { type: 'spring', stiffness: 500, damping: 27, mass: 0.72 },
+                { opacity: [0, 1], y: [yOffset, 0], scale: [0.95, 1] },
+                { type: 'spring', stiffness: 450, damping: 17, mass: 0.58 },
             );
-
-            const inner = this.panel.firstElementChild;
-            if (inner) {
-                this.innerAnimControl = animate(
-                    inner,
-                    { opacity: [0, 1], y: [isTop ? 6 : -6, 0] },
-                    { duration: 0.2, delay: 0.03, ease: [0.22, 1, 0.36, 1] },
-                );
-            }
         }
     }
 
@@ -678,18 +667,12 @@ class DatePickerComponent extends LazyBaseComponent {
         window.removeEventListener('resize', this.repositionBound);
 
         this.animControl?.stop?.();
-        this.innerAnimControl?.stop?.();
         const finalize = () => {
             if (this.isOpen) return;
             this.panel.classList.add('hidden');
             this.panel.style.opacity = '';
             this.panel.style.transform = '';
             this.panel.style.transformOrigin = '';
-            this.panel.style.filter = '';
-            if (this.panel.firstElementChild) {
-                this.panel.firstElementChild.style.opacity = '';
-                this.panel.firstElementChild.style.transform = '';
-            }
         };
 
         if (immediate || prefersReducedMotion()) {
@@ -698,12 +681,12 @@ class DatePickerComponent extends LazyBaseComponent {
         }
 
         const isTop = this.panel.dataset.placement === 'top';
-        const yOffset = isTop ? 6 : -6;
-        this.panel.style.transformOrigin = isTop ? 'bottom left' : 'top left';
+        const yOffset = isTop ? 4 : -4;
+        this.panel.style.transformOrigin = isTop ? 'bottom center' : 'top center';
         this.animControl = animate(
             this.panel,
-            { opacity: [1, 0], y: [0, yOffset], scale: [1, 0.94] },
-            { duration: 0.12, ease: [0.4, 0, 1, 1] },
+            { opacity: [1, 0], y: [0, yOffset], scale: [1, 0.98] },
+            { duration: 0.11, ease: [0.32, 0.72, 0, 1] },
         );
         this.animControl.then(finalize);
     }

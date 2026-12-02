@@ -152,12 +152,14 @@ class PopoverComponent extends LazyBaseComponent {
 
         if (!prefersReducedMotion()) {
             const placement = this.panel.dataset.placement;
-            const yOffset = placement === 'top' ? 4 : placement === 'bottom' ? -4 : 0;
-            const xOffset = placement === 'left' ? 4 : placement === 'right' ? -4 : 0;
+            const yOffset = placement === 'top' ? 6 : placement === 'bottom' ? -6 : 0;
+            const xOffset = placement === 'left' ? 6 : placement === 'right' ? -6 : 0;
+            const originMap = { top: 'bottom center', bottom: 'top center', left: 'center right', right: 'center left' };
+            this.panel.style.transformOrigin = originMap[placement] || 'top center';
             this.animControl = animate(
                 this.panel,
-                { opacity: [0, 1], x: [xOffset, 0], y: [yOffset, 0], scale: [0.97, 1] },
-                { duration: 0.15, ease: [0.16, 1, 0.3, 1] },
+                { opacity: [0, 1], x: [xOffset, 0], y: [yOffset, 0], scale: [0.95, 1] },
+                { type: 'spring', stiffness: 450, damping: 17, mass: 0.58 },
             );
         }
     }
@@ -180,6 +182,7 @@ class PopoverComponent extends LazyBaseComponent {
             this.panel.classList.add('hidden');
             this.panel.style.opacity = '';
             this.panel.style.transform = '';
+            this.panel.style.transformOrigin = '';
             this.emit('lazy-popover-closed', { id: this.element.id });
         };
 
@@ -193,10 +196,15 @@ class PopoverComponent extends LazyBaseComponent {
             return;
         }
 
+        const placement = this.panel.dataset.placement;
+        const yOffset = placement === 'top' ? 4 : placement === 'bottom' ? -4 : 0;
+        const xOffset = placement === 'left' ? 4 : placement === 'right' ? -4 : 0;
+        const originMap = { top: 'bottom center', bottom: 'top center', left: 'center right', right: 'center left' };
+        this.panel.style.transformOrigin = originMap[placement] || 'top center';
         this.animControl = animate(
             this.panel,
-            { opacity: [1, 0], scale: [1, 0.97] },
-            { duration: 0.1, ease: 'easeOut' },
+            { opacity: [1, 0], x: [0, xOffset], y: [0, yOffset], scale: [1, 0.98] },
+            { duration: 0.11, ease: [0.32, 0.72, 0, 1] },
         );
         this.animControl.then(finalize);
     }

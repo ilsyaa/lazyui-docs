@@ -71,7 +71,7 @@ class DialogComponent extends LazyBaseComponent {
         const dialogAnim = animate(
             dialog,
             { opacity: [0, 1], scale: [0.95, 1], y: [8, 0] },
-            { type: 'spring', stiffness: 420, damping: 32, mass: 0.85 },
+            { type: 'spring', stiffness: 450, damping: 18, mass: 0.62 },
         );
 
         const backdropAnim = dialog.animate(
@@ -120,13 +120,13 @@ class DialogComponent extends LazyBaseComponent {
 
         const dialogAnim = animate(
             dialog,
-            { opacity: [1, 0], scale: [1, 0.96], y: [0, 6] },
-            { duration: 0.18, ease: [0.32, 0.72, 0, 1] },
+            { opacity: [1, 0], scale: [1, 0.97], y: [0, 6] },
+            { duration: 0.14, ease: [0.32, 0.72, 0, 1] },
         );
 
         const backdropAnim = dialog.animate(
             [{ opacity: 1 }, { opacity: 0 }],
-            { duration: 180, easing: 'ease-out', fill: 'forwards', pseudoElement: '::backdrop' },
+            { duration: 140, easing: 'ease-out', fill: 'forwards', pseudoElement: '::backdrop' },
         );
 
         this.controls = [dialogAnim, backdropAnim];
