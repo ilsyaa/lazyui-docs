@@ -1,6 +1,6 @@
 @props([
     'label',
-    'width' => 'w-48',
+    'width' => 'w-44',
     'disabled' => false,
 ])
 
@@ -15,13 +15,13 @@
         @disabled($disabled)
         @if ($disabled) aria-disabled="true" @endif
         {{ $attributes->class([
-            'lazy-dropdown-item group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors duration-100 focus:outline-none',
+            'lazy-dropdown-item group flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] transition-colors duration-100 focus:outline-none',
             'cursor-not-allowed opacity-45' => $disabled,
             'cursor-pointer text-primary hover:bg-elevated/75' => ! $disabled,
         ]) }}
     >
         @isset($icon)
-            <span class="inline-flex size-4 shrink-0 items-center justify-center text-muted group-hover:text-primary [&>svg]:size-full">
+            <span class="inline-flex size-3.5 shrink-0 items-center justify-center text-muted group-hover:text-primary [&>svg]:size-full">
                 {{ $icon }}
             </span>
         @endisset

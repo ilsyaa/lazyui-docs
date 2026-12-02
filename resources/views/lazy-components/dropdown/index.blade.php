@@ -1,7 +1,7 @@
 @props([
     'id' => null,
     'position' => 'bottom-start',
-    'width' => 'w-56',
+    'width' => 'w-48',
     'offset' => 6,
 ])
 
