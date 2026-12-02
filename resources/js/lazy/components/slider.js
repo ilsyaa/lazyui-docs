@@ -275,16 +275,18 @@ export const LazySlider = {
 
 window.LazySlider = LazySlider;
 
-LazyUI.onNavigate(() => {
-    // Hydrate any newly swapped sliders
+function initAllSliders() {
     document.querySelectorAll('[data-lazy-slider]').forEach((el) => {
         SliderComponent.getOrCreateInstance(el);
     });
-});
+}
 
-// Initialize existing sliders immediately
-document.querySelectorAll('[data-lazy-slider]').forEach((el) => {
-    SliderComponent.getOrCreateInstance(el);
-});
+document.addEventListener('livewire:navigated', initAllSliders);
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAllSliders);
+} else {
+    initAllSliders();
+}
 
 export default SliderComponent;
