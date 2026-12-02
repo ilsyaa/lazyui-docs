@@ -439,8 +439,8 @@ export const LazyAlert = {
         return fireDynamicAlert(
             normalizeOptions(options, {
                 variant: 'default',
-                title: 'Konfirmasi',
-                confirmText: 'Konfirmasi',
+                title: 'Confirm',
+                confirmText: 'Confirm',
                 cancelText: 'Cancel',
                 persistent: false,
                 defaultCancelResult: false,

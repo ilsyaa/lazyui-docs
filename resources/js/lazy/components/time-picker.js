@@ -50,7 +50,7 @@ class TimePickerComponent extends LazyBaseComponent {
 
         this.format = element.dataset.format === '12h' ? '12h' : '24h';
         this.step = Math.max(1, Math.min(60, parseInt(element.dataset.step || '1', 10) || 1));
-        this.placeholder = element.dataset.placeholder || 'Pilih waktu...';
+        this.placeholder = element.dataset.placeholder || 'Select time...';
         this.hasSeconds = element.hasAttribute('data-seconds');
         this.hasPresets = element.hasAttribute('data-presets');
         this.clearable = element.hasAttribute('data-clearable');
@@ -432,7 +432,7 @@ class TimePickerComponent extends LazyBaseComponent {
                 });
             }
         }
-        const hourCol = createCol('Jam', 'hour', hourItems, activeHour, (val) => this.selectHour(val));
+        const hourCol = createCol('Hour', 'hour', hourItems, activeHour, (val) => this.selectHour(val));
 
         // Minute column
         const minuteItems = [];
@@ -444,7 +444,7 @@ class TimePickerComponent extends LazyBaseComponent {
                 disabled: activeHour !== null && this.isTimeDisabled(baseHourForMin, m, 0),
             });
         }
-        const minCol = createCol('Menit', 'minute', minuteItems, activeMinute, (val) => this.selectMinute(val));
+        const minCol = createCol('Min', 'minute', minuteItems, activeMinute, (val) => this.selectMinute(val));
 
         // Second column (optional)
         let secCol = null;
@@ -457,7 +457,7 @@ class TimePickerComponent extends LazyBaseComponent {
                     disabled: activeHour !== null && activeMinute !== null && this.isTimeDisabled(activeHour, activeMinute, s),
                 });
             }
-            secCol = createCol('Detik', 'second', secItems, activeSecond, (val) => this.selectSecond(val));
+            secCol = createCol('Sec', 'second', secItems, activeSecond, (val) => this.selectSecond(val));
         }
 
         // AM/PM column (12h only)
@@ -483,7 +483,7 @@ class TimePickerComponent extends LazyBaseComponent {
         const nowBtn = document.createElement('button');
         nowBtn.type = 'button';
         nowBtn.className = 'cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-elevated';
-        nowBtn.textContent = 'Sekarang';
+        nowBtn.textContent = 'Now';
         nowBtn.addEventListener('click', () => {
             const now = new Date();
             const h = now.getHours();

@@ -109,7 +109,7 @@ class ColorPickerComponent extends LazyBaseComponent {
         this.hiddenInput = element.querySelector('[data-lazy-colorpicker-input]');
         this.clearBtn = element.querySelector('[data-lazy-colorpicker-clear]');
 
-        this.placeholder = element.dataset.placeholder || 'Pilih warna...';
+        this.placeholder = element.dataset.placeholder || 'Select color...';
         this.withAlpha = element.hasAttribute('data-alpha');
         this.clearable = element.hasAttribute('data-clearable');
         this.swatches = parseJsonScript(element, '[data-lazy-colorpicker-swatches]').filter((s) => parseHex(String(s)));

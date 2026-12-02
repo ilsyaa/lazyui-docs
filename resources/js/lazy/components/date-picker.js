@@ -532,7 +532,7 @@ class DatePickerComponent extends LazyBaseComponent {
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
             </svg>
-            <span>Waktu</span>
+            <span>Time</span>
         `;
         bar.appendChild(labelWrap);
 

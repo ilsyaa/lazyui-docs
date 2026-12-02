@@ -5,7 +5,7 @@
     'labelTrailing' => null,
     'hint' => null,
     'error' => null,
-    'placeholder' => 'Pilih warna...',
+    'placeholder' => 'Select color...',
     'value' => null,
     'swatches' => true,
     'alpha' => false,

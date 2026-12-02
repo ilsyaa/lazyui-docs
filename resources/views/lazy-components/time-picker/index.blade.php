@@ -5,7 +5,7 @@
     'labelTrailing' => null,
     'hint' => null,
     'error' => null,
-    'placeholder' => 'Pilih waktu...',
+    'placeholder' => 'Select time...',
     'value' => null,
     'format' => '24h',
     'seconds' => false,
