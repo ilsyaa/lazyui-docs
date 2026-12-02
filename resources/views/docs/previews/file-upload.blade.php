@@ -1,21 +1,21 @@
 @php
     $usageCode = <<<'BLADE'
-<div class="grid gap-6 md:grid-cols-2">
+<div class="w-full max-w-lg space-y-6">
     <x-lazy::file-upload
         name="cover_image"
-        label="Cover Image (Single)"
+        label="Cover Image"
         accept="image/png,image/jpeg,image/webp"
         max-size="2MB"
         hint="Supports PNG, JPG, or WebP up to 2MB."
     />
 
     <x-lazy::file-upload
-        name="attachments"
-        label="Multi-File Attachments"
-        :multiple="true"
-        :max-files="4"
+        name="resume"
+        label="Resume / CV (PDF Only)"
+        accept="application/pdf"
         max-size="5MB"
-        hint="Select up to 4 files at once."
+        placeholder="Drop your PDF resume here or <span class='filepond--label-action'>Browse</span>"
+        hint="Only PDF documents up to 5MB are accepted."
     />
 </div>
 BLADE;
@@ -46,7 +46,7 @@ BLADE;
 BLADE;
 
     $statesCode = <<<'BLADE'
-<div class="grid gap-6 md:grid-cols-2">
+<div class="w-full max-w-lg space-y-6">
     <x-lazy::file-upload
         name="required_doc"
         label="Required Document"
@@ -71,26 +71,26 @@ BLADE;
 
 <div class="mb-10 space-y-8">
     <x-docs.preview
-        title="Single & Multiple (FilePond)"
-        description="FilePond dropzone with image previews, MIME type validation, and file size limits."
+        title="Image & Document Uploads"
+        description="Single image upload with preview alongside a PDF-only uploader with a custom dropzone placeholder."
         :code="$usageCode"
     >
-        <div class="grid gap-6 md:grid-cols-2">
+        <div class="w-full max-w-lg space-y-6">
             <x-lazy::file-upload
                 name="cover_image"
-                label="Cover Image (Single)"
+                label="Cover Image"
                 accept="image/png,image/jpeg,image/webp"
                 max-size="2MB"
                 hint="Supports PNG, JPG, or WebP up to 2MB."
             />
 
             <x-lazy::file-upload
-                name="attachments"
-                label="Multi-File Attachments"
-                :multiple="true"
-                :max-files="4"
+                name="resume"
+                label="Resume / CV (PDF Only)"
+                accept="application/pdf"
                 max-size="5MB"
-                hint="Select up to 4 files at once."
+                placeholder="Drop your PDF resume here or <span class='filepond--label-action'>Browse</span>"
+                hint="Only PDF documents up to 5MB are accepted."
             />
         </div>
     </x-docs.preview>
@@ -100,7 +100,7 @@ BLADE;
         description="Edit mode example with existing files, built-in FilePond drag-to-reorder, and simulated form submission payload."
         :code="$editSubmitCode"
     >
-        <div class="space-y-4">
+        <div class="w-full max-w-lg space-y-4">
             <form
                 id="demo-filepond-form"
                 enctype="multipart/form-data"
@@ -171,7 +171,7 @@ BLADE;
         description="Supports Laravel validation error messages and disabled state."
         :code="$statesCode"
     >
-        <div class="grid gap-6 md:grid-cols-2">
+        <div class="w-full max-w-lg space-y-6">
             <x-lazy::file-upload
                 name="required_doc"
                 label="Required Document"

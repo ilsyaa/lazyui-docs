@@ -1,24 +1,39 @@
-import { createHighlighterCore } from 'shiki/core';
-import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
-import langBash from 'shiki/langs/bash.mjs';
-import langBlade from 'shiki/langs/blade.mjs';
-import langCss from 'shiki/langs/css.mjs';
-import langHtml from 'shiki/langs/html.mjs';
-import langJs from 'shiki/langs/javascript.mjs';
-import langPhp from 'shiki/langs/php.mjs';
-import langYaml from 'shiki/langs/yaml.mjs';
-import themeDark from 'shiki/themes/github-dark-default.mjs';
-import themeLight from 'shiki/themes/github-light-default.mjs';
-
 let highlighterPromise = null;
 
 function getHighlighter() {
     if (!highlighterPromise) {
-        highlighterPromise = createHighlighterCore({
-            themes: [themeLight, themeDark],
-            langs: [langBlade, langPhp, langHtml, langCss, langJs, langBash, langYaml],
-            engine: createJavaScriptRegexEngine(),
-        });
+        highlighterPromise = Promise.all([
+            import('shiki/core'),
+            import('shiki/engine/javascript'),
+            import('shiki/langs/bash.mjs'),
+            import('shiki/langs/blade.mjs'),
+            import('shiki/langs/css.mjs'),
+            import('shiki/langs/html.mjs'),
+            import('shiki/langs/javascript.mjs'),
+            import('shiki/langs/php.mjs'),
+            import('shiki/langs/yaml.mjs'),
+            import('shiki/themes/github-dark-default.mjs'),
+            import('shiki/themes/github-light-default.mjs'),
+        ]).then(
+            ([
+                { createHighlighterCore },
+                { createJavaScriptRegexEngine },
+                langBash,
+                langBlade,
+                langCss,
+                langHtml,
+                langJs,
+                langPhp,
+                langYaml,
+                themeDark,
+                themeLight,
+            ]) =>
+                createHighlighterCore({
+                    themes: [themeLight.default, themeDark.default],
+                    langs: [langBlade.default, langPhp.default, langHtml.default, langCss.default, langJs.default, langBash.default, langYaml.default],
+                    engine: createJavaScriptRegexEngine(),
+                }),
+        );
     }
     return highlighterPromise;
 }

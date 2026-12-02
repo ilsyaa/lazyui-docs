@@ -15,6 +15,35 @@ export default defineConfig({
         }),
         tailwindcss(),
     ]),
+    build: {
+        chunkSizeWarningLimit: 900,
+        rolldownOptions: {
+            output: {
+                entryFileNames: (chunkInfo) => {
+                    const id = chunkInfo.facadeModuleId || '';
+                    if (id.replace(/\\/g, '/').includes('/resources/js/lazy/')) {
+                        return 'assets/lazy-[hash].js';
+                    }
+                    return 'assets/[name]-[hash].js';
+                },
+                assetFileNames: (assetInfo) => {
+                    const original = assetInfo.originalFileNames?.[0] || '';
+                    if (original.replace(/\\/g, '/').includes('resources/css/lazy/')) {
+                        return 'assets/lazy-[hash][extname]';
+                    }
+                    return 'assets/[name]-[hash][extname]';
+                },
+                codeSplitting: {
+                    groups: [
+                        { name: 'vendor-motion', test: /node_modules\/(motion|framer-motion|motion-dom|motion-utils)/ },
+                        { name: 'vendor-filepond', test: /node_modules\/filepond/ },
+                        { name: 'vendor-shiki-core', test: /node_modules\/(@shikijs\/(core|engine-javascript|types)|shiki|oniguruma)/ },
+                        { name: 'vendor-shiki-langs', test: /node_modules\/@shikijs\/(langs|themes)/ },
+                    ],
+                },
+            },
+        },
+    },
     server: {
         cors: true,
         watch: {
