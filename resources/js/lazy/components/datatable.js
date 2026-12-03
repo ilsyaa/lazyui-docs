@@ -923,7 +923,7 @@ const renderColumnSearchRow = (tableEl, instance, userConfig, position = 'top') 
                         placeholder="${escapeHtml(label ? `Filter ${label}...` : 'Filter...')}"
                         aria-label="${escapeHtml(label ? `Filter ${label}` : 'Filter column')}"
                         data-dt-col-search="${idx}"
-                        class="dt-col-search-input lazy-control lazy-input-surface h-7 w-full min-w-[5rem] rounded-md px-2 text-xs text-primary placeholder:text-muted/70 focus:outline-none"
+                        class="dt-col-search-input lazy-control lazy-input-surface h-7 w-full min-w-20 rounded-md px-2 text-xs text-primary placeholder:text-muted/70 focus:outline-none"
                     >
                 </div>`;
         }
