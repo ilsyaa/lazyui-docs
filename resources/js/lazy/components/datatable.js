@@ -22,6 +22,175 @@ const instances = new WeakMap();
 const selectionStores = new WeakMap();
 const expandRenderers = new Map();
 const expandModes = new WeakMap();
+const columnControls = new WeakMap();
+
+const SEARCH_OPERATORS = {
+    string: [
+        { value: 'contains', symbol: '∋', label: 'Contains' },
+        { value: 'notContains', symbol: '∌', label: 'Not contains' },
+        { value: 'equal', symbol: '=', label: 'Equals' },
+        { value: 'notEqual', symbol: '≠', label: 'Not equal' },
+        { value: 'starts', symbol: 'A*', label: 'Starts with' },
+        { value: 'ends', symbol: '*A', label: 'Ends with' },
+        { value: 'empty', symbol: '∅', label: 'Empty', noValue: true },
+        { value: 'notEmpty', symbol: '≠∅', label: 'Not empty', noValue: true },
+    ],
+    number: [
+        { value: 'equal', symbol: '=', label: 'Equals' },
+        { value: 'notEqual', symbol: '≠', label: 'Not equal' },
+        { value: 'greater', symbol: '>', label: 'Greater than' },
+        { value: 'greaterOrEqual', symbol: '≥', label: 'Greater or equal' },
+        { value: 'less', symbol: '<', label: 'Less than' },
+        { value: 'lessOrEqual', symbol: '≤', label: 'Less or equal' },
+        { value: 'empty', symbol: '∅', label: 'Empty', noValue: true },
+        { value: 'notEmpty', symbol: '≠∅', label: 'Not empty', noValue: true },
+    ],
+    date: [
+        { value: 'equal', symbol: '=', label: 'On date' },
+        { value: 'notEqual', symbol: '≠', label: 'Not on date' },
+        { value: 'greater', symbol: '>', label: 'After' },
+        { value: 'greaterOrEqual', symbol: '≥', label: 'On or after' },
+        { value: 'less', symbol: '<', label: 'Before' },
+        { value: 'lessOrEqual', symbol: '≤', label: 'On or before' },
+        { value: 'empty', symbol: '∅', label: 'Empty', noValue: true },
+        { value: 'notEmpty', symbol: '≠∅', label: 'Not empty', noValue: true },
+    ],
+    datetime: [
+        { value: 'equal', symbol: '=', label: 'At time' },
+        { value: 'notEqual', symbol: '≠', label: 'Not at time' },
+        { value: 'greater', symbol: '>', label: 'After' },
+        { value: 'greaterOrEqual', symbol: '≥', label: 'On or after' },
+        { value: 'less', symbol: '<', label: 'Before' },
+        { value: 'lessOrEqual', symbol: '≤', label: 'On or before' },
+        { value: 'empty', symbol: '∅', label: 'Empty', noValue: true },
+        { value: 'notEmpty', symbol: '≠∅', label: 'Not empty', noValue: true },
+    ],
+};
+
+const normalizeSearchType = (raw) => {
+    const t = String(raw || 'string').toLowerCase();
+    if (['int', 'integer', 'float', 'decimal', 'numeric', 'number'].includes(t)) return 'number';
+    if (t === 'date') return 'date';
+    if (['datetime', 'timestamp'].includes(t)) return 'datetime';
+    return 'string';
+};
+
+const stripHtmlText = (val) => {
+    const str = String(val ?? '');
+    if (!str.includes('<')) return str.trim();
+    const tmp = document.createElement('div');
+    tmp.innerHTML = str;
+    return (tmp.textContent || tmp.innerText || '').trim();
+};
+
+const parseNumericValue = (raw) => {
+    const cleaned = String(raw ?? '').replace(/[^0-9.-]+/g, '');
+    if (cleaned === '' || cleaned === '-' || cleaned === '.') return NaN;
+    return Number(cleaned);
+};
+
+const matchesColumnControl = (cellRaw, rule) => {
+    const text = stripHtmlText(cellRaw);
+    const { type, operator, value } = rule;
+
+    if (operator === 'empty') return text === '';
+    if (operator === 'notEmpty') return text !== '';
+    if (value === '' || value === null || value === undefined) return true;
+
+    if (type === 'number') {
+        const numCell = parseNumericValue(text);
+        const numVal = Number(value);
+        if (Number.isNaN(numCell) || Number.isNaN(numVal)) return false;
+        if (operator === 'equal') return numCell === numVal;
+        if (operator === 'notEqual') return numCell !== numVal;
+        if (operator === 'greater') return numCell > numVal;
+        if (operator === 'greaterOrEqual') return numCell >= numVal;
+        if (operator === 'less') return numCell < numVal;
+        if (operator === 'lessOrEqual') return numCell <= numVal;
+        return true;
+    }
+
+    if (type === 'date' || type === 'datetime') {
+        const cellDateStr = type === 'date' ? text.slice(0, 10) : text;
+        const valDateStr = type === 'date' ? String(value).slice(0, 10) : String(value).replace('T', ' ');
+        const cellTime = Date.parse(cellDateStr);
+        const valTime = Date.parse(valDateStr);
+        if (Number.isNaN(cellTime) || Number.isNaN(valTime)) return false;
+        if (operator === 'equal') return cellTime === valTime;
+        if (operator === 'notEqual') return cellTime !== valTime;
+        if (operator === 'greater') return cellTime > valTime;
+        if (operator === 'greaterOrEqual') return cellTime >= valTime;
+        if (operator === 'less') return cellTime < valTime;
+        if (operator === 'lessOrEqual') return cellTime <= valTime;
+        return true;
+    }
+
+    const hay = text.toLowerCase();
+    const needle = String(value).toLowerCase();
+    if (operator === 'contains') return hay.includes(needle);
+    if (operator === 'notContains') return !hay.includes(needle);
+    if (operator === 'equal') return hay === needle;
+    if (operator === 'notEqual') return hay !== needle;
+    if (operator === 'starts') return hay.startsWith(needle);
+    if (operator === 'ends') return hay.endsWith(needle);
+    return true;
+};
+
+let clientSearchRegistered = false;
+const registerClientColumnControlSearch = () => {
+    if (clientSearchRegistered) return;
+    clientSearchRegistered = true;
+
+    DataTable.ext.search.push((settings, data) => {
+        const tableEl = settings?.nTable;
+        if (!tableEl || settings.oFeatures?.bServerSide) return true;
+        const store = columnControls.get(tableEl);
+        if (!store || store.size === 0) return true;
+
+        for (const [colIdx, rule] of store.entries()) {
+            const opDef = SEARCH_OPERATORS[rule.type]?.find((o) => o.value === rule.operator);
+            if (!opDef?.noValue && (rule.value === '' || rule.value === null || rule.value === undefined)) {
+                continue;
+            }
+            if (!matchesColumnControl(data[colIdx], rule)) {
+                return false;
+            }
+        }
+        return true;
+    });
+};
+
+const applyColumnControlsToAjax = (tableEl, d) => {
+    const store = columnControls.get(tableEl);
+    if (!store || !Array.isArray(d?.columns)) return;
+
+    for (const [colIdx, rule] of store.entries()) {
+        const opDef = SEARCH_OPERATORS[rule.type]?.find((o) => o.value === rule.operator);
+        if (!opDef?.noValue && (rule.value === '' || rule.value === null || rule.value === undefined)) {
+            continue;
+        }
+        if (!d.columns[colIdx]) continue;
+
+        const protocolType = rule.type === 'number'
+            ? 'num'
+            : rule.type === 'date'
+                ? 'date'
+                : rule.type === 'datetime'
+                    ? 'datetime'
+                    : 'text';
+
+        const rawVal = opDef?.noValue ? '' : String(rule.value);
+        const value = rule.type === 'datetime' ? rawVal.replace('T', ' ') : rawVal;
+
+        d.columns[colIdx].columnControl = {
+            search: {
+                value,
+                logic: rule.operator,
+                type: protocolType,
+            },
+        };
+    }
+};
 
 const escapeHtml = (value) =>
     String(value ?? '')
@@ -311,14 +480,17 @@ const initDataTable = (tableEl) => {
     prepareExpandableMarkup(tableEl, userConfig);
     prepareSelectableMarkup(tableEl, userConfig);
     applyColumnAlignments(tableEl, userConfig);
-    const { selectable, expandable, expandMode, rowKey, bulkActions, ...dtUserOptions } = userConfig;
+    const { selectable, expandable, expandMode, columnSearch, columnSearchPosition, rowKey, bulkActions, ...dtUserOptions } = userConfig;
     expandModes.set(tableEl, expandMode === 'single' ? 'single' : 'multi');
     if (!selectionStores.has(tableEl)) {
         selectionStores.set(tableEl, new Set());
     }
+    columnControls.set(tableEl, new Map());
+    registerClientColumnControlSearch();
 
     const options = {
         autoWidth: false,
+        orderCellsTop: Boolean((columnSearch && columnSearchPosition !== 'bottom') || dtUserOptions.orderCellsTop),
         processing: Boolean(dtUserOptions.serverSide || dtUserOptions.ajax),
         pageLength: Number(dtUserOptions.pageLength || 10),
         lengthMenu: dtUserOptions.lengthMenu || [10, 25, 50, 100],
@@ -363,6 +535,7 @@ const initDataTable = (tableEl) => {
                 if (Object.keys(customFilters).length > 0) {
                     d.filters = customFilters;
                 }
+                applyColumnControlsToAjax(tableEl, d);
             },
         };
     } else if (options.ajax && typeof options.ajax === 'object') {
@@ -374,6 +547,7 @@ const initDataTable = (tableEl) => {
                 if (Object.keys(customFilters).length > 0) {
                     d.filters = customFilters;
                 }
+                applyColumnControlsToAjax(tableEl, d);
                 if (typeof origData === 'function') {
                     return origData(d);
                 }
@@ -405,6 +579,9 @@ const initDataTable = (tableEl) => {
     }
 
     renderColumnToggleList(wrapper, instance, userConfig);
+    if (columnSearch) {
+        renderColumnSearchRow(tableEl, instance, userConfig, columnSearchPosition === 'bottom' ? 'bottom' : 'top');
+    }
     syncSelectionUI(tableEl);
 
     instance.on('processing.dt', (_e, _settings, processing) => {
@@ -416,8 +593,7 @@ const initDataTable = (tableEl) => {
     });
 
     instance.on('draw.dt', () => {
-        renderColumnToggleList(wrapper, instance, userConfig);
-    syncSelectionUI(tableEl);
+        syncSelectionUI(tableEl);
         const tbody = tableEl.querySelector('tbody');
         if (!tbody) return;
 
@@ -647,6 +823,239 @@ LazyUI.on('click', '.lazy-datatable [data-dt-expand-toggle]', (btn) => {
     );
 });
 
+const colSearchTimers = new WeakMap();
+let activeColOpMenu = null;
+
+const closeColOpMenu = () => {
+    if (activeColOpMenu) {
+        activeColOpMenu.remove();
+        activeColOpMenu = null;
+    }
+};
+
+const applyColumnControlFilter = (_tableEl, instance) => {
+    instance.draw();
+};
+
+const placeColumnSearchRow = (tableEl, searchRow, position = 'top') => {
+    if (!tableEl || !searchRow) return;
+    if (position === 'bottom') {
+        let tfoot = tableEl.querySelector('tfoot');
+        if (!tfoot) {
+            tfoot = document.createElement('tfoot');
+            tableEl.appendChild(tfoot);
+        }
+        tfoot.appendChild(searchRow);
+    } else {
+        const thead = tableEl.querySelector('thead');
+        thead?.appendChild(searchRow);
+        const tfoot = tableEl.querySelector('tfoot');
+        if (tfoot && tfoot.children.length === 0) {
+            tfoot.remove();
+        }
+    }
+};
+
+const renderColumnSearchRow = (tableEl, instance, userConfig, position = 'top') => {
+    const thead = tableEl.querySelector('thead');
+    if (!thead || tableEl.querySelector('tr.dt-col-search-row')) return;
+
+    const store = columnControls.get(tableEl) || new Map();
+    columnControls.set(tableEl, store);
+
+    const searchRow = document.createElement('tr');
+    searchRow.className = 'dt-col-search-row';
+
+    instance.columns().every(function () {
+        const idx = this.index();
+        const th = this.header();
+        const colConfig = userConfig.columns?.[idx];
+        const isUtilityCol = !th || th.querySelector('[data-dt-select-all]') || th.hasAttribute('data-dt-expand-col');
+        const isSearchable = !isUtilityCol
+            && colConfig?.searchable !== false
+            && th.getAttribute('data-searchable') !== 'false';
+
+        const cell = document.createElement('th');
+        cell.className = 'dt-col-search-cell';
+        cell.setAttribute('data-dt-col-search-cell', String(idx));
+        if (!this.visible()) {
+            cell.hidden = true;
+        }
+
+        if (isSearchable) {
+            const label = th.textContent.trim();
+            const searchType = normalizeSearchType(
+                colConfig?.searchType || colConfig?.type || th.getAttribute('data-search-type'),
+            );
+            const ops = SEARCH_OPERATORS[searchType];
+            const defaultOp = ops[0];
+            const columnKey = colConfig?.name || colConfig?.data || String(idx);
+            const currentVal = this.search() || '';
+
+            store.set(idx, {
+                column: columnKey,
+                type: searchType,
+                operator: defaultOp.value,
+                value: currentVal,
+            });
+
+            const inputType = searchType === 'number'
+                ? 'number'
+                : searchType === 'date'
+                    ? 'date'
+                    : searchType === 'datetime'
+                        ? 'datetime-local'
+                        : 'search';
+
+            cell.innerHTML = `
+                <div class="dt-col-search-wrap flex items-center gap-1">
+                    <button
+                        type="button"
+                        data-dt-col-op-btn="${idx}"
+                        title="${escapeHtml(defaultOp.label)}"
+                        aria-label="Search operator for ${escapeHtml(label || 'column')}"
+                        class="dt-col-op-btn lazy-control lazy-select-surface inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-md px-1.5 font-mono text-[11px] text-muted transition-colors hover:text-primary"
+                    >${escapeHtml(defaultOp.symbol)}</button>
+                    <input
+                        type="${inputType}"
+                        ${searchType === 'number' ? 'step="any"' : ''}
+                        value="${escapeHtml(currentVal)}"
+                        placeholder="${escapeHtml(label ? `Filter ${label}...` : 'Filter...')}"
+                        aria-label="${escapeHtml(label ? `Filter ${label}` : 'Filter column')}"
+                        data-dt-col-search="${idx}"
+                        class="dt-col-search-input lazy-control lazy-input-surface h-7 w-full min-w-[5rem] rounded-md px-2 text-xs text-primary placeholder:text-muted/70 focus:outline-none"
+                    >
+                </div>`;
+        }
+
+        searchRow.appendChild(cell);
+    });
+
+    placeColumnSearchRow(tableEl, searchRow, position);
+
+    instance.on('column-visibility.dt', (_e, _settings, colIdx, state) => {
+        const cell = searchRow.querySelector(`[data-dt-col-search-cell="${colIdx}"]`);
+        if (cell) {
+            cell.hidden = !state;
+        }
+    });
+};
+
+LazyUI.on('click', '.lazy-datatable [data-dt-col-op-btn]', (btn, event) => {
+    event.stopPropagation();
+    const tableEl = btn.closest('.lazy-datatable')?.querySelector('table[data-lazy-datatable]');
+    const instance = tableEl ? instances.get(tableEl) : null;
+    const colIdx = Number(btn.getAttribute('data-dt-col-op-btn'));
+    const store = tableEl ? columnControls.get(tableEl) : null;
+    const rule = store?.get(colIdx);
+    if (!tableEl || !instance || !rule) return;
+
+    if (activeColOpMenu?.dataset.colIdx === String(colIdx) && activeColOpMenu._triggerBtn === btn) {
+        closeColOpMenu();
+        return;
+    }
+
+    closeColOpMenu();
+    const ops = SEARCH_OPERATORS[rule.type] || SEARCH_OPERATORS.string;
+
+    const menu = document.createElement('div');
+    menu.className = 'lazy-surface fixed z-70 w-44 rounded-xl bg-card p-1 text-primary shadow-lg';
+    menu.dataset.colIdx = String(colIdx);
+    menu._triggerBtn = btn;
+    menu.innerHTML = ops
+        .map(
+            (op) => `
+            <button
+                type="button"
+                data-dt-col-op-option="${op.value}"
+                class="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors ${
+                    op.value === rule.operator
+                        ? 'bg-elevated font-medium text-primary'
+                        : 'text-secondary hover:bg-elevated/70 hover:text-primary'
+                }"
+            >
+                <span class="inline-flex w-5 shrink-0 justify-center font-mono text-[11px] text-muted">${escapeHtml(op.symbol)}</span>
+                <span class="truncate">${escapeHtml(op.label)}</span>
+            </button>`,
+        )
+        .join('');
+
+    document.body.appendChild(menu);
+    activeColOpMenu = menu;
+
+    const rect = btn.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - menuRect.width - 8));
+    const top = rect.bottom + menuRect.height + 8 <= window.innerHeight
+        ? rect.bottom + 4
+        : Math.max(8, rect.top - menuRect.height - 4);
+    menu.style.left = `${left}px`;
+    menu.style.top = `${top}px`;
+
+    menu.addEventListener('click', (e) => {
+        const optBtn = e.target instanceof Element ? e.target.closest('[data-dt-col-op-option]') : null;
+        if (!optBtn) return;
+
+        const nextOpValue = optBtn.getAttribute('data-dt-col-op-option');
+        const nextOp = ops.find((o) => o.value === nextOpValue);
+        if (!nextOp) return;
+
+        rule.operator = nextOp.value;
+        btn.textContent = nextOp.symbol;
+        btn.title = nextOp.label;
+
+        const input = btn.closest('.dt-col-search-wrap')?.querySelector('[data-dt-col-search]');
+        if (input instanceof HTMLInputElement) {
+            input.disabled = Boolean(nextOp.noValue);
+            input.classList.toggle('opacity-45', Boolean(nextOp.noValue));
+            if (nextOp.noValue) {
+                input.value = '';
+                rule.value = '';
+            }
+        }
+
+        closeColOpMenu();
+        applyColumnControlFilter(tableEl, instance, colIdx);
+    });
+});
+
+document.addEventListener('click', (e) => {
+    if (!activeColOpMenu) return;
+    if (e.target instanceof Node && (activeColOpMenu.contains(e.target) || activeColOpMenu._triggerBtn?.contains(e.target))) {
+        return;
+    }
+    closeColOpMenu();
+});
+
+LazyUI.on('input', '.lazy-datatable [data-dt-col-search]', (input) => {
+    const tableEl = input.closest('.lazy-datatable')?.querySelector('table[data-lazy-datatable]');
+    const instance = tableEl ? instances.get(tableEl) : null;
+    const colIdx = Number(input.getAttribute('data-dt-col-search'));
+    const rule = tableEl ? columnControls.get(tableEl)?.get(colIdx) : null;
+    if (!instance || Number.isNaN(colIdx) || !rule) return;
+
+    rule.value = input.value;
+    clearTimeout(colSearchTimers.get(input));
+    colSearchTimers.set(
+        input,
+        setTimeout(() => applyColumnControlFilter(tableEl, instance, colIdx), 250),
+    );
+});
+
+LazyUI.on('keydown', '.lazy-datatable [data-dt-col-search]', (input, event) => {
+    if (event.key !== 'Escape' || input.value === '') return;
+    const tableEl = input.closest('.lazy-datatable')?.querySelector('table[data-lazy-datatable]');
+    const instance = tableEl ? instances.get(tableEl) : null;
+    const colIdx = Number(input.getAttribute('data-dt-col-search'));
+    const rule = tableEl ? columnControls.get(tableEl)?.get(colIdx) : null;
+    if (!instance || Number.isNaN(colIdx) || !rule) return;
+
+    clearTimeout(colSearchTimers.get(input));
+    input.value = '';
+    rule.value = '';
+    applyColumnControlFilter(tableEl, instance, colIdx);
+});
+
 // Delegated Selection & Bulk Action Events
 LazyUI.on('change', '.lazy-datatable [data-dt-col-toggle]', (checkbox) => {
     const tableEl = checkbox.closest('.lazy-datatable')?.querySelector('table[data-lazy-datatable]');
@@ -670,6 +1079,9 @@ LazyUI.on('change', '.lazy-datatable [data-dt-select-all]', (checkbox) => {
     });
 
     renderColumnToggleList(wrapper, instance, userConfig);
+    if (columnSearch) {
+        renderColumnSearchRow(tableEl, instance, userConfig, columnSearchPosition === 'bottom' ? 'bottom' : 'top');
+    }
     syncSelectionUI(tableEl);
 });
 
@@ -683,6 +1095,9 @@ LazyUI.on('change', '.lazy-datatable [data-dt-select-row]', (checkbox) => {
     else selected.delete(id);
 
     renderColumnToggleList(wrapper, instance, userConfig);
+    if (columnSearch) {
+        renderColumnSearchRow(tableEl, instance, userConfig, columnSearchPosition === 'bottom' ? 'bottom' : 'top');
+    }
     syncSelectionUI(tableEl);
 });
 
@@ -693,6 +1108,9 @@ LazyUI.on('click', '.lazy-datatable [data-dt-clear-selection]', (btn) => {
 
     selected.clear();
     renderColumnToggleList(wrapper, instance, userConfig);
+    if (columnSearch) {
+        renderColumnSearchRow(tableEl, instance, userConfig, columnSearchPosition === 'bottom' ? 'bottom' : 'top');
+    }
     syncSelectionUI(tableEl);
 });
 
@@ -853,6 +1271,14 @@ const LazyDataTable = {
         const tableEl = dt?.table()?.node();
         if (tableEl) {
             expandModes.set(tableEl, mode === 'single' ? 'single' : 'multi');
+        }
+    },
+    setColumnSearchPosition(id, position) {
+        const dt = this.get(id);
+        const tableEl = dt?.table()?.node();
+        const searchRow = tableEl?.querySelector('tr.dt-col-search-row');
+        if (tableEl && searchRow) {
+            placeColumnSearchRow(tableEl, searchRow, position === 'bottom' ? 'bottom' : 'top');
         }
     },
 };

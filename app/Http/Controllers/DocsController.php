@@ -213,6 +213,7 @@ class DocsController extends Controller
                 'users.email',
                 'users.salary',
                 'users.joined_at',
+                'users.created_at',
                 'departments.name as department_name',
             ]);
 
@@ -241,10 +242,11 @@ class DocsController extends Controller
             ->orderColumn('department_name', function ($q, string $order): void {
                 $q->orderBy('departments.name', $order);
             })
-            ->editColumn('email', fn (User $user): string => '<span class="text-muted">'.e($user->email).'</span>')
+            ->editColumn('name', fn (User $user): string => '<div class="min-w-0"><div class="truncate font-medium text-primary">'.e($user->name).'</div><div class="truncate text-xs text-muted">'.e($user->email).'</div></div>')
             ->editColumn('salary', fn (User $user): string => '<span class="tabular-nums font-medium">$'.number_format((int) $user->salary).'</span>')
+            ->editColumn('created_at', fn (User $user): string => '<span class="tabular-nums text-muted">'.e(optional($user->created_at)->format('Y-m-d H:i') ?? '—').'</span>')
             ->addColumn('action', fn (User $user): string => view('docs.partials.datatable-actions', ['user' => $user])->render())
-            ->rawColumns(['email', 'salary', 'action'])
+            ->rawColumns(['name', 'salary', 'created_at', 'action'])
             ->toJson();
     }
 }

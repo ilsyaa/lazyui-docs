@@ -26,10 +26,10 @@ $statusOptions = [
 ];
 
 $ssrColumns = [
-    ['data' => 'name', 'name' => 'name', 'align' => 'start'],
-    ['data' => 'email', 'name' => 'email', 'align' => 'start'],
+    ['data' => 'name', 'name' => 'users.name', 'align' => 'start'],
     ['data' => 'department_name', 'name' => 'department_name', 'align' => 'start'],
-    ['data' => 'salary', 'name' => 'salary', 'align' => 'start'],
+    ['data' => 'salary', 'name' => 'users.salary', 'searchType' => 'number', 'align' => 'start'],
+    ['data' => 'created_at', 'name' => 'users.created_at', 'searchType' => 'datetime', 'align' => 'start'],
     ['data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'align' => 'center'],
 ];
 
@@ -139,6 +139,21 @@ BLADE;
                         ]"
                     />
                 </div>
+
+                <div class="inline-flex items-center gap-2 text-xs text-secondary">
+                    <span class="font-medium text-muted">Col Search</span>
+                    <x-lazy::select
+                        id="dt-pg-col-search-pos"
+                        size="sm"
+                        value="top"
+                        native
+                        class="w-28"
+                        :options="[
+                            ['value' => 'top', 'label' => 'Top'],
+                            ['value' => 'bottom', 'label' => 'Bottom'],
+                        ]"
+                    />
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-4">
@@ -160,6 +175,7 @@ BLADE;
                 selectable
                 expandable
                 column-toggle
+                column-search
                 filter-mode="popover"
                 filter-title="Filter users"
                 :bulk-actions="[
@@ -246,9 +262,9 @@ BLADE;
                 <thead>
                     <tr>
                         <th>User</th>
-                        <th>Email</th>
                         <th>Department</th>
                         <th>Salary</th>
+                        <th>Created</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -299,6 +315,7 @@ BLADE;
         const borderEl = document.getElementById('dt-pg-border');
         const filterModeEl = document.getElementById('dt-pg-filter-mode');
         const expandModeEl = document.getElementById('dt-pg-expand-mode');
+        const colSearchPosEl = document.getElementById('dt-pg-col-search-pos');
         const stripedEl = document.getElementById('dt-pg-striped');
         const hoverableEl = document.getElementById('dt-pg-hoverable');
         const codeEl = document.getElementById('dt-pg-code');
@@ -306,7 +323,7 @@ BLADE;
         const copyLabel = document.getElementById('dt-pg-copy-label');
         const eventLog = document.getElementById('dt-pg-event-log');
 
-        if (!dtCard || !densityEl || !borderEl || !filterModeEl || !expandModeEl || !stripedEl || !hoverableEl || !codeEl) return;
+        if (!dtCard || !densityEl || !borderEl || !filterModeEl || !expandModeEl || !colSearchPosEl || !stripedEl || !hoverableEl || !codeEl) return;
 
         const popoverEl = dtCard.querySelector('[data-lazy-popover]');
         const popoverForm = popoverEl?.querySelector('form[data-dt-filters]');
@@ -394,6 +411,7 @@ BLADE;
             const border = borderEl.value;
             const filterMode = filterModeEl.value;
             const expandMode = expandModeEl.value;
+            const colSearchPos = colSearchPosEl.value;
             const striped = stripedEl.checked;
             const hoverable = hoverableEl.checked;
 
@@ -408,6 +426,7 @@ BLADE;
 
             applyFilterMode(filterMode);
             window.LazyDataTable?.setExpandMode('docs-dt-playground', expandMode);
+            window.LazyDataTable?.setColumnSearchPosition('docs-dt-playground', colSearchPos);
 
             const attrs = [
                 'id="users-table"',
@@ -417,7 +436,9 @@ BLADE;
                 'selectable',
                 'expandable',
                 'column-toggle',
+                'column-search',
             ];
+            if (colSearchPos !== 'top') attrs.push(`column-search-position="${colSearchPos}"`);
             if (expandMode !== 'multi') attrs.push(`expand-mode="${expandMode}"`);
             if (filterMode !== 'popover') attrs.push(`filter-mode="${filterMode}"`);
             if (density !== 'default') attrs.push(`density="${density}"`);
@@ -434,16 +455,16 @@ BLADE;
                 `    <thead>\n` +
                 `        <tr>\n` +
                 `            <th>User</th>\n` +
-                `            <th>Email</th>\n` +
                 `            <th>Department</th>\n` +
                 `            <th>Salary</th>\n` +
+                `            <th>Created</th>\n` +
                 `            <th>Action</th>\n` +
                 `        </tr>\n` +
                 `    </thead>\n` +
                 `</x-lazy::datatable>`;
         };
 
-        [densityEl, borderEl, filterModeEl, expandModeEl, stripedEl, hoverableEl].forEach((el) => {
+        [densityEl, borderEl, filterModeEl, expandModeEl, colSearchPosEl, stripedEl, hoverableEl].forEach((el) => {
             el.addEventListener('change', sync);
         });
 

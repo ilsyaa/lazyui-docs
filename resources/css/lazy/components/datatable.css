@@ -547,3 +547,32 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
 .lazy-datatable table.dataTable tbody tr.dt-child-row:hover > td.dt-child-cell {
     background-color: transparent !important;
 }
+
+/* Per-Column Search Row */
+.lazy-datatable table.dataTable thead tr.dt-col-search-row th.dt-col-search-cell,
+.lazy-datatable table.dataTable tfoot tr.dt-col-search-row th.dt-col-search-cell {
+    padding: 0.375rem 0.75rem;
+    background-color: color-mix(in oklab, var(--bg-elevated) 25%, transparent);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: default;
+}
+
+.lazy-datatable table.dataTable tfoot tr.dt-col-search-row th.dt-col-search-cell {
+    border-top: 1px solid color-mix(in srgb, var(--color-subtle) 50%, transparent);
+}
+
+.lazy-datatable[data-density="compact"] table.dataTable thead tr.dt-col-search-row th.dt-col-search-cell,
+.lazy-datatable[data-density="compact"] table.dataTable tfoot tr.dt-col-search-row th.dt-col-search-cell {
+    padding: 0.3125rem 0.5rem;
+}
+
+.lazy-datatable[data-density="relaxed"] table.dataTable thead tr.dt-col-search-row th.dt-col-search-cell,
+.lazy-datatable[data-density="relaxed"] table.dataTable tfoot tr.dt-col-search-row th.dt-col-search-cell {
+    padding: 0.5rem 1rem;
+}
+
+.lazy-datatable .dt-col-search-input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
