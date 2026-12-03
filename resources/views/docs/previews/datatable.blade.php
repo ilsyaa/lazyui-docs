@@ -309,6 +309,31 @@ BLADE;
 <script>
 @verbatim
     (() => {
+        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        const cellRenderers = {
+            'users.name': (data, type, row) => {
+                if (type !== 'display') return data;
+                return `<div class="min-w-0">
+                    <div class="truncate font-medium text-primary">${esc(row.name)}</div>
+                    <div class="truncate text-xs text-muted">${esc(row.email)}</div>
+                </div>`;
+            },
+            'users.salary': (data, type) => {
+                if (type !== 'display') return data;
+                return `<span class="tabular-nums font-medium">$${Number(data || 0).toLocaleString('en-US')}</span>`;
+            },
+            'users.created_at': (data, type) => {
+                if (type !== 'display') return data;
+                const formatted = data ? String(data).slice(0, 16).replace('T', ' ') : '—';
+                return `<span class="tabular-nums text-muted">${esc(formatted)}</span>`;
+            },
+        };
+        if (window.LazyDataTable?.render) {
+            window.LazyDataTable.render('docs-dt-playground', cellRenderers);
+        } else {
+            (window.__lazyDtRenderers ??= {})['docs-dt-playground'] = cellRenderers;
+        }
+
         const wrap = document.getElementById('dt-playground-wrap');
         const dtCard = wrap?.querySelector('.lazy-datatable');
         const densityEl = document.getElementById('dt-pg-density');

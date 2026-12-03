@@ -23,6 +23,7 @@ const selectionStores = new WeakMap();
 const expandRenderers = new Map();
 const expandModes = new WeakMap();
 const columnControls = new WeakMap();
+const columnRenderers = new Map();
 
 const SEARCH_OPERATORS = {
     string: [
@@ -468,6 +469,29 @@ const syncSelectionUI = (tableEl) => {
     }
 };
 
+const applyColumnRenderers = (tableEl, userConfig) => {
+    if (!Array.isArray(userConfig.columns) || userConfig.columns.length === 0) return;
+
+    const registered = {
+        ...(window.__lazyDtRenderers?.[tableEl.id] || {}),
+        ...(columnRenderers.get(tableEl.id) || {}),
+    };
+
+    userConfig.columns = userConfig.columns.map((col) => {
+        if (!col || typeof col !== 'object') return col;
+        if (typeof col.render === 'string' && typeof window[col.render] === 'function') {
+            return { ...col, render: window[col.render] };
+        }
+        if (!col.render) {
+            const fn = registered[col.name] || registered[col.data];
+            if (typeof fn === 'function') {
+                return { ...col, render: fn };
+            }
+        }
+        return col;
+    });
+};
+
 const initDataTable = (tableEl) => {
     if (!(tableEl instanceof HTMLTableElement)) return null;
     if (instances.has(tableEl) || DataTable.isDataTable(tableEl)) {
@@ -477,6 +501,7 @@ const initDataTable = (tableEl) => {
     const wrapper = tableEl.closest('.lazy-datatable');
     const configAttr = tableEl.getAttribute('data-dt-config');
     const userConfig = configAttr ? JSON.parse(configAttr) : {};
+    applyColumnRenderers(tableEl, userConfig);
     prepareExpandableMarkup(tableEl, userConfig);
     prepareSelectableMarkup(tableEl, userConfig);
     applyColumnAlignments(tableEl, userConfig);
@@ -1265,6 +1290,16 @@ const LazyDataTable = {
         if (typeof id === 'string' && typeof renderer === 'function') {
             expandRenderers.set(id, renderer);
         }
+    },
+    render(id, mapOrCol, fn) {
+        if (typeof id !== 'string') return;
+        const current = columnRenderers.get(id) || {};
+        if (mapOrCol && typeof mapOrCol === 'object') {
+            Object.assign(current, mapOrCol);
+        } else if (typeof mapOrCol === 'string' && typeof fn === 'function') {
+            current[mapOrCol] = fn;
+        }
+        columnRenderers.set(id, current);
     },
     setExpandMode(id, mode) {
         const dt = this.get(id);
