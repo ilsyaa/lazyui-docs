@@ -35,8 +35,11 @@
 
 .lazy-datatable .dt-layout-cell {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .lazy-datatable .dt-layout-full {
@@ -50,6 +53,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
     font-size: 0.75rem;
     color: var(--color-muted);
 }
@@ -99,8 +104,24 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
 }
 
 .lazy-datatable .dt-search .dt-input {
+    width: 100%;
     min-width: 13rem;
     padding-left: 2rem;
+}
+
+@media (max-width: 639px) {
+    .lazy-datatable .dt-layout-cell.dt-layout-end {
+        width: 100%;
+    }
+
+    .lazy-datatable .dt-search {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+
+    .lazy-datatable .dt-search .dt-input {
+        min-width: 0;
+    }
 }
 
 .lazy-datatable .dt-search .dt-input::-webkit-search-cancel-button,

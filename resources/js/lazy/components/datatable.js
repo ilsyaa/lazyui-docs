@@ -38,17 +38,17 @@ const getRowIdentifier = (tr, index, rowKey = 'id') => {
     return String(index + 1);
 };
 
-const renderLazyCheckbox = (attr, value = '', ariaLabel = 'Select') => `
-<label class="group relative inline-flex cursor-pointer items-center justify-center select-none">
-    <input type="checkbox" ${attr}="${escapeHtml(value)}" aria-label="${escapeHtml(ariaLabel)}" class="lazy-checkbox-input peer sr-only">
-    <span aria-hidden="true" class="lazy-control lazy-checkbox-box inline-flex size-4 items-center justify-center rounded-[5px] transition-[background-color,border-color,box-shadow,transform] duration-150 group-active:scale-[0.94]">
+const renderLazyCheckbox = (attr, value = '', ariaLabel = 'Select', { checked = false, label = '' } = {}) => `
+<label class="${label ? 'group flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-xs text-secondary transition-colors select-none hover:bg-elevated hover:text-primary' : 'group relative inline-flex cursor-pointer items-center justify-center select-none'}">
+    <input type="checkbox" ${attr}="${escapeHtml(value)}" aria-label="${escapeHtml(ariaLabel)}"${checked ? ' checked' : ''} class="lazy-checkbox-input peer sr-only">
+    <span aria-hidden="true" class="lazy-control lazy-checkbox-box inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] transition-[background-color,border-color,box-shadow,transform] duration-150 group-active:scale-[0.94]">
         <svg class="lazy-checkbox-check size-2.5 text-accent-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5" />
         </svg>
         <svg class="lazy-checkbox-indeterminate size-2.5 text-accent-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round">
             <path d="M5 12h14" />
         </svg>
-    </span>
+    </span>${label ? `<span class="truncate">${escapeHtml(label)}</span>` : ''}
 </label>`;
 
 const normalizeAlignClass = (align) => {
@@ -353,6 +353,7 @@ const initDataTable = (tableEl) => {
         }
     }
 
+    renderColumnToggleList(wrapper, instance, userConfig);
     syncSelectionUI(tableEl);
 
     instance.on('processing.dt', (_e, _settings, processing) => {
@@ -364,7 +365,8 @@ const initDataTable = (tableEl) => {
     });
 
     instance.on('draw.dt', () => {
-        syncSelectionUI(tableEl);
+        renderColumnToggleList(wrapper, instance, userConfig);
+    syncSelectionUI(tableEl);
         const tbody = tableEl.querySelector('tbody');
         if (!tbody) return;
 
@@ -399,7 +401,43 @@ const destroyAllDataTables = () => {
     });
 };
 
+const renderColumnToggleList = (wrapper, instance, userConfig) => {
+    const listEl = wrapper?.querySelector('[data-dt-columns-list]');
+    if (!listEl) return;
+
+    const items = [];
+    instance.columns().every(function () {
+        const idx = this.index();
+        const th = this.header();
+        if (!th || th.querySelector('[data-dt-select-all]')) return;
+
+        const label = th.textContent.trim();
+        if (!label) return;
+        if (userConfig.columns?.[idx]?.hideable === false || th.getAttribute('data-hideable') === 'false') {
+            return;
+        }
+
+        items.push(
+            renderLazyCheckbox('data-dt-col-toggle', String(idx), `Toggle ${label} column`, {
+                checked: this.visible(),
+                label,
+            }),
+        );
+    });
+
+    listEl.innerHTML = items.join('');
+};
+
 // Delegated Selection & Bulk Action Events
+LazyUI.on('change', '.lazy-datatable [data-dt-col-toggle]', (checkbox) => {
+    const tableEl = checkbox.closest('.lazy-datatable')?.querySelector('table[data-lazy-datatable]');
+    const instance = tableEl ? instances.get(tableEl) : null;
+    const colIdx = Number(checkbox.getAttribute('data-dt-col-toggle'));
+    if (!instance || Number.isNaN(colIdx)) return;
+
+    instance.column(colIdx).visible(checkbox.checked);
+});
+
 LazyUI.on('change', '.lazy-datatable [data-dt-select-all]', (checkbox) => {
     const tableEl = checkbox.closest('.lazy-datatable')?.querySelector('table[data-lazy-datatable]');
     const selected = tableEl ? selectionStores.get(tableEl) : null;
@@ -412,6 +450,7 @@ LazyUI.on('change', '.lazy-datatable [data-dt-select-all]', (checkbox) => {
         else selected.delete(id);
     });
 
+    renderColumnToggleList(wrapper, instance, userConfig);
     syncSelectionUI(tableEl);
 });
 
@@ -424,6 +463,7 @@ LazyUI.on('change', '.lazy-datatable [data-dt-select-row]', (checkbox) => {
     if (checkbox.checked) selected.add(id);
     else selected.delete(id);
 
+    renderColumnToggleList(wrapper, instance, userConfig);
     syncSelectionUI(tableEl);
 });
 
@@ -433,6 +473,7 @@ LazyUI.on('click', '.lazy-datatable [data-dt-clear-selection]', (btn) => {
     if (!tableEl || !selected) return;
 
     selected.clear();
+    renderColumnToggleList(wrapper, instance, userConfig);
     syncSelectionUI(tableEl);
 });
 
@@ -580,7 +621,8 @@ const LazyDataTable = {
         const tableEl = dt?.table()?.node();
         if (tableEl && selectionStores.has(tableEl)) {
             selectionStores.get(tableEl).clear();
-            syncSelectionUI(tableEl);
+            renderColumnToggleList(wrapper, instance, userConfig);
+    syncSelectionUI(tableEl);
         }
     },
 };

@@ -143,6 +143,7 @@ BLADE;
                 :page-length="10"
                 :length-menu="[10, 25, 50, 100]"
                 selectable
+                column-toggle
                 filter-mode="popover"
                 filter-title="Filter users"
                 :bulk-actions="[

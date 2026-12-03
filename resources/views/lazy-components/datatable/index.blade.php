@@ -23,6 +23,7 @@
     'filterMode' => 'popover',
     'filterTitle' => 'Filters',
     'filterWidth' => 'w-80 max-w-[calc(100vw-2rem)]',
+    'columnToggle' => false,
     'config' => [],
 ])
 
@@ -69,6 +70,23 @@
                 Filter
                 <span data-dt-filter-count hidden class="rounded-full bg-accent px-1.5 py-0.5 text-[10px] leading-none font-semibold text-accent-foreground">0</span>
             </x-lazy::button>
+            @if ($columnToggle)
+                <x-lazy::popover position="bottom-end" width="w-52" title="Columns" :close-button="true">
+                    <x-slot:trigger>
+                        <x-lazy::button size="sm" variant="secondary">
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                                    <path d="M9 4v16M15 4v16" />
+                                </svg>
+                            </x-slot:icon>
+                            Columns
+                        </x-lazy::button>
+                    </x-slot:trigger>
+
+                    <div data-dt-columns-list class="space-y-1 pb-2"></div>
+                </x-lazy::popover>
+            @endif
             @isset($toolbar)
                 {{ $toolbar }}
             @endisset
@@ -86,7 +104,7 @@
                 </div>
             </form>
         </div>
-    @elseif (isset($filters) || isset($toolbar))
+    @elseif (isset($filters) || isset($toolbar) || $columnToggle)
         <div data-dt-toolbar class="flex flex-wrap items-center gap-2">
             @isset($filters)
                 <x-lazy::popover position="bottom-end" :width="$filterWidth" :title="$filterTitle" :close-button="true">
@@ -118,6 +136,23 @@
                     </form>
                 </x-lazy::popover>
             @endisset
+            @if ($columnToggle)
+                <x-lazy::popover position="bottom-end" width="w-52" title="Columns" :close-button="true">
+                    <x-slot:trigger>
+                        <x-lazy::button size="sm" variant="secondary">
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                                    <path d="M9 4v16M15 4v16" />
+                                </svg>
+                            </x-slot:icon>
+                            Columns
+                        </x-lazy::button>
+                    </x-slot:trigger>
+
+                    <div data-dt-columns-list class="space-y-1 pb-2"></div>
+                </x-lazy::popover>
+            @endif
             @isset($toolbar)
                 {{ $toolbar }}
             @endisset
