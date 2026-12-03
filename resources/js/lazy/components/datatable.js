@@ -5,6 +5,38 @@ import { LazyUI, animate, spring } from '../core/index.js';
 window.$ = window.jQuery = $;
 window.DataTable = DataTable;
 
+const renderSkeletonRows = (tableEl, rowCount) => {
+    const headers = Array.from(tableEl.querySelectorAll('thead tr:first-child th'));
+    if (headers.length === 0) return '';
+
+    return Array.from({ length: rowCount })
+        .map((_, rowIdx) => {
+            const cells = headers
+                .map((th, colIdx) => {
+                    const isCheckbox = Boolean(th.querySelector('[data-dt-select-all]'));
+                    const isCenter = th.classList.contains('dt-align-center') || th.classList.contains('text-center');
+                    const isEnd = th.classList.contains('dt-align-end') || th.classList.contains('text-right') || th.classList.contains('text-end');
+                    const isAction = !isCheckbox && !th.classList.contains('dt-orderable-asc') && !th.classList.contains('dt-orderable-desc') && isCenter;
+
+                    if (isCheckbox) {
+                        return `<td class="w-10"><div class="size-4 animate-pulse rounded-[5px] bg-elevated"></div></td>`;
+                    }
+                    if (isAction) {
+                        return `<td class="dt-align-center"><div class="mx-auto size-7 animate-pulse rounded-lg bg-elevated"></div></td>`;
+                    }
+
+                    const widths = ['w-3/4', 'w-4/5', 'w-2/3', 'w-1/2'];
+                    const wClass = widths[(colIdx + rowIdx) % widths.length];
+                    const alignClass = isCenter ? 'mx-auto' : isEnd ? 'ml-auto' : '';
+                    return `<td><div class="my-1 h-4 max-w-full ${wClass} ${alignClass} animate-pulse rounded-md bg-elevated"></div></td>`;
+                })
+                .join('');
+
+            return `<tr>${cells}</tr>`;
+        })
+        .join('');
+};
+
 const instances = new WeakMap();
 const selectionStores = new WeakMap();
 
@@ -260,7 +292,83 @@ const initDataTable = (tableEl) => {
     }
 
     syncSelectionUI(tableEl);
-    instance.on('draw.dt', () => syncSelectionUI(tableEl));
+
+    let lockedWidths = null;
+
+    instance.on('processing.dt', (_e, _settings, processing) => {
+        const tableWrap = wrapper?.querySelector('.dt-layout-table');
+        const tbody = tableEl.querySelector('tbody');
+        if (!tbody) return;
+
+        if (processing) {
+            if (tableEl.dataset.dtSkeleton === 'true') return;
+
+            const existingRows = Array.from(tbody.querySelectorAll('tr')).filter(
+                (tr) => !tr.querySelector('td.dt-empty'),
+            );
+            const rowCount = existingRows.length > 0
+                ? existingRows.length
+                : Math.min(Number(instance.page.len() || 10), 10);
+
+            if (tableWrap && existingRows.length > 0) {
+                tableWrap.style.minHeight = `${tableWrap.offsetHeight}px`;
+            }
+
+            const headers = Array.from(tableEl.querySelectorAll('thead tr:first-child th'));
+            const cols = Array.from(tableEl.querySelectorAll('colgroup col'));
+            if (existingRows.length > 0 && headers.length > 0) {
+                lockedWidths = headers.map((th) => Math.round(th.getBoundingClientRect().width * 100) / 100);
+                if (lockedWidths.every((w) => w > 0)) {
+                    headers.forEach((th, i) => {
+                        th.dataset.dtOrigWidth = th.style.width || '';
+                        th.style.width = `${lockedWidths[i]}px`;
+                        th.style.minWidth = `${lockedWidths[i]}px`;
+                    });
+                    cols.forEach((col, i) => {
+                        if (lockedWidths[i]) {
+                            col.dataset.dtOrigWidth = col.style.width || '';
+                            col.style.width = `${lockedWidths[i]}px`;
+                        }
+                    });
+                    tableEl.style.tableLayout = 'fixed';
+                }
+            }
+
+            tableEl.dataset.dtSkeleton = 'true';
+            tbody.innerHTML = renderSkeletonRows(tableEl, rowCount);
+            animate(tbody, { opacity: [0.25, 1] }, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
+        } else if (tableEl.dataset.dtSkeleton === 'true') {
+            delete tableEl.dataset.dtSkeleton;
+            if (lockedWidths) {
+                tableEl.style.tableLayout = '';
+                tableEl.querySelectorAll('thead tr:first-child th').forEach((th) => {
+                    th.style.width = th.dataset.dtOrigWidth ?? '';
+                    th.style.minWidth = '';
+                    delete th.dataset.dtOrigWidth;
+                });
+                tableEl.querySelectorAll('colgroup col').forEach((col) => {
+                    col.style.width = col.dataset.dtOrigWidth ?? '';
+                    delete col.dataset.dtOrigWidth;
+                });
+                lockedWidths = null;
+            }
+            if (tableWrap) {
+                tableWrap.style.minHeight = '';
+            }
+        }
+    });
+
+    instance.on('draw.dt', () => {
+        syncSelectionUI(tableEl);
+        const tbody = tableEl.querySelector('tbody');
+        if (!tbody) return;
+
+        animate(tbody, { opacity: [0, 1] }, { duration: 0.26, ease: [0.22, 1, 0.36, 1] });
+        const rows = Array.from(tbody.querySelectorAll('tr')).slice(0, 20);
+        if (rows.length > 0) {
+            animate(rows, { y: [6, 0] }, { duration: 0.26, ease: [0.22, 1, 0.36, 1] });
+        }
+    });
 
     (wrapper || tableEl).dispatchEvent(
         new CustomEvent('lazy:datatable:ready', {

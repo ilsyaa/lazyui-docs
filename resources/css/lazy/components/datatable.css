@@ -30,6 +30,7 @@
     padding: 0;
     border: 0;
     overflow-x: auto;
+    overflow-y: hidden;
 }
 
 .lazy-datatable .dt-layout-cell {
@@ -471,6 +472,10 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
 
 .lazy-datatable .dt-processing::after {
     content: "Loading";
+}
+
+.lazy-datatable:has(table[data-dt-skeleton="true"]) .dt-processing {
+    display: none !important;
 }
 
 .lazy-datatable table.dataTable tbody tr[data-selected="true"] {

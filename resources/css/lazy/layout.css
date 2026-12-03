@@ -108,58 +108,39 @@ html[data-lazy-scroll-locked] main {
     cursor: grabbing;
 }
 
-/* Minimalist Pill Scrollbar (no up/down arrow buttons) */
-:root::-webkit-scrollbar,
-main::-webkit-scrollbar,
-aside::-webkit-scrollbar,
-.lazy-sheet::-webkit-scrollbar,
-pre::-webkit-scrollbar {
+/* Minimalist Pill Scrollbar (global across all scrollable elements, no arrow buttons) */
+*::-webkit-scrollbar {
     width: 6px;
     height: 6px;
 }
 
-:root::-webkit-scrollbar-button,
-main::-webkit-scrollbar-button,
-aside::-webkit-scrollbar-button,
-.lazy-sheet::-webkit-scrollbar-button,
-pre::-webkit-scrollbar-button {
+*::-webkit-scrollbar-button {
     display: none;
     width: 0;
     height: 0;
 }
 
-:root::-webkit-scrollbar-track,
-main::-webkit-scrollbar-track,
-aside::-webkit-scrollbar-track,
-.lazy-sheet::-webkit-scrollbar-track,
-pre::-webkit-scrollbar-track {
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
     background: transparent;
 }
 
-:root::-webkit-scrollbar-thumb,
-main::-webkit-scrollbar-thumb,
-aside::-webkit-scrollbar-thumb,
-.lazy-sheet::-webkit-scrollbar-thumb,
-pre::-webkit-scrollbar-thumb {
+main::-webkit-scrollbar-track {
+    background: color-mix(in srgb, var(--bg-elevated) 35%, var(--bg-canvas));
+}
+
+*::-webkit-scrollbar-thumb {
     background: var(--scrollbar-thumb);
     border-radius: 9999px;
 }
 
-:root::-webkit-scrollbar-thumb:hover,
-main::-webkit-scrollbar-thumb:hover,
-aside::-webkit-scrollbar-thumb:hover,
-.lazy-sheet::-webkit-scrollbar-thumb:hover,
-pre::-webkit-scrollbar-thumb:hover {
+*::-webkit-scrollbar-thumb:hover {
     background: var(--text-secondary);
 }
 
 /* Firefox fallback */
 @supports (-moz-appearance: none) {
-    :root,
-    main,
-    aside,
-    .lazy-sheet,
-    pre {
+    * {
         scrollbar-width: thin;
         scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
