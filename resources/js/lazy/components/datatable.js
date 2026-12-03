@@ -1,41 +1,22 @@
-import $ from 'jquery';
 import DataTable from 'datatables.net';
 import { LazyUI, animate, spring } from '../core/index.js';
 
-window.$ = window.jQuery = $;
 window.DataTable = DataTable;
 
-const renderSkeletonRows = (tableEl, rowCount) => {
-    const headers = Array.from(tableEl.querySelectorAll('thead tr:first-child th'));
-    if (headers.length === 0) return '';
+const renderEmptyState = (title, description, iconSvg) => `
+<div class="mx-auto flex max-w-sm flex-col items-center py-6 text-center">
+    <span class="mb-3 inline-flex size-11 items-center justify-center rounded-full bg-elevated text-muted">
+        ${iconSvg}
+    </span>
+    <p class="text-sm font-medium text-primary">${escapeHtml(title)}</p>
+    <p class="mt-1 text-xs leading-relaxed text-muted">${escapeHtml(description)}</p>
+</div>`;
 
-    return Array.from({ length: rowCount })
-        .map((_, rowIdx) => {
-            const cells = headers
-                .map((th, colIdx) => {
-                    const isCheckbox = Boolean(th.querySelector('[data-dt-select-all]'));
-                    const isCenter = th.classList.contains('dt-align-center') || th.classList.contains('text-center');
-                    const isEnd = th.classList.contains('dt-align-end') || th.classList.contains('text-right') || th.classList.contains('text-end');
-                    const isAction = !isCheckbox && !th.classList.contains('dt-orderable-asc') && !th.classList.contains('dt-orderable-desc') && isCenter;
+const EMPTY_STATE_ICON =
+    '<svg class="size-5" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M9 15c.85.63 1.885 1 3 1s2.15-.37 3-1"/><ellipse cx="15" cy="9.5" fill="currentColor" rx="1" ry="1.5"/><ellipse cx="9" cy="9.5" fill="currentColor" rx="1" ry="1.5"/><path stroke="currentColor" stroke-width="1.5" d="M22 19.723v-7.422C22 6.61 17.523 2 12 2S2 6.612 2 12.3v7.423c0 1.322 1.351 2.182 2.5 1.591a2.82 2.82 0 0 1 2.896.186a2.82 2.82 0 0 0 3.208 0l.353-.242a1.84 1.84 0 0 1 2.086 0l.353.242a2.82 2.82 0 0 0 3.208 0a2.82 2.82 0 0 1 2.897-.186c1.148.591 2.499-.269 2.499-1.591Z" opacity=".5"/></g></svg>';
 
-                    if (isCheckbox) {
-                        return `<td class="w-10"><div class="size-4 animate-pulse rounded-[5px] bg-elevated"></div></td>`;
-                    }
-                    if (isAction) {
-                        return `<td class="dt-align-center"><div class="mx-auto size-7 animate-pulse rounded-lg bg-elevated"></div></td>`;
-                    }
-
-                    const widths = ['w-3/4', 'w-4/5', 'w-2/3', 'w-1/2'];
-                    const wClass = widths[(colIdx + rowIdx) % widths.length];
-                    const alignClass = isCenter ? 'mx-auto' : isEnd ? 'ml-auto' : '';
-                    return `<td><div class="my-1 h-4 max-w-full ${wClass} ${alignClass} animate-pulse rounded-md bg-elevated"></div></td>`;
-                })
-                .join('');
-
-            return `<tr>${cells}</tr>`;
-        })
-        .join('');
-};
+const EMPTY_TABLE_ICON = EMPTY_STATE_ICON;
+const ZERO_RECORDS_ICON = EMPTY_STATE_ICON;
 
 const instances = new WeakMap();
 const selectionStores = new WeakMap();
@@ -152,6 +133,36 @@ const prepareSelectableMarkup = (tableEl, userConfig) => {
     }
 };
 
+const collectFilters = (wrapper) => {
+    const form = wrapper?.querySelector('form[data-dt-filters]');
+    if (!(form instanceof HTMLFormElement)) return {};
+
+    const params = new URLSearchParams();
+    for (const [key, value] of new FormData(form).entries()) {
+        const str = String(value).trim();
+        if (str !== '') params.append(key, str);
+    }
+
+    const filters = {};
+    for (const [rawKey, val] of params.entries()) {
+        const isArray = rawKey.endsWith('[]');
+        const cleanKey = isArray ? rawKey.slice(0, -2) : rawKey;
+        const match = cleanKey.match(/^([^\[]+)\[([^\]]+)\]$/);
+
+        if (match) {
+            filters[match[1]] ??= {};
+            filters[match[1]][match[2]] = val;
+        } else if (isArray) {
+            filters[cleanKey] ??= [];
+            filters[cleanKey].push(val);
+        } else {
+            filters[cleanKey] = val;
+        }
+    }
+
+    return filters;
+};
+
 const syncSelectionUI = (tableEl) => {
     const selected = selectionStores.get(tableEl);
     const wrapper = tableEl.closest('.lazy-datatable');
@@ -265,6 +276,7 @@ const initDataTable = (tableEl) => {
         paging: dtUserOptions.paging !== false,
         pagingType: dtUserOptions.pagingType || 'simple_numbers',
         info: dtUserOptions.info !== false,
+        stateSave: Boolean(dtUserOptions.stateSave),
         language: {
             search: '',
             searchPlaceholder: dtUserOptions.searchPlaceholder || 'Search',
@@ -272,8 +284,16 @@ const initDataTable = (tableEl) => {
             info: 'Showing _START_–_END_ of _TOTAL_',
             infoEmpty: '0 results',
             infoFiltered: '(filtered from _MAX_)',
-            emptyTable: dtUserOptions.emptyText || 'No records found',
-            zeroRecords: dtUserOptions.zeroRecordsText || 'No matching records',
+            emptyTable: dtUserOptions.emptyText || renderEmptyState(
+                'No records yet',
+                'Data will appear here once added.',
+                EMPTY_TABLE_ICON,
+            ),
+            zeroRecords: dtUserOptions.zeroRecordsText || renderEmptyState(
+                'No matching results',
+                'No records match your current search or filters.',
+                ZERO_RECORDS_ICON,
+            ),
             paginate: {
                 previous: '‹',
                 next: '›',
@@ -283,78 +303,63 @@ const initDataTable = (tableEl) => {
         ...dtUserOptions,
     };
 
+    if (typeof options.ajax === 'string') {
+        const ajaxUrl = options.ajax;
+        options.ajax = {
+            url: ajaxUrl,
+            data: (d) => {
+                const customFilters = collectFilters(wrapper);
+                if (Object.keys(customFilters).length > 0) {
+                    d.filters = customFilters;
+                }
+            },
+        };
+    } else if (options.ajax && typeof options.ajax === 'object') {
+        const origData = options.ajax.data;
+        options.ajax = {
+            ...options.ajax,
+            data: (d) => {
+                const customFilters = collectFilters(wrapper);
+                if (Object.keys(customFilters).length > 0) {
+                    d.filters = customFilters;
+                }
+                if (typeof origData === 'function') {
+                    return origData(d);
+                }
+                if (origData && typeof origData === 'object') {
+                    Object.assign(d, origData);
+                }
+            },
+        };
+    }
+
     const instance = new DataTable(tableEl, options);
     instances.set(tableEl, instance);
 
     if (wrapper) {
         wrapper.querySelector('.dt-search .dt-input')?.classList.add('lazy-control', 'lazy-input-surface');
         wrapper.querySelector('.dt-length .dt-input')?.classList.add('lazy-control', 'lazy-select-surface');
+
+        const toolbarSlot = wrapper.querySelector('[data-dt-toolbar]');
+        const topRow = wrapper.querySelector('.dt-layout-row:first-child');
+        const topEndCell = topRow?.querySelector('.dt-layout-end');
+        if (toolbarSlot && topEndCell) {
+            topEndCell.appendChild(toolbarSlot);
+        }
+
+        const collapsePanel = wrapper.querySelector('[data-dt-filter-collapse]');
+        if (collapsePanel && topRow) {
+            topRow.after(collapsePanel);
+        }
     }
 
     syncSelectionUI(tableEl);
 
-    let lockedWidths = null;
-
     instance.on('processing.dt', (_e, _settings, processing) => {
-        const tableWrap = wrapper?.querySelector('.dt-layout-table');
-        const tbody = tableEl.querySelector('tbody');
-        if (!tbody) return;
-
         if (processing) {
-            if (tableEl.dataset.dtSkeleton === 'true') return;
-
-            const existingRows = Array.from(tbody.querySelectorAll('tr')).filter(
-                (tr) => !tr.querySelector('td.dt-empty'),
-            );
-            const rowCount = existingRows.length > 0
-                ? existingRows.length
-                : Math.min(Number(instance.page.len() || 10), 10);
-
-            if (tableWrap && existingRows.length > 0) {
-                tableWrap.style.minHeight = `${tableWrap.offsetHeight}px`;
-            }
-
-            const headers = Array.from(tableEl.querySelectorAll('thead tr:first-child th'));
-            const cols = Array.from(tableEl.querySelectorAll('colgroup col'));
-            if (existingRows.length > 0 && headers.length > 0) {
-                lockedWidths = headers.map((th) => Math.round(th.getBoundingClientRect().width * 100) / 100);
-                if (lockedWidths.every((w) => w > 0)) {
-                    headers.forEach((th, i) => {
-                        th.dataset.dtOrigWidth = th.style.width || '';
-                        th.style.width = `${lockedWidths[i]}px`;
-                        th.style.minWidth = `${lockedWidths[i]}px`;
-                    });
-                    cols.forEach((col, i) => {
-                        if (lockedWidths[i]) {
-                            col.dataset.dtOrigWidth = col.style.width || '';
-                            col.style.width = `${lockedWidths[i]}px`;
-                        }
-                    });
-                    tableEl.style.tableLayout = 'fixed';
-                }
-            }
-
-            tableEl.dataset.dtSkeleton = 'true';
-            tbody.innerHTML = renderSkeletonRows(tableEl, rowCount);
-            animate(tbody, { opacity: [0.25, 1] }, { duration: 0.2, ease: [0.22, 1, 0.36, 1] });
-        } else if (tableEl.dataset.dtSkeleton === 'true') {
-            delete tableEl.dataset.dtSkeleton;
-            if (lockedWidths) {
-                tableEl.style.tableLayout = '';
-                tableEl.querySelectorAll('thead tr:first-child th').forEach((th) => {
-                    th.style.width = th.dataset.dtOrigWidth ?? '';
-                    th.style.minWidth = '';
-                    delete th.dataset.dtOrigWidth;
-                });
-                tableEl.querySelectorAll('colgroup col').forEach((col) => {
-                    col.style.width = col.dataset.dtOrigWidth ?? '';
-                    delete col.dataset.dtOrigWidth;
-                });
-                lockedWidths = null;
-            }
-            if (tableWrap) {
-                tableWrap.style.minHeight = '';
-            }
+            tableEl.setAttribute('data-dt-loading', 'true');
+        } else {
+            tableEl.removeAttribute('data-dt-loading');
         }
     });
 
@@ -363,11 +368,7 @@ const initDataTable = (tableEl) => {
         const tbody = tableEl.querySelector('tbody');
         if (!tbody) return;
 
-        animate(tbody, { opacity: [0, 1] }, { duration: 0.26, ease: [0.22, 1, 0.36, 1] });
-        const rows = Array.from(tbody.querySelectorAll('tr')).slice(0, 20);
-        if (rows.length > 0) {
-            animate(rows, { y: [6, 0] }, { duration: 0.26, ease: [0.22, 1, 0.36, 1] });
-        }
+        animate(tbody, { opacity: [0.35, 1] }, { duration: 0.22, ease: [0.22, 1, 0.36, 1] });
     });
 
     (wrapper || tableEl).dispatchEvent(
@@ -393,7 +394,7 @@ const destroyAllDataTables = () => {
             instance.destroy(false);
             instances.delete(tableEl);
         } else if (DataTable.isDataTable(tableEl)) {
-            $(tableEl).DataTable().destroy(false);
+            new DataTable(tableEl).destroy(false);
         }
     });
 };
@@ -453,6 +454,109 @@ LazyUI.on('click', '.lazy-datatable [data-dt-bulk-action]', (btn) => {
             },
         }),
     );
+});
+
+const filterTimers = new WeakMap();
+
+const updateFilterCount = (wrapper) => {
+    if (!wrapper) return;
+    const count = Object.keys(collectFilters(wrapper)).length;
+    wrapper.querySelectorAll('[data-dt-filter-count]').forEach((badge) => {
+        badge.textContent = String(count);
+        badge.hidden = count === 0;
+    });
+};
+
+const reloadFilteredTable = (el) => {
+    const wrapper = el.closest('.lazy-datatable');
+    updateFilterCount(wrapper);
+    const tableEl = wrapper?.querySelector('table[data-lazy-datatable]');
+    const instance = tableEl ? instances.get(tableEl) : null;
+    if (instance?.ajax) {
+        instance.ajax.reload(null, true);
+    }
+};
+
+LazyUI.on('change', '.lazy-datatable form[data-dt-filters]', (form, event) => {
+    reloadFilteredTable(form);
+});
+
+LazyUI.on('input', '.lazy-datatable form[data-dt-filters] input', (el) => {
+    if (el.type === 'date' || el.type === 'checkbox' || el.type === 'hidden') return;
+    clearTimeout(filterTimers.get(el));
+    filterTimers.set(
+        el,
+        setTimeout(() => reloadFilteredTable(el), 260),
+    );
+});
+
+LazyUI.on('click', '.lazy-datatable [data-dt-filter-toggle]', (btn) => {
+    const wrapper = btn.closest('.lazy-datatable');
+    const panel = wrapper?.querySelector('[data-dt-filter-collapse]');
+    if (!panel) return;
+
+    const inner = panel.firstElementChild;
+    const isOpen = panel.dataset.dtState === 'open' || (!panel.hidden && panel.dataset.dtState !== 'closing');
+
+    if (!isOpen) {
+        panel.dataset.dtState = 'open';
+        btn.setAttribute('aria-expanded', 'true');
+        panel.hidden = false;
+        panel.style.height = 'auto';
+        const targetHeight = panel.scrollHeight;
+        panel.style.height = '0px';
+        panel.style.opacity = '0';
+
+        animate(
+            panel,
+            { height: ['0px', `${targetHeight}px`], opacity: [0, 1] },
+            { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+        ).finished.then(() => {
+            if (panel.dataset.dtState === 'open') {
+                panel.style.height = 'auto';
+            }
+        });
+
+        if (inner) {
+            animate(inner, { y: [-6, 0] }, { type: spring, stiffness: 420, damping: 32 });
+        }
+    } else {
+        panel.dataset.dtState = 'closing';
+        btn.setAttribute('aria-expanded', 'false');
+        const currentHeight = panel.offsetHeight;
+        if (currentHeight === 0) {
+            panel.hidden = true;
+            panel.dataset.dtState = 'closed';
+            return;
+        }
+
+        animate(
+            panel,
+            { height: [`${currentHeight}px`, '0px'], opacity: [1, 0] },
+            { duration: 0.18, ease: [0.4, 0, 1, 1] },
+        ).finished.then(() => {
+            if (panel.dataset.dtState === 'closing') {
+                panel.hidden = true;
+                panel.style.height = '';
+                panel.style.opacity = '';
+                panel.dataset.dtState = 'closed';
+            }
+        });
+    }
+});
+
+LazyUI.on('click', '.lazy-datatable [data-dt-filter-reset]', (btn) => {
+    const wrapper = btn.closest('.lazy-datatable');
+    const form = wrapper?.querySelector('form[data-dt-filters]');
+    if (!(form instanceof HTMLFormElement)) return;
+
+    form.reset();
+    form.querySelectorAll('[data-lazy-datepicker-clear]').forEach((clearBtn) => clearBtn.click());
+    form.querySelectorAll('input[type="hidden"]').forEach((input) => {
+        input.value = '';
+    });
+
+    reloadFilteredTable(btn);
 });
 
 const LazyDataTable = {

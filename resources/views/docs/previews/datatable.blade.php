@@ -1,4 +1,30 @@
 @php
+$departmentOptions = collect([
+    ['value' => '', 'label' => 'All departments'],
+])->merge(
+    \App\Models\Department::query()
+        ->orderBy('name')
+        ->get(['id', 'name'])
+        ->map(fn ($d) => ['value' => (string) $d->id, 'label' => $d->name])
+)->all();
+
+$roleOptions = [
+    ['value' => '', 'label' => 'All roles'],
+    ['value' => 'Admin', 'label' => 'Admin'],
+    ['value' => 'Engineer', 'label' => 'Engineer'],
+    ['value' => 'Designer', 'label' => 'Designer'],
+    ['value' => 'Reviewer', 'label' => 'Reviewer'],
+    ['value' => 'Editor', 'label' => 'Editor'],
+    ['value' => 'Viewer', 'label' => 'Viewer'],
+];
+
+$statusOptions = [
+    ['value' => '', 'label' => 'All statuses'],
+    ['value' => 'active', 'label' => 'Active'],
+    ['value' => 'pending', 'label' => 'Pending'],
+    ['value' => 'inactive', 'label' => 'Inactive'],
+];
+
 $ssrColumns = [
     ['data' => 'name', 'name' => 'name', 'align' => 'start'],
     ['data' => 'email', 'name' => 'email', 'align' => 'start'],
@@ -83,6 +109,21 @@ BLADE;
                         ]"
                     />
                 </div>
+
+                <div class="inline-flex items-center gap-2 text-xs text-secondary">
+                    <span class="font-medium text-muted">Filter</span>
+                    <x-lazy::select
+                        id="dt-pg-filter-mode"
+                        size="sm"
+                        value="popover"
+                        native
+                        class="w-32"
+                        :options="[
+                            ['value' => 'popover', 'label' => 'Popover'],
+                            ['value' => 'collapse', 'label' => 'Collapse'],
+                        ]"
+                    />
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-4">
@@ -102,11 +143,68 @@ BLADE;
                 :page-length="10"
                 :length-menu="[10, 25, 50, 100]"
                 selectable
+                filter-mode="popover"
+                filter-title="Filter users"
                 :bulk-actions="[
                     ['label' => 'Activate', 'action' => 'activate'],
                     ['label' => 'Delete Selected', 'action' => 'delete', 'variant' => 'danger'],
                 ]"
             >
+                <x-slot:filters>
+                    <x-lazy::select
+                        name="department_id"
+                        label="Department"
+                        size="sm"
+                        native
+                        :options="$departmentOptions"
+                    />
+
+                    <x-lazy::select
+                        name="role"
+                        label="Role"
+                        size="sm"
+                        native
+                        :options="$roleOptions"
+                    />
+
+                    <x-lazy::select
+                        name="status"
+                        label="Status"
+                        size="sm"
+                        native
+                        :options="$statusOptions"
+                    />
+
+                    <x-lazy::date-picker
+                        name="joined"
+                        mode="range"
+                        label="Joined date"
+                        size="sm"
+                        clearable
+                        presets
+                    />
+
+                    <x-lazy::input
+                        name="salary_min"
+                        type="number"
+                        label="Min salary"
+                        size="sm"
+                        placeholder="4000"
+                    />
+
+                    <x-lazy::input
+                        name="salary_max"
+                        type="number"
+                        label="Max salary"
+                        size="sm"
+                        placeholder="9000"
+                    />
+
+                    <div class="flex items-end pb-2">
+                        <x-lazy::switch name="active_only" label="Active users only" size="sm" />
+                    </div>
+                </x-slot:filters>
+
                 <thead>
                     <tr>
                         <th>User</th>
@@ -155,11 +253,13 @@ BLADE;
 </div>
 
 <script>
+@verbatim
     (() => {
         const wrap = document.getElementById('dt-playground-wrap');
         const dtCard = wrap?.querySelector('.lazy-datatable');
         const densityEl = document.getElementById('dt-pg-density');
         const borderEl = document.getElementById('dt-pg-border');
+        const filterModeEl = document.getElementById('dt-pg-filter-mode');
         const stripedEl = document.getElementById('dt-pg-striped');
         const hoverableEl = document.getElementById('dt-pg-hoverable');
         const codeEl = document.getElementById('dt-pg-code');
@@ -167,11 +267,93 @@ BLADE;
         const copyLabel = document.getElementById('dt-pg-copy-label');
         const eventLog = document.getElementById('dt-pg-event-log');
 
-        if (!dtCard || !densityEl || !borderEl || !stripedEl || !hoverableEl || !codeEl) return;
+        if (!dtCard || !densityEl || !borderEl || !filterModeEl || !stripedEl || !hoverableEl || !codeEl) return;
+
+        const popoverEl = dtCard.querySelector('[data-lazy-popover]');
+        const popoverForm = popoverEl?.querySelector('form[data-dt-filters]');
+        const popoverBody = popoverForm?.firstElementChild;
+        const toolbarEl = dtCard.querySelector('[data-dt-toolbar]');
+
+        let collapseBtn = null;
+        let collapsePanel = null;
+        let collapseGrid = null;
+
+        const ensureCollapseHost = () => {
+            if (collapseBtn && collapsePanel) return;
+            const triggerBtn = popoverEl?.querySelector('[data-lazy-popover-trigger] button');
+            collapseBtn = triggerBtn ? triggerBtn.cloneNode(true) : document.createElement('button');
+            collapseBtn.type = 'button';
+            collapseBtn.setAttribute('data-dt-filter-toggle', '');
+            collapseBtn.setAttribute('aria-expanded', 'false');
+            collapseBtn.hidden = true;
+            toolbarEl?.appendChild(collapseBtn);
+
+            collapsePanel = document.createElement('div');
+            collapsePanel.setAttribute('data-dt-filter-collapse', '');
+            collapsePanel.hidden = true;
+            collapsePanel.className = 'overflow-hidden border-t border-subtle/50 bg-elevated/25';
+
+            const innerWrap = document.createElement('div');
+            innerWrap.className = 'px-5 py-4';
+            collapseGrid = document.createElement('div');
+            collapseGrid.className = 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4';
+            innerWrap.appendChild(collapseGrid);
+
+            const footerRow = document.createElement('div');
+            footerRow.className = 'mt-3 flex items-center justify-end gap-2';
+            const resetBtn = popoverForm?.querySelector('[data-dt-filter-reset]')?.cloneNode(true);
+            if (resetBtn) footerRow.appendChild(resetBtn);
+            innerWrap.appendChild(footerRow);
+
+            collapsePanel.appendChild(innerWrap);
+            const topRow = dtCard.querySelector('.dt-layout-row:first-child');
+            if (topRow) {
+                topRow.after(collapsePanel);
+            } else {
+                dtCard.prepend(collapsePanel);
+            }
+        };
+
+        const applyFilterMode = (mode) => {
+            if (!popoverEl || !popoverForm || !popoverBody) return;
+            ensureCollapseHost();
+
+            if (mode === 'collapse') {
+                popoverEl.hidden = true;
+                popoverForm.removeAttribute('data-dt-filters');
+                collapseBtn.hidden = false;
+                while (popoverBody.firstElementChild) {
+                    collapseGrid.appendChild(popoverBody.firstElementChild);
+                }
+                const inner = collapsePanel.firstElementChild;
+                if (!inner.firstElementChild?.matches('form')) {
+                    const formWrap = document.createElement('form');
+                    formWrap.setAttribute('data-dt-filters', '');
+                    formWrap.setAttribute('onsubmit', 'return false');
+                    formWrap.className = 'block';
+                    while (inner.firstChild) formWrap.appendChild(inner.firstChild);
+                    inner.appendChild(formWrap);
+                } else {
+                    inner.firstElementChild.setAttribute('data-dt-filters', '');
+                }
+            } else {
+                collapseBtn.hidden = true;
+                collapseBtn.setAttribute('aria-expanded', 'false');
+                collapsePanel.hidden = true;
+                collapsePanel.dataset.dtState = 'closed';
+                collapsePanel.querySelector('form')?.removeAttribute('data-dt-filters');
+                popoverForm.setAttribute('data-dt-filters', '');
+                popoverEl.hidden = false;
+                while (collapseGrid.firstElementChild) {
+                    popoverBody.appendChild(collapseGrid.firstElementChild);
+                }
+            }
+        };
 
         const sync = () => {
             const density = densityEl.value;
             const border = borderEl.value;
+            const filterMode = filterModeEl.value;
             const striped = stripedEl.checked;
             const hoverable = hoverableEl.checked;
 
@@ -184,6 +366,8 @@ BLADE;
             if (hoverable) dtCard.setAttribute('data-hoverable', '');
             else dtCard.removeAttribute('data-hoverable');
 
+            applyFilterMode(filterMode);
+
             const attrs = [
                 'id="users-table"',
                 ':src="route(\'users.data\')"',
@@ -191,6 +375,7 @@ BLADE;
                 ':columns="$columns"',
                 'selectable',
             ];
+            if (filterMode !== 'popover') attrs.push(`filter-mode="${filterMode}"`);
             if (density !== 'default') attrs.push(`density="${density}"`);
             if (border !== 'horizontal') attrs.push(`border="${border}"`);
             if (striped) attrs.push('striped');
@@ -198,6 +383,10 @@ BLADE;
 
             codeEl.textContent =
                 `<x-lazy::datatable\n    ${attrs.join("\n    ")}\n>\n` +
+                `    <x-slot:filters>\n` +
+                `        <x-lazy::select name="department_id" label="Department" size="sm" native :options="$departments" />\n` +
+                `        <x-lazy::date-picker name="joined" mode="range" label="Joined date" size="sm" clearable presets />\n` +
+                `    </x-slot:filters>\n\n` +
                 `    <thead>\n` +
                 `        <tr>\n` +
                 `            <th>User</th>\n` +
@@ -210,7 +399,7 @@ BLADE;
                 `</x-lazy::datatable>`;
         };
 
-        [densityEl, borderEl, stripedEl, hoverableEl].forEach((el) => {
+        [densityEl, borderEl, filterModeEl, stripedEl, hoverableEl].forEach((el) => {
             el.addEventListener('change', sync);
         });
 
@@ -241,6 +430,15 @@ BLADE;
             eventLog.textContent = `Row action "${action}" clicked for #${id} (${name}).`;
         });
 
+        dtCard.addEventListener('lazy:datatable:ready', () => {
+            if (collapsePanel) {
+                const topRow = dtCard.querySelector('.dt-layout-row:first-child');
+                if (topRow) topRow.after(collapsePanel);
+            }
+            sync();
+        });
+
         sync();
     })();
+@endverbatim
 </script>

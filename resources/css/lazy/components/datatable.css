@@ -397,10 +397,14 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
 }
 
 .lazy-datatable table.dataTable tbody td.dt-empty {
-    padding: 2.5rem 1.25rem;
+    padding: 2rem 1.25rem;
     text-align: center;
-    color: var(--color-muted);
+    color: var(--text-muted);
     font-size: 0.8125rem;
+}
+
+.lazy-datatable[data-hoverable] table.dataTable tbody tr:has(td.dt-empty):hover {
+    background-color: transparent;
 }
 
 /* Info & Pagination (4px grid, quiet pills) */
@@ -450,32 +454,23 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
     cursor: not-allowed;
 }
 
-/* Processing Overlay */
+/* Loading Pulse State (keeps existing rows intact, zero layout shift) */
 .lazy-datatable .dt-processing {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 20;
-    border-radius: 0.75rem;
-    border: 1px solid color-mix(in srgb, var(--color-subtle) 85%, transparent);
-    background-color: var(--color-card);
-    padding: 0.5rem 1rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--color-primary);
-}
-
-.lazy-datatable .dt-processing > div {
-    display: none;
-}
-
-.lazy-datatable .dt-processing::after {
-    content: "Loading";
-}
-
-.lazy-datatable:has(table[data-dt-skeleton="true"]) .dt-processing {
     display: none !important;
+}
+
+.lazy-datatable table[data-dt-loading="true"] tbody {
+    pointer-events: none;
+    animation: lazy-dt-pulse 1.1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes lazy-dt-pulse {
+    0%, 100% {
+        opacity: 0.55;
+    }
+    50% {
+        opacity: 0.28;
+    }
 }
 
 .lazy-datatable table.dataTable tbody tr[data-selected="true"] {

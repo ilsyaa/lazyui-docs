@@ -10,6 +10,7 @@
     'ordering' => true,
     'paging' => true,
     'info' => true,
+    'stateSave' => false,
     'searchPlaceholder' => 'Search...',
     'density' => 'default',
     'border' => 'horizontal',
@@ -19,6 +20,9 @@
     'selectable' => false,
     'rowKey' => 'id',
     'bulkActions' => [],
+    'filterMode' => 'popover',
+    'filterTitle' => 'Filters',
+    'filterWidth' => 'w-80 max-w-[calc(100vw-2rem)]',
     'config' => [],
 ])
 
@@ -37,6 +41,7 @@
         'ordering' => (bool) $ordering,
         'paging' => (bool) $paging,
         'info' => (bool) $info,
+        'stateSave' => (bool) $stateSave,
         'searchPlaceholder' => $searchPlaceholder,
         'selectable' => (bool) $selectable,
         'rowKey' => $rowKey,
@@ -53,6 +58,72 @@
     @if ($hoverable) data-hoverable @endif
     {{ $attributes->class(['lazy-datatable lazy-surface relative rounded-2xl bg-card']) }}
 >
+    @if ($filterMode === 'collapse' && isset($filters))
+        <div data-dt-toolbar class="flex flex-wrap items-center gap-2">
+            <x-lazy::button size="sm" variant="secondary" data-dt-filter-toggle aria-expanded="false">
+                <x-slot:icon>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18M7 12h10M10 18h4" />
+                    </svg>
+                </x-slot:icon>
+                Filter
+                <span data-dt-filter-count hidden class="rounded-full bg-accent px-1.5 py-0.5 text-[10px] leading-none font-semibold text-accent-foreground">0</span>
+            </x-lazy::button>
+            @isset($toolbar)
+                {{ $toolbar }}
+            @endisset
+        </div>
+
+        <div data-dt-filter-collapse hidden class="overflow-hidden border-t border-subtle/50 bg-elevated/25">
+            <form data-dt-filters class="px-5 py-4" onsubmit="return false">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    {{ $filters }}
+                </div>
+                <div class="mt-3 flex items-center justify-end gap-2">
+                    <x-lazy::button size="xs" variant="ghost" data-dt-filter-reset>
+                        Reset
+                    </x-lazy::button>
+                </div>
+            </form>
+        </div>
+    @elseif (isset($filters) || isset($toolbar))
+        <div data-dt-toolbar class="flex flex-wrap items-center gap-2">
+            @isset($filters)
+                <x-lazy::popover position="bottom-end" :width="$filterWidth" :title="$filterTitle" :close-button="true">
+                    <x-slot:trigger>
+                        <x-lazy::button size="sm" variant="secondary">
+                            <x-slot:icon>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 6h18M7 12h10M10 18h4" />
+                                </svg>
+                            </x-slot:icon>
+                            Filter
+                            <span data-dt-filter-count hidden class="rounded-full bg-accent px-1.5 py-0.5 text-[10px] leading-none font-semibold text-accent-foreground">0</span>
+                        </x-lazy::button>
+                    </x-slot:trigger>
+
+                    <form data-dt-filters onsubmit="return false">
+                        <div class="space-y-3 pt-1 pb-3">
+                            {{ $filters }}
+                        </div>
+
+                        <div class="flex items-center justify-between border-t border-subtle/50 pt-2.5">
+                            <x-lazy::button size="xs" variant="ghost" class="-ml-2.5" data-dt-filter-reset>
+                                Reset
+                            </x-lazy::button>
+                            <x-lazy::button size="xs" variant="secondary" data-lazy-popover-close>
+                                Done
+                            </x-lazy::button>
+                        </div>
+                    </form>
+                </x-lazy::popover>
+            @endisset
+            @isset($toolbar)
+                {{ $toolbar }}
+            @endisset
+        </div>
+    @endif
+
     @if ($selectable || $bulkActions !== [] || isset($bulk))
         <div
             data-dt-bulk-bar

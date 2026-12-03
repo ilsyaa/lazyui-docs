@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
@@ -202,7 +203,7 @@ class DocsController extends Controller
     /**
      * Server-side Yajra DataTables endpoint backed by 1,500 seeded users.
      */
-    public function datatableDemo(): JsonResponse
+    public function datatableDemo(Request $request): JsonResponse
     {
         $query = User::query()
             ->leftJoin('departments', 'departments.id', '=', 'users.department_id')
@@ -211,10 +212,29 @@ class DocsController extends Controller
                 'users.name',
                 'users.email',
                 'users.salary',
+                'users.joined_at',
                 'departments.name as department_name',
             ]);
 
         return DataTables::eloquent($query)
+            ->filter(function ($q) use ($request): void {
+                $filters = $request->input('filters', []);
+                if (! is_array($filters)) {
+                    return;
+                }
+
+                $joinedFrom = $filters['joined']['start'] ?? $filters['joined_from'] ?? null;
+                $joinedTo = $filters['joined']['end'] ?? $filters['joined_to'] ?? null;
+
+                $q->when($filters['department_id'] ?? null, fn ($builder, $deptId) => $builder->where('users.department_id', (int) $deptId))
+                    ->when($filters['role'] ?? null, fn ($builder, $role) => $builder->where('users.role', (string) $role))
+                    ->when($filters['status'] ?? null, fn ($builder, $status) => $builder->where('users.status', (string) $status))
+                    ->when(! empty($filters['active_only']), fn ($builder) => $builder->where('users.status', 'active'))
+                    ->when($filters['salary_min'] ?? null, fn ($builder, $min) => $builder->where('users.salary', '>=', (int) $min))
+                    ->when($filters['salary_max'] ?? null, fn ($builder, $max) => $builder->where('users.salary', '<=', (int) $max))
+                    ->when($joinedFrom, fn ($builder, $from) => $builder->whereDate('users.joined_at', '>=', (string) $from))
+                    ->when($joinedTo, fn ($builder, $to) => $builder->whereDate('users.joined_at', '<=', (string) $to));
+            }, true)
             ->filterColumn('department_name', function ($q, string $keyword): void {
                 $q->where('departments.name', 'like', "%{$keyword}%");
             })
