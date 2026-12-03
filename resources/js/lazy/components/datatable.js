@@ -1103,10 +1103,6 @@ LazyUI.on('change', '.lazy-datatable [data-dt-select-all]', (checkbox) => {
         else selected.delete(id);
     });
 
-    renderColumnToggleList(wrapper, instance, userConfig);
-    if (columnSearch) {
-        renderColumnSearchRow(tableEl, instance, userConfig, columnSearchPosition === 'bottom' ? 'bottom' : 'top');
-    }
     syncSelectionUI(tableEl);
 });
 
@@ -1119,10 +1115,6 @@ LazyUI.on('change', '.lazy-datatable [data-dt-select-row]', (checkbox) => {
     if (checkbox.checked) selected.add(id);
     else selected.delete(id);
 
-    renderColumnToggleList(wrapper, instance, userConfig);
-    if (columnSearch) {
-        renderColumnSearchRow(tableEl, instance, userConfig, columnSearchPosition === 'bottom' ? 'bottom' : 'top');
-    }
     syncSelectionUI(tableEl);
 });
 
@@ -1132,10 +1124,6 @@ LazyUI.on('click', '.lazy-datatable [data-dt-clear-selection]', (btn) => {
     if (!tableEl || !selected) return;
 
     selected.clear();
-    renderColumnToggleList(wrapper, instance, userConfig);
-    if (columnSearch) {
-        renderColumnSearchRow(tableEl, instance, userConfig, columnSearchPosition === 'bottom' ? 'bottom' : 'top');
-    }
     syncSelectionUI(tableEl);
 });
 
