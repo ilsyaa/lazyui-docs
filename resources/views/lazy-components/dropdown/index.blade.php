@@ -3,11 +3,14 @@
     'position' => 'bottom-start',
     'width' => 'w-48',
     'offset' => 6,
+    'items' => [],
 ])
 
 @php
     $dropdownId = $id ?? $attributes->get('id') ?? uniqid('lazy-dropdown-');
     $matchTrigger = $width === 'trigger';
+    $resolvedItems = is_string($items) ? json_decode($items, true) : $items;
+    $resolvedItems = is_array($resolvedItems) ? $resolvedItems : [];
 @endphp
 
 <div
@@ -40,6 +43,9 @@
         ])
     >
         <div data-lazy-scroll class="max-h-72 overflow-y-auto">
+            @if ($resolvedItems !== [])
+                <x-lazy::dropdown.items :items="$resolvedItems" />
+            @endif
             {{ $slot }}
         </div>
     </div>

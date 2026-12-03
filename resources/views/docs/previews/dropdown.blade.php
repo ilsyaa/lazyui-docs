@@ -187,4 +187,44 @@ BLADE;
             </x-lazy::dropdown.submenu>
         </x-lazy::dropdown>
     </x-docs.preview>
+
+    <x-docs.preview
+        title="JSON / Array Items"
+        description="Render dropdown items, labels, dividers, and nested submenus declaratively from a PHP array or JSON string via the items prop."
+        code='<x-lazy::dropdown
+    :items="[
+        [&apos;heading&apos; => &apos;Project&apos;],
+        [&apos;label&apos; => &apos;Edit&apos;, &apos;kbd&apos; => &apos;⌘E&apos;],
+        [&apos;label&apos; => &apos;Export&apos;, &apos;children&apos; => [
+            [&apos;label&apos; => &apos;CSV (.csv)&apos;],
+            [&apos;label&apos; => &apos;JSON (.json)&apos;],
+        ]],
+        &apos;---&apos;,
+        [&apos;label&apos; => &apos;Delete&apos;, &apos;variant&apos; => &apos;danger&apos;, &apos;kbd&apos; => &apos;⌫&apos;],
+    ]"
+>
+    <x-slot:trigger>
+        <x-lazy::button variant="secondary">JSON Menu</x-lazy::button>
+    </x-slot:trigger>
+</x-lazy::dropdown>'
+    >
+        <x-lazy::dropdown
+            width="w-52"
+            :items="[
+                ['heading' => 'Project'],
+                ['label' => 'Edit', 'kbd' => '⌘E'],
+                ['label' => 'Duplicate', 'kbd' => '⌘D'],
+                ['label' => 'Export', 'children' => [
+                    ['label' => 'CSV (.csv)'],
+                    ['label' => 'JSON (.json)'],
+                ]],
+                '---',
+                ['label' => 'Delete', 'variant' => 'danger', 'kbd' => '⌫'],
+            ]"
+        >
+            <x-slot:trigger>
+                <x-lazy::button variant="secondary">JSON Menu</x-lazy::button>
+            </x-slot:trigger>
+        </x-lazy::dropdown>
+    </x-docs.preview>
 </div>
