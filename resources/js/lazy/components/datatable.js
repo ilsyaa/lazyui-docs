@@ -20,6 +20,8 @@ const ZERO_RECORDS_ICON = EMPTY_STATE_ICON;
 
 const instances = new WeakMap();
 const selectionStores = new WeakMap();
+const expandRenderers = new Map();
+const expandModes = new WeakMap();
 
 const escapeHtml = (value) =>
     String(value ?? '')
@@ -85,6 +87,53 @@ const applyColumnAlignments = (tableEl, userConfig) => {
 
     if (defs.length > 0) {
         userConfig.columnDefs = [...(userConfig.columnDefs || []), ...defs];
+    }
+};
+
+const renderExpandButton = () => `
+<button type="button" data-dt-expand-toggle aria-expanded="false" aria-label="Expand row" class="dt-expand-btn inline-flex size-6 items-center justify-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-primary">
+    <svg class="dt-expand-icon size-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+    </svg>
+</button>`;
+
+const prepareExpandableMarkup = (tableEl, userConfig) => {
+    if (!userConfig.expandable) return;
+    if (tableEl.querySelector('thead [data-dt-expand-col]')) return;
+
+    const headRow = tableEl.querySelector('thead tr');
+    if (headRow) {
+        const th = document.createElement('th');
+        th.className = 'w-9';
+        th.setAttribute('data-dt-expand-col', '1');
+        th.setAttribute('data-orderable', 'false');
+        th.setAttribute('data-searchable', 'false');
+        headRow.prepend(th);
+    }
+
+    if (Array.isArray(userConfig.columns) && userConfig.columns.length > 0) {
+        userConfig.columns = [
+            {
+                data: null,
+                orderable: false,
+                searchable: false,
+                width: '36px',
+                className: 'dt-expand-cell',
+                render: () => renderExpandButton(),
+            },
+            ...userConfig.columns,
+        ];
+
+        if (Array.isArray(userConfig.order)) {
+            userConfig.order = userConfig.order.map(([colIdx, dir]) => [Number(colIdx) + 1, dir]);
+        }
+    } else {
+        tableEl.querySelectorAll('tbody tr').forEach((tr) => {
+            const td = document.createElement('td');
+            td.className = 'w-9 dt-expand-cell';
+            td.innerHTML = renderExpandButton();
+            tr.prepend(td);
+        });
     }
 };
 
@@ -259,9 +308,11 @@ const initDataTable = (tableEl) => {
     const wrapper = tableEl.closest('.lazy-datatable');
     const configAttr = tableEl.getAttribute('data-dt-config');
     const userConfig = configAttr ? JSON.parse(configAttr) : {};
-    applyColumnAlignments(tableEl, userConfig);
+    prepareExpandableMarkup(tableEl, userConfig);
     prepareSelectableMarkup(tableEl, userConfig);
-    const { selectable, rowKey, bulkActions, ...dtUserOptions } = userConfig;
+    applyColumnAlignments(tableEl, userConfig);
+    const { selectable, expandable, expandMode, rowKey, bulkActions, ...dtUserOptions } = userConfig;
+    expandModes.set(tableEl, expandMode === 'single' ? 'single' : 'multi');
     if (!selectionStores.has(tableEl)) {
         selectionStores.set(tableEl, new Set());
     }
@@ -427,6 +478,174 @@ const renderColumnToggleList = (wrapper, instance, userConfig) => {
 
     listEl.innerHTML = items.join('');
 };
+
+const resolvePath = (obj, path) =>
+    path.split('.').reduce((acc, part) => (acc && typeof acc === 'object' ? acc[part] : undefined), obj);
+
+const formatExpandLabel = (key) =>
+    String(key)
+        .replace(/_/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+
+const renderDefaultExpandGrid = (data) => {
+    const entries = Object.entries(data).filter(
+        ([k, v]) => !k.startsWith('DT_') && v !== null && v !== undefined && typeof v !== 'object',
+    );
+    if (entries.length === 0) return '';
+
+    const items = entries
+        .map(
+            ([k, v]) => `
+            <div class="min-w-0">
+                <div class="text-[11px] font-medium text-muted">${escapeHtml(formatExpandLabel(k))}</div>
+                <div class="mt-0.5 truncate text-xs text-primary">${escapeHtml(v)}</div>
+            </div>`,
+        )
+        .join('');
+
+    return `<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">${items}</div>`;
+};
+
+const buildExpandContent = (wrapper, tableEl, row, tr) => {
+    const data = row.data();
+    const customRenderer = expandRenderers.get(tableEl.id);
+    if (typeof customRenderer === 'function') {
+        return customRenderer(data, row, tr);
+    }
+
+    const template = wrapper?.querySelector('template[data-dt-expand-template]');
+    if (template) {
+        return template.innerHTML.replace(/\{([a-zA-Z0-9_.]+)\}/g, (_match, key) => {
+            const val = data && typeof data === 'object' ? resolvePath(data, key) : undefined;
+            return escapeHtml(val ?? '—');
+        });
+    }
+
+    const attrHtml = tr.getAttribute('data-expand');
+    if (attrHtml) {
+        return escapeHtml(attrHtml);
+    }
+
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+        return renderDefaultExpandGrid(data);
+    }
+
+    return '<div class="text-xs text-muted">No additional details.</div>';
+};
+
+const collapseExpandedRow = (wrapper, instance, row, tr, btn) => {
+    const childRow = row.child();
+    const existingPanel = childRow?.[0]?.querySelector('.dt-expand-panel');
+
+    if (existingPanel && existingPanel.dataset.dtState !== 'closing') {
+        existingPanel.dataset.dtState = 'closing';
+        tr.classList.remove('dt-row-expanded');
+        btn?.setAttribute('aria-expanded', 'false');
+
+        const currentHeight = existingPanel.offsetHeight;
+        if (currentHeight === 0) {
+            row.child.hide();
+        } else {
+            animate(
+                existingPanel,
+                { height: [`${currentHeight}px`, '0px'], opacity: [1, 0] },
+                { duration: 0.18, ease: [0.4, 0, 1, 1] },
+            ).finished.then(() => {
+                if (existingPanel.dataset.dtState === 'closing') {
+                    row.child.hide();
+                }
+            });
+        }
+    } else {
+        row.child.hide();
+        tr.classList.remove('dt-row-expanded');
+        btn?.setAttribute('aria-expanded', 'false');
+    }
+
+    wrapper.dispatchEvent(
+        new CustomEvent('lazy:datatable:expand', {
+            bubbles: true,
+            detail: { shown: false, row, data: row.data(), tr, container: null, instance },
+        }),
+    );
+};
+
+LazyUI.on('click', '.lazy-datatable [data-dt-expand-toggle]', (btn) => {
+    const wrapper = btn.closest('.lazy-datatable');
+    const tableEl = wrapper?.querySelector('table[data-lazy-datatable]');
+    const instance = tableEl ? instances.get(tableEl) : null;
+    const tr = btn.closest('tr');
+    if (!wrapper || !tableEl || !instance || !tr) return;
+
+    const row = instance.row(tr);
+    if (!row || !row.node()) return;
+
+    if (row.child.isShown()) {
+        collapseExpandedRow(wrapper, instance, row, tr, btn);
+        return;
+    }
+
+    if (expandModes.get(tableEl) === 'single') {
+        tableEl.querySelectorAll('tbody tr.dt-row-expanded').forEach((openTr) => {
+            if (openTr === tr) return;
+            const openRow = instance.row(openTr);
+            if (openRow && openRow.child.isShown()) {
+                collapseExpandedRow(
+                    wrapper,
+                    instance,
+                    openRow,
+                    openTr,
+                    openTr.querySelector('[data-dt-expand-toggle]'),
+                );
+            }
+        });
+    }
+
+    const content = buildExpandContent(wrapper, tableEl, row, tr);
+    const panel = document.createElement('div');
+    panel.className = 'dt-expand-panel overflow-hidden';
+    panel.dataset.dtState = 'open';
+
+    const inner = document.createElement('div');
+    inner.className = 'dt-expand-inner px-5 py-3.5 bg-elevated/35';
+    if (content instanceof Node) {
+        inner.appendChild(content);
+    } else {
+        inner.innerHTML = String(content ?? '');
+    }
+    panel.appendChild(inner);
+
+    row.child(panel, 'dt-child-row').show();
+    const childRow = row.child();
+    const childTd = childRow?.[0]?.querySelector('td');
+    childTd?.classList.add('dt-child-cell');
+
+    tr.classList.add('dt-row-expanded');
+    btn.setAttribute('aria-expanded', 'true');
+
+    const targetHeight = panel.scrollHeight;
+    panel.style.height = '0px';
+    panel.style.opacity = '0';
+
+    animate(
+        panel,
+        { height: ['0px', `${targetHeight}px`], opacity: [0, 1] },
+        { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+    ).finished.then(() => {
+        if (panel.dataset.dtState === 'open') {
+            panel.style.height = 'auto';
+        }
+    });
+
+    animate(inner, { y: [-6, 0] }, { type: spring, stiffness: 420, damping: 32 });
+
+    wrapper.dispatchEvent(
+        new CustomEvent('lazy:datatable:expand', {
+            bubbles: true,
+            detail: { shown: true, row, data: row.data(), tr, container: inner, instance },
+        }),
+    );
+});
 
 // Delegated Selection & Bulk Action Events
 LazyUI.on('change', '.lazy-datatable [data-dt-col-toggle]', (checkbox) => {
@@ -621,8 +840,19 @@ const LazyDataTable = {
         const tableEl = dt?.table()?.node();
         if (tableEl && selectionStores.has(tableEl)) {
             selectionStores.get(tableEl).clear();
-            renderColumnToggleList(wrapper, instance, userConfig);
-    syncSelectionUI(tableEl);
+            syncSelectionUI(tableEl);
+        }
+    },
+    onExpand(id, renderer) {
+        if (typeof id === 'string' && typeof renderer === 'function') {
+            expandRenderers.set(id, renderer);
+        }
+    },
+    setExpandMode(id, mode) {
+        const dt = this.get(id);
+        const tableEl = dt?.table()?.node();
+        if (tableEl) {
+            expandModes.set(tableEl, mode === 'single' ? 'single' : 'multi');
         }
     },
 };

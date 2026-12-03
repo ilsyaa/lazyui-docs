@@ -525,3 +525,25 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
 .lazy-datatable table.dataTable td.text-end {
     text-align: right !important;
 }
+
+/* Expandable Rows */
+.lazy-datatable [data-dt-expand-toggle][aria-expanded="true"] {
+    color: var(--color-primary);
+    background-color: var(--bg-elevated);
+}
+
+.lazy-datatable [data-dt-expand-toggle][aria-expanded="true"] .dt-expand-icon {
+    transform: rotate(90deg);
+}
+
+.lazy-datatable table.dataTable tbody tr.dt-row-expanded > td {
+    background-color: color-mix(in oklab, var(--bg-elevated) 45%, transparent);
+}
+
+.lazy-datatable table.dataTable tbody tr.dt-child-row > td.dt-child-cell {
+    padding: 0 !important;
+}
+
+.lazy-datatable table.dataTable tbody tr.dt-child-row:hover > td.dt-child-cell {
+    background-color: transparent !important;
+}

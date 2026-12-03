@@ -24,6 +24,8 @@
     'filterTitle' => 'Filters',
     'filterWidth' => 'w-80 max-w-[calc(100vw-2rem)]',
     'columnToggle' => false,
+    'expandable' => false,
+    'expandMode' => 'multi',
     'config' => [],
 ])
 
@@ -45,6 +47,8 @@
         'stateSave' => (bool) $stateSave,
         'searchPlaceholder' => $searchPlaceholder,
         'selectable' => (bool) $selectable,
+        'expandable' => (bool) $expandable,
+        'expandMode' => $expandMode,
         'rowKey' => $rowKey,
         'bulkActions' => $bulkActions !== [] ? array_values($bulkActions) : null,
     ], static fn (mixed $v): bool => $v !== null);
@@ -198,4 +202,8 @@
     >
         {{ $slot }}
     </table>
+
+    @isset($expand)
+        <template data-dt-expand-template>{{ $expand }}</template>
+    @endisset
 </div>

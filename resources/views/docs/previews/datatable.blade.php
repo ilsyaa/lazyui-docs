@@ -124,6 +124,21 @@ BLADE;
                         ]"
                     />
                 </div>
+
+                <div class="inline-flex items-center gap-2 text-xs text-secondary">
+                    <span class="font-medium text-muted">Expand</span>
+                    <x-lazy::select
+                        id="dt-pg-expand-mode"
+                        size="sm"
+                        value="multi"
+                        native
+                        class="w-28"
+                        :options="[
+                            ['value' => 'multi', 'label' => 'Multi'],
+                            ['value' => 'single', 'label' => 'Single'],
+                        ]"
+                    />
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-4">
@@ -143,6 +158,7 @@ BLADE;
                 :page-length="10"
                 :length-menu="[10, 25, 50, 100]"
                 selectable
+                expandable
                 column-toggle
                 filter-mode="popover"
                 filter-title="Filter users"
@@ -206,6 +222,27 @@ BLADE;
                     </div>
                 </x-slot:filters>
 
+                <x-slot:expand>
+                    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                        <div>
+                            <div class="text-[11px] font-medium text-muted">User ID</div>
+                            <div class="mt-0.5 font-mono text-xs text-primary">#{id}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-medium text-muted">Full Name</div>
+                            <div class="mt-0.5 text-xs font-medium text-primary">{name}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-medium text-muted">Department</div>
+                            <div class="mt-0.5 text-xs text-primary">{department_name}</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-medium text-muted">Joined Date</div>
+                            <div class="mt-0.5 text-xs tabular-nums text-primary">{joined_at}</div>
+                        </div>
+                    </div>
+                </x-slot:expand>
+
                 <thead>
                     <tr>
                         <th>User</th>
@@ -261,6 +298,7 @@ BLADE;
         const densityEl = document.getElementById('dt-pg-density');
         const borderEl = document.getElementById('dt-pg-border');
         const filterModeEl = document.getElementById('dt-pg-filter-mode');
+        const expandModeEl = document.getElementById('dt-pg-expand-mode');
         const stripedEl = document.getElementById('dt-pg-striped');
         const hoverableEl = document.getElementById('dt-pg-hoverable');
         const codeEl = document.getElementById('dt-pg-code');
@@ -268,7 +306,7 @@ BLADE;
         const copyLabel = document.getElementById('dt-pg-copy-label');
         const eventLog = document.getElementById('dt-pg-event-log');
 
-        if (!dtCard || !densityEl || !borderEl || !filterModeEl || !stripedEl || !hoverableEl || !codeEl) return;
+        if (!dtCard || !densityEl || !borderEl || !filterModeEl || !expandModeEl || !stripedEl || !hoverableEl || !codeEl) return;
 
         const popoverEl = dtCard.querySelector('[data-lazy-popover]');
         const popoverForm = popoverEl?.querySelector('form[data-dt-filters]');
@@ -355,6 +393,7 @@ BLADE;
             const density = densityEl.value;
             const border = borderEl.value;
             const filterMode = filterModeEl.value;
+            const expandMode = expandModeEl.value;
             const striped = stripedEl.checked;
             const hoverable = hoverableEl.checked;
 
@@ -368,6 +407,7 @@ BLADE;
             else dtCard.removeAttribute('data-hoverable');
 
             applyFilterMode(filterMode);
+            window.LazyDataTable?.setExpandMode('docs-dt-playground', expandMode);
 
             const attrs = [
                 'id="users-table"',
@@ -375,7 +415,10 @@ BLADE;
                 ':server-side="true"',
                 ':columns="$columns"',
                 'selectable',
+                'expandable',
+                'column-toggle',
             ];
+            if (expandMode !== 'multi') attrs.push(`expand-mode="${expandMode}"`);
             if (filterMode !== 'popover') attrs.push(`filter-mode="${filterMode}"`);
             if (density !== 'default') attrs.push(`density="${density}"`);
             if (border !== 'horizontal') attrs.push(`border="${border}"`);
@@ -400,7 +443,7 @@ BLADE;
                 `</x-lazy::datatable>`;
         };
 
-        [densityEl, borderEl, filterModeEl, stripedEl, hoverableEl].forEach((el) => {
+        [densityEl, borderEl, filterModeEl, expandModeEl, stripedEl, hoverableEl].forEach((el) => {
             el.addEventListener('change', sync);
         });
 
