@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Yajra\DataTables\Facades\DataTables;
 
 class DocsController extends Controller
 {
@@ -194,5 +197,34 @@ class DocsController extends Controller
             'setup' => implode("\n\n", $setupParts),
             'reference' => trim($reference),
         ];
+    }
+
+    /**
+     * Server-side Yajra DataTables endpoint backed by 1,500 seeded users.
+     */
+    public function datatableDemo(): JsonResponse
+    {
+        $query = User::query()
+            ->leftJoin('departments', 'departments.id', '=', 'users.department_id')
+            ->select([
+                'users.id',
+                'users.name',
+                'users.email',
+                'users.salary',
+                'departments.name as department_name',
+            ]);
+
+        return DataTables::eloquent($query)
+            ->filterColumn('department_name', function ($q, string $keyword): void {
+                $q->where('departments.name', 'like', "%{$keyword}%");
+            })
+            ->orderColumn('department_name', function ($q, string $order): void {
+                $q->orderBy('departments.name', $order);
+            })
+            ->editColumn('email', fn (User $user): string => '<span class="text-muted">'.e($user->email).'</span>')
+            ->editColumn('salary', fn (User $user): string => '<span class="tabular-nums font-medium">$'.number_format((int) $user->salary).'</span>')
+            ->addColumn('action', fn (User $user): string => view('docs.partials.datatable-actions', ['user' => $user])->render())
+            ->rawColumns(['email', 'salary', 'action'])
+            ->toJson();
     }
 }

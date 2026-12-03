@@ -1,7 +1,7 @@
 @php
     $usageCode = <<<'BLADE'
 <div class="w-full max-w-lg space-y-6">
-    <x-lazy::file-upload
+    <x-lazy::filepond
         name="cover_image"
         label="Cover Image"
         accept="image/png,image/jpeg,image/webp"
@@ -9,7 +9,7 @@
         hint="Supports PNG, JPG, or WebP up to 2MB."
     />
 
-    <x-lazy::file-upload
+    <x-lazy::filepond
         name="resume"
         label="Resume / CV (PDF Only)"
         accept="application/pdf"
@@ -29,7 +29,7 @@ BLADE;
 >
     <x-lazy::input name="title" label="Product Title" value="Mechanical Keyboard 75%" />
 
-    <x-lazy::file-upload
+    <x-lazy::filepond
         id="demo-pond-gallery"
         name="gallery"
         label="Product Gallery (Reorderable + Existing)"
@@ -47,14 +47,14 @@ BLADE;
 
     $statesCode = <<<'BLADE'
 <div class="w-full max-w-lg space-y-6">
-    <x-lazy::file-upload
+    <x-lazy::filepond
         name="required_doc"
         label="Required Document"
         :required="true"
         error="Supporting document is required."
     />
 
-    <x-lazy::file-upload
+    <x-lazy::filepond
         name="locked_doc"
         label="Disabled Upload"
         :disabled="true"
@@ -76,7 +76,7 @@ BLADE;
         :code="$usageCode"
     >
         <div class="w-full max-w-lg space-y-6">
-            <x-lazy::file-upload
+            <x-lazy::filepond
                 name="cover_image"
                 label="Cover Image"
                 accept="image/png,image/jpeg,image/webp"
@@ -84,7 +84,7 @@ BLADE;
                 hint="Supports PNG, JPG, or WebP up to 2MB."
             />
 
-            <x-lazy::file-upload
+            <x-lazy::filepond
                 name="resume"
                 label="Resume / CV (PDF Only)"
                 accept="application/pdf"
@@ -109,7 +109,7 @@ BLADE;
             >
                 <x-lazy::input name="title" label="Product Title" value="Mechanical Keyboard 75%" />
 
-                <x-lazy::file-upload
+                <x-lazy::filepond
                     id="demo-pond-gallery"
                     name="gallery"
                     label="Product Gallery (Reorderable + Existing)"
@@ -172,14 +172,14 @@ BLADE;
         :code="$statesCode"
     >
         <div class="w-full max-w-lg space-y-6">
-            <x-lazy::file-upload
+            <x-lazy::filepond
                 name="required_doc"
                 label="Required Document"
                 :required="true"
                 error="Supporting document is required."
             />
 
-            <x-lazy::file-upload
+            <x-lazy::filepond
                 name="locked_doc"
                 label="Disabled Upload"
                 :disabled="true"

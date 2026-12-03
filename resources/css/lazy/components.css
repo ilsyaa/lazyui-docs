@@ -18,4 +18,5 @@
 @import "./components/color-picker.css";
 @import "./components/slider.css";
 @import "./components/alert.css";
-@import "./components/file-upload.css";
+@import "./components/datatable.css";
+@import "./components/filepond.css";
