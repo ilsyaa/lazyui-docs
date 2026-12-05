@@ -34,7 +34,6 @@
     --accent-primary-text: light-dark(var(--color-white), var(--color-zinc-800));
 
     /* Semantic Status */
-    --status-foreground: #ffffff;
     --status-success: light-dark(var(--color-emerald-600), var(--color-emerald-500));
     --status-warning: light-dark(var(--color-amber-600), var(--color-amber-500));
     --status-danger: light-dark(var(--color-red-600), var(--color-red-500));
@@ -49,17 +48,16 @@
 
     /* Color Palette Mode (default | soft) */
     &[theme-palette="soft"] {
-        --status-foreground: light-dark(#ffffff, var(--color-zinc-950));
-        --status-success: light-dark(oklch(0.48 0.10 152), oklch(0.75 0.09 152));
-        --status-warning: light-dark(oklch(0.54 0.10 82), oklch(0.78 0.09 82));
-        --status-danger: light-dark(oklch(0.50 0.11 18), oklch(0.71 0.09 18));
-        --status-info: light-dark(oklch(0.50 0.09 235), oklch(0.74 0.08 235));
+        --status-success: light-dark(var(--color-emerald-600), #6ee7b7);
+        --status-warning: light-dark(var(--color-amber-600), #fcd34d);
+        --status-danger: light-dark(var(--color-rose-600), #fb7185);
+        --status-info: light-dark(var(--color-sky-600), #7dd3fc);
 
-        --chart-1: light-dark(oklch(0.50 0.09 235), oklch(0.74 0.08 235));
-        --chart-2: light-dark(oklch(0.48 0.10 152), oklch(0.75 0.09 152));
-        --chart-3: light-dark(oklch(0.54 0.10 82), oklch(0.78 0.09 82));
-        --chart-4: light-dark(oklch(0.50 0.10 295), oklch(0.74 0.09 295));
-        --chart-5: light-dark(oklch(0.50 0.11 18), oklch(0.71 0.09 18));
+        --chart-1: light-dark(var(--color-sky-600), #7dd3fc);
+        --chart-2: light-dark(var(--color-emerald-600), #6ee7b7);
+        --chart-3: light-dark(var(--color-amber-500), #fcd34d);
+        --chart-4: light-dark(var(--color-violet-600), #c4b5fd);
+        --chart-5: light-dark(var(--color-rose-600), #fb7185);
     }
 
     /* Surface Style Mode (default: shadow) */
@@ -135,7 +133,6 @@
     --color-accent-content: var(--accent-content);
     --color-accent-foreground: var(--accent-primary-text);
 
-    --color-status-foreground: var(--status-foreground);
     --color-success: var(--status-success);
     --color-warning: var(--status-warning);
     --color-danger: var(--status-danger);

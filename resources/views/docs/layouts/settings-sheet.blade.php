@@ -132,6 +132,39 @@
                 </div>
             </div>
 
+            {{-- Palette Row --}}
+            <div class="flex items-center justify-between gap-3 px-4 py-3">
+                <div class="flex items-center gap-2">
+                    <svg class="size-4 shrink-0 text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z" />
+                    </svg>
+                    <span class="text-sm font-medium text-primary">Palette</span>
+                </div>
+
+                <div class="inline-flex items-center gap-1 rounded-xl bg-elevated/65 p-1 inset-ring inset-ring-subtle/60 dark:bg-canvas/70">
+                    <button
+                        type="button"
+                        data-theme-palette="default"
+                        onclick="window.LazySettings?.setPalette('default')"
+                        class="h-7 rounded-lg px-2.5 text-xs font-medium text-muted transition-[color,background-color,box-shadow] duration-150 hover:text-secondary data-active:bg-card data-active:text-primary data-active:shadow-xs dark:data-active:bg-elevated"
+                    >
+                        Default
+                    </button>
+                    <button
+                        type="button"
+                        data-theme-palette="soft"
+                        onclick="window.LazySettings?.setPalette('soft')"
+                        class="h-7 rounded-lg px-2.5 text-xs font-medium text-muted transition-[color,background-color,box-shadow] duration-150 hover:text-secondary data-active:bg-card data-active:text-primary data-active:shadow-xs dark:data-active:bg-elevated"
+                    >
+                        Soft
+                    </button>
+                </div>
+            </div>
+
             {{-- Font Row --}}
             <div class="flex items-center justify-between gap-3 px-4 py-3">
                 <div class="flex items-center gap-2">
