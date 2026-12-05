@@ -39,8 +39,10 @@
             @include('presets.sidebar-inset.layouts.header')
 
             <div class="w-full px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
-                @yield('content')
-                {{ $slot ?? '' }}
+                <x-lazy::layout.container :size="$containerSize ?? 'wide'" :centered="$containerCentered ?? true">
+                    @yield('content')
+                    {{ $slot ?? '' }}
+                </x-lazy::layout.container>
             </div>
         </main>
     </div>

@@ -1,14 +1,14 @@
 <header class="sticky top-0 z-35 border-b border-subtle/60 bg-sidebar/90 backdrop-blur-md">
-    <div class="mx-auto flex h-13 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-12 lg:px-10">
+    <div class="mx-auto flex h-13 w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-12 lg:px-10">
         {{-- Left: Mobile Menu + Brand + Horizontal Nav --}}
-        <div class="flex min-w-0 items-center gap-3 md:gap-6">
+        <div class="flex min-w-0 flex-1 items-center gap-3 lg:gap-6">
             <button
                 id="lazy-topbar-toggle"
                 type="button"
                 aria-label="Toggle navigation"
                 aria-expanded="false"
                 aria-controls="lazy-topbar-menu"
-                class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-primary md:hidden"
+                class="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-elevated hover:text-primary lg:hidden"
             >
                 <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
                     <path d="M4 8.5h16M4 15.5h10" />
@@ -22,25 +22,131 @@
                 <span class="truncate text-sm font-semibold text-primary">Topbar</span>
             </a>
 
-            <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+            <nav data-lazy-topbar-nav aria-label="Primary" class="hidden min-w-0 flex-1 items-center gap-1 overflow-hidden [&>*]:shrink-0 lg:flex">
                 <a
                     href="{{ route('presets.topbar') }}"
-                    class="rounded-lg bg-elevated px-3 py-1.5 text-[13px] font-medium text-primary"
+                    class="rounded-lg bg-elevated px-2.5 py-1.5 text-[13px] font-medium text-primary whitespace-nowrap"
                 >
                     Overview
                 </a>
-                <a href="#" class="rounded-lg px-3 py-1.5 text-[13px] text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
-                    Orders
-                </a>
-                <a href="#" class="rounded-lg px-3 py-1.5 text-[13px] text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
-                    Products
-                </a>
-                <a href="#" class="rounded-lg px-3 py-1.5 text-[13px] text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
+
+                {{-- Orders Dropdown + Nested Submenu --}}
+                <x-lazy::dropdown position="bottom-start" width="w-48" class="inline-flex items-center">
+                    <x-slot:trigger>
+                        <button
+                            type="button"
+                            class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary"
+                        >
+                            <span>Orders</span>
+                            <svg class="size-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                    </x-slot:trigger>
+
+                    <x-lazy::dropdown.item href="#">All Orders</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.item href="#">Pending Fulfillment</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.item href="#">Invoices</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.separator />
+                    <x-lazy::dropdown.submenu label="Exports">
+                        <x-lazy::dropdown.item href="#">CSV Export</x-lazy::dropdown.item>
+                        <x-lazy::dropdown.item href="#">PDF Summary</x-lazy::dropdown.item>
+                    </x-lazy::dropdown.submenu>
+                </x-lazy::dropdown>
+
+                {{-- Catalog Dropdown + Nested Submenu --}}
+                <x-lazy::dropdown position="bottom-start" width="w-48" class="inline-flex items-center">
+                    <x-slot:trigger>
+                        <button
+                            type="button"
+                            class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary"
+                        >
+                            <span>Catalog</span>
+                            <svg class="size-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                    </x-slot:trigger>
+
+                    <x-lazy::dropdown.item href="#">Products</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.item href="#">Categories</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.submenu label="Inventory">
+                        <x-lazy::dropdown.item href="#">Stock Levels</x-lazy::dropdown.item>
+                        <x-lazy::dropdown.item href="#">Warehouses</x-lazy::dropdown.item>
+                        <x-lazy::dropdown.item href="#">Suppliers</x-lazy::dropdown.item>
+                    </x-lazy::dropdown.submenu>
+                </x-lazy::dropdown>
+
+                <a href="#" class="rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
                     Customers
                 </a>
-                <a href="#" class="rounded-lg px-3 py-1.5 text-[13px] text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
+                <a href="#" class="rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
                     Analytics
                 </a>
+
+                {{-- Management Dropdown + Nested Submenu --}}
+                <x-lazy::dropdown position="bottom-start" width="w-48" class="inline-flex items-center">
+                    <x-slot:trigger>
+                        <button
+                            type="button"
+                            class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary"
+                        >
+                            <span>Management</span>
+                            <svg class="size-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                    </x-slot:trigger>
+
+                    <x-lazy::dropdown.item href="#">Users</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.item href="#">Roles &amp; Permissions</x-lazy::dropdown.item>
+                    <x-lazy::dropdown.separator />
+                    <x-lazy::dropdown.submenu label="Security">
+                        <x-lazy::dropdown.item href="#">Audit Logs</x-lazy::dropdown.item>
+                        <x-lazy::dropdown.item href="#">API Keys</x-lazy::dropdown.item>
+                    </x-lazy::dropdown.submenu>
+                </x-lazy::dropdown>
+
+                <a href="#" class="rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
+                    Billing
+                </a>
+                <a href="#" class="rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
+                    Campaigns
+                </a>
+                <a href="#" class="rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
+                    Invoices
+                </a>
+                <a href="#" class="rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
+                    Reports
+                </a>
+                <a href="#" class="rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
+                    Integrations
+                </a>
+                <a href="#" class="rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
+                    Webhooks
+                </a>
+                <a href="#" class="rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary">
+                    Audit Logs
+                </a>
+
+                {{-- Priority+ Overflow "More" Dropdown --}}
+                <div data-topbar-more hidden class="shrink-0">
+                    <x-lazy::dropdown position="bottom-end" width="w-52" class="inline-flex items-center">
+                        <x-slot:trigger>
+                            <button
+                                type="button"
+                                class="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] whitespace-nowrap text-secondary transition-colors hover:bg-elevated/60 hover:text-primary"
+                            >
+                                <span>More</span>
+                                <svg class="size-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6" />
+                                </svg>
+                            </button>
+                        </x-slot:trigger>
+
+                        <div data-topbar-more-list class="space-y-0.5"></div>
+                    </x-lazy::dropdown>
+                </div>
             </nav>
         </div>
 
@@ -232,13 +338,58 @@
     </div>
 
     {{-- Mobile Dropdown Nav --}}
-    <nav id="lazy-topbar-menu" aria-label="Mobile" hidden class="border-t border-subtle/60 bg-sidebar px-4 py-3 md:hidden">
+    <nav id="lazy-topbar-menu" aria-label="Mobile" hidden class="border-t border-subtle/60 bg-sidebar px-4 py-3 lg:hidden">
         <ul class="space-y-1">
             <li><a href="{{ route('presets.topbar') }}" class="block rounded-lg bg-elevated px-3 py-2 text-sm font-medium text-primary">Overview</a></li>
-            <li><a href="#" class="block rounded-lg px-3 py-2 text-sm text-secondary hover:bg-elevated/60 hover:text-primary">Orders</a></li>
-            <li><a href="#" class="block rounded-lg px-3 py-2 text-sm text-secondary hover:bg-elevated/60 hover:text-primary">Products</a></li>
+            <li>
+                <details class="group">
+                    <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-sm text-secondary hover:bg-elevated/60 hover:text-primary">
+                        <span>Orders</span>
+                        <svg class="size-3.5 text-muted transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </summary>
+                    <ul class="mt-1 ml-3 space-y-0.5 border-l border-subtle pl-3 text-sm">
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">All Orders</a></li>
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">Pending Fulfillment</a></li>
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">Invoices</a></li>
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">CSV Export</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li>
+                <details class="group">
+                    <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-sm text-secondary hover:bg-elevated/60 hover:text-primary">
+                        <span>Catalog</span>
+                        <svg class="size-3.5 text-muted transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </summary>
+                    <ul class="mt-1 ml-3 space-y-0.5 border-l border-subtle pl-3 text-sm">
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">Products</a></li>
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">Categories</a></li>
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">Stock Levels</a></li>
+                    </ul>
+                </details>
+            </li>
             <li><a href="#" class="block rounded-lg px-3 py-2 text-sm text-secondary hover:bg-elevated/60 hover:text-primary">Customers</a></li>
             <li><a href="#" class="block rounded-lg px-3 py-2 text-sm text-secondary hover:bg-elevated/60 hover:text-primary">Analytics</a></li>
+            <li>
+                <details class="group">
+                    <summary class="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-sm text-secondary hover:bg-elevated/60 hover:text-primary">
+                        <span>Management</span>
+                        <svg class="size-3.5 text-muted transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6" />
+                        </svg>
+                    </summary>
+                    <ul class="mt-1 ml-3 space-y-0.5 border-l border-subtle pl-3 text-sm">
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">Users</a></li>
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">Roles &amp; Permissions</a></li>
+                        <li><a href="#" class="block rounded-lg px-3 py-1.5 text-secondary hover:bg-elevated/60 hover:text-primary">Audit Logs</a></li>
+                    </ul>
+                </details>
+            </li>
+            <li><a href="#" class="block rounded-lg px-3 py-2 text-sm text-secondary hover:bg-elevated/60 hover:text-primary">Billing</a></li>
         </ul>
     </nav>
 </header>
@@ -252,6 +403,88 @@
                 btn.querySelector('[data-fs-enter]')?.classList.toggle('hidden', isFs);
                 btn.querySelector('[data-fs-exit]')?.classList.toggle('hidden', !isFs);
             });
+        };
+
+        const layoutTopbarNav = () => {
+            const nav = document.querySelector('[data-lazy-topbar-nav]');
+            if (!nav) return;
+
+            const moreEl = nav.querySelector('[data-topbar-more]');
+            const moreList = moreEl?.querySelector('[data-topbar-more-list]');
+            if (!moreEl || !moreList) return;
+
+            const items = Array.from(nav.children).filter((el) => el !== moreEl);
+            items.forEach((el) => el.removeAttribute('hidden'));
+            moreEl.setAttribute('hidden', '');
+            moreList.innerHTML = '';
+
+            const available = nav.clientWidth;
+            if (available <= 0) return;
+
+            const gap = 4;
+            let total = 0;
+            items.forEach((el, idx) => {
+                total += Math.ceil(el.getBoundingClientRect().width) + (idx > 0 ? gap : 0);
+            });
+
+            if (total <= available) return;
+
+            moreEl.removeAttribute('hidden');
+            const reserve = Math.ceil(moreEl.getBoundingClientRect().width) || 80;
+            const maxVisible = available - reserve - gap;
+
+            let used = 0;
+            const overflowed = [];
+
+            items.forEach((el, idx) => {
+                const w = Math.ceil(el.getBoundingClientRect().width) + (idx > 0 ? gap : 0);
+                if (used + w <= maxVisible && overflowed.length === 0) {
+                    used += w;
+                } else {
+                    el.setAttribute('hidden', '');
+                    overflowed.push(el);
+                }
+            });
+
+            if (overflowed.length === 0) {
+                moreEl.setAttribute('hidden', '');
+                return;
+            }
+
+            overflowed.forEach((el) => {
+                if (el.tagName === 'A') {
+                    const link = document.createElement('a');
+                    link.href = el.getAttribute('href') || '#';
+                    link.className = 'lazy-dropdown-item flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-primary transition-colors duration-100 hover:bg-elevated/75';
+                    link.textContent = el.textContent.trim();
+                    moreList.appendChild(link);
+                    return;
+                }
+
+                const triggerLabel = el.querySelector('[data-lazy-dropdown-trigger]')?.textContent?.trim();
+                const panelLinks = Array.from(el.querySelectorAll('[data-lazy-dropdown-panel] a'));
+                if (triggerLabel && panelLinks.length > 0) {
+                    const groupLabel = document.createElement('div');
+                    groupLabel.className = 'px-2 pt-2 pb-1 text-[11px] font-medium text-muted';
+                    groupLabel.textContent = triggerLabel;
+                    moreList.appendChild(groupLabel);
+
+                    panelLinks.forEach((subLink) => {
+                        const a = document.createElement('a');
+                        a.href = subLink.getAttribute('href') || '#';
+                        a.className = 'lazy-dropdown-item flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-primary transition-colors duration-100 hover:bg-elevated/75';
+                        a.textContent = subLink.textContent.trim();
+                        moreList.appendChild(a);
+                    });
+                }
+            });
+        };
+
+        const observeTopbarNav = () => {
+            const nav = document.querySelector('[data-lazy-topbar-nav]');
+            if (!nav || nav.dataset.topbarObserved === 'true') return;
+            nav.dataset.topbarObserved = 'true';
+            new ResizeObserver(() => layoutTopbarNav()).observe(nav);
         };
 
         if (!window.__lazyTopbarBound) {
@@ -276,10 +509,18 @@
                     }
                 }
             });
+            window.addEventListener('resize', layoutTopbarNav);
             document.addEventListener('fullscreenchange', syncFullscreen);
-            document.addEventListener('livewire:navigated', syncFullscreen);
+            document.addEventListener('livewire:navigated', () => {
+                syncFullscreen();
+                observeTopbarNav();
+                requestAnimationFrame(layoutTopbarNav);
+            });
         }
 
         syncFullscreen();
+        observeTopbarNav();
+        requestAnimationFrame(layoutTopbarNav);
+        document.fonts?.ready?.then(layoutTopbarNav);
     })();
 </script>
