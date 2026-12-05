@@ -8,6 +8,7 @@
 const LazySettings = {
     defaultMode: window.defaultMode || 'auto',
     defaultStyle: window.defaultStyle || 'shadow',
+    defaultPalette: window.defaultPalette || 'default',
     defaultAccent: window.defaultAccent || 'emerald',
     defaultFont: window.defaultFont || 'inter',
     htmlElement: document.documentElement,
@@ -16,6 +17,7 @@ const LazySettings = {
     autoInit() {
         this.setTheme(this._get('themeMode') || this.defaultMode, false, false);
         this.setStyle(this._get('themeStyle') || this.defaultStyle, false, false);
+        this.setPalette(this._get('themePalette') || this.defaultPalette, false, false);
         this.setAccent(this._get('themeAccent') || this.defaultAccent, false, false);
         this.setFont(this._get('themeFont') || this.defaultFont, false, false);
         this.sentEvent(true);
@@ -26,6 +28,7 @@ const LazySettings = {
     resetAppearance() {
         this.setTheme(this.defaultMode, true, false);
         this.setStyle(this.defaultStyle, true, false);
+        this.setPalette(this.defaultPalette, true, false);
         this.setFont(this.defaultFont, true, false);
         this.setAccent(this.defaultAccent, true, false);
         this.sentEvent(true);
@@ -67,6 +70,16 @@ const LazySettings = {
         if (saveInStore) this._setLocalStorage('themeStyle', themeStyle);
         this.sentEvent(dispatchEvent);
     },
+    /*
+        palette: 'default', 'soft'
+    */
+    setPalette(palette = 'default', saveInStore = true, dispatchEvent = true) {
+        const themePalette = ['default', 'soft'].includes(palette) ? palette : this.defaultPalette;
+        this.htmlElement.setAttribute('theme-palette', themePalette);
+        this.DOMSettings({ themePalette });
+        if (saveInStore) this._setLocalStorage('themePalette', themePalette);
+        this.sentEvent(dispatchEvent);
+    },
     setAccent(accent, saveInStore = true, dispatchEvent = true) {
         const themeAccent = accent;
         this.htmlElement.setAttribute('theme-accent', themeAccent);
@@ -89,6 +102,14 @@ const LazySettings = {
             if (e?.themeMode) {
                 document.querySelectorAll('[data-theme-mode]').forEach((el) => {
                     const isActive = el.getAttribute('data-theme-mode') === e.themeMode;
+                    el.setAttribute('aria-pressed', String(isActive));
+                    el.toggleAttribute('data-active', isActive);
+                });
+            }
+
+            if (e?.themePalette) {
+                document.querySelectorAll('[data-theme-palette]').forEach((el) => {
+                    const isActive = el.getAttribute('data-theme-palette') === e.themePalette;
                     el.setAttribute('aria-pressed', String(isActive));
                     el.toggleAttribute('data-active', isActive);
                 });
@@ -183,6 +204,7 @@ document.addEventListener('livewire:navigated', () => {
     LazySettings.DOMSettings({
         themeMode: LazySettings._get('themeMode') || LazySettings.defaultMode,
         themeStyle: LazySettings._get('themeStyle') || LazySettings.defaultStyle,
+        themePalette: LazySettings._get('themePalette') || LazySettings.defaultPalette,
         themeAccent: LazySettings._get('themeAccent') || LazySettings.defaultAccent,
         themeFont: LazySettings._get('themeFont') || LazySettings.defaultFont,
     });
