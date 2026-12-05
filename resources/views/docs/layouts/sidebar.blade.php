@@ -51,6 +51,15 @@
                     </x-slot:icon>
                     Sidebar Inset
                 </x-lazy::layout.nav.item>
+                <x-lazy::layout.nav.item href="{{ route('presets.topbar') }}" :active="request()->routeIs('presets.topbar')">
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="16" rx="3" />
+                            <path d="M3 10h18" />
+                        </svg>
+                    </x-slot:icon>
+                    Topbar
+                </x-lazy::layout.nav.item>
             </x-lazy::layout.nav.group>
 
             <x-lazy::layout.nav.group label="Components" variant="label" collapsible open>

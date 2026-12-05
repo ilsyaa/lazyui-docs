@@ -14,7 +14,7 @@ Internal guidelines for developers building and maintaining the **`ilsyaa/lazyui
 * **Always edit source files inside `packages/lazyui/`** — never edit published copies in `resources/css/lazy/`, `resources/js/lazy/`, `resources/views/lazy-components/`, or `public/assets/lazy/` directly.
 * After modifying package source files:
   1. Run `php artisan lazy:install` to publish CSS, JS (`app.js`, `core.js`, component scripts), `theme.js`, and core components.
-  2. When updating a layout preset, publish via `php artisan lazy:layout <path> --preset=<preset>`.
+  2. When updating a preset, publish via `php artisan lazy:preset <path> --preset=<preset>`.
   3. Run `npm run build` (or keep `npm run dev` running) to verify the isolated Vite bundle (`resources/css/lazy/app.css` and `resources/js/lazy/app.js`).
   4. When modifying PHP files in `packages/lazyui/src/`, run `vendor/bin/pint --dirty --format agent`.
 
@@ -77,7 +77,7 @@ Internal guidelines for developers building and maintaining the **`ilsyaa/lazyui
 * **Icons:**
   * Use the **Solar (Linear)** icon set (`stroke-width="1.5"`). Constrain icon slot wrappers with `inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-full`.
 * **Multi-Layout Presets:**
-  * Place each preset in `packages/lazyui/resources/views/layouts/{preset}/`. `LayoutCommand` (`php artisan lazy:layout`) auto-discovers all preset directories.
+  * Place each preset in `packages/lazyui/resources/views/presets/{preset}/`. `PresetCommand` (`php artisan lazy:preset`) auto-discovers all preset directories.
 
 ---
 
