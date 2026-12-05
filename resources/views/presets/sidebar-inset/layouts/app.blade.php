@@ -30,13 +30,13 @@
                 id="lazy-sidebar"
                 class="fixed inset-y-0 left-0 z-50 flex w-68 max-w-[82vw] shrink-0 -translate-x-full flex-col bg-sidebar transition-transform duration-200 ease-out data-open:translate-x-0 lg:relative lg:z-30 lg:max-w-none lg:translate-x-0 lg:transition-none"
             >
-                @include('admin.layouts.sidebar')
+                @include('presets.sidebar-inset.layouts.sidebar')
             </aside>
         @endpersist
 
         {{-- Main Content Panel --}}
         <main class="lazy-main min-h-0 min-w-0 flex-1 overflow-y-auto bg-canvas">
-            @include('admin.layouts.header')
+            @include('presets.sidebar-inset.layouts.header')
 
             <div class="w-full px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
                 @yield('content')
@@ -45,7 +45,7 @@
         </main>
     </div>
 
-    @include('admin.layouts.settings-sheet')
+    @include('presets.sidebar-inset.layouts.settings-sheet')
 
     @livewireScripts
     @stack('scripts')
