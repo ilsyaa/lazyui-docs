@@ -9,6 +9,9 @@ let sidebarWidthAnim = null;
 let sidebarAnimToken = 0;
 let isWireNavigating = false;
 let pageAnimControl = null;
+let activeFlyoutGroup = null;
+let flyoutEl = null;
+let flyoutAnimControl = null;
 
 function getSidebarMode() {
     try {
@@ -19,6 +22,7 @@ function getSidebarMode() {
 }
 
 function setSidebarMode(mode, shouldAnimate = true) {
+    closeNavFlyout();
     const next = mode === 'minimal' ? 'minimal' : 'normal';
     const sidebar = getSidebar();
     const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
@@ -110,23 +114,100 @@ LazyUI.on('click', '#lazy-sidebar-backdrop', closeSidebar);
 LazyUI.on('click', '[data-lazy-sidebar-toggle]', toggleSidebarMode);
 LazyUI.on('click', '[data-lazy-profile-toggle]', toggleProfileMenu);
 
+function closeNavFlyout() {
+    flyoutAnimControl?.stop?.();
+    flyoutAnimControl = null;
+    if (flyoutEl) {
+        flyoutEl.remove();
+        flyoutEl = null;
+    }
+    if (activeFlyoutGroup) {
+        activeFlyoutGroup.querySelector(':scope > summary')?.removeAttribute('data-flyout-open');
+        activeFlyoutGroup = null;
+    }
+}
+
+function openNavFlyout(group, summary) {
+    if (activeFlyoutGroup === group && flyoutEl) {
+        closeNavFlyout();
+        return;
+    }
+
+    closeNavFlyout();
+
+    const subitems = group.querySelector('[data-lazy-nav-subitems]');
+    if (!subitems) return;
+
+    const links = Array.from(subitems.querySelectorAll('a[data-lazy-nav-item]'));
+    if (links.length === 0) return;
+
+    const labelText = group.querySelector(':scope > summary [data-lazy-nav-label]')?.textContent?.trim() || '';
+
+    const panel = document.createElement('div');
+    panel.id = 'lazy-sidebar-flyout';
+    panel.className = 'lazy-dropdown-panel fixed z-50 w-52 rounded-xl bg-card p-1.5';
+    panel.setAttribute('role', 'menu');
+
+    if (labelText) {
+        const header = document.createElement('div');
+        header.className = 'px-2.5 py-1.5 text-xs font-medium text-muted';
+        header.textContent = labelText;
+        panel.appendChild(header);
+    }
+
+    const list = document.createElement('div');
+    list.className = 'space-y-0.5';
+    links.forEach((link) => {
+        const clone = link.cloneNode(true);
+        clone.addEventListener('click', () => closeNavFlyout());
+        list.appendChild(clone);
+    });
+    panel.appendChild(list);
+
+    document.body.appendChild(panel);
+    flyoutEl = panel;
+    activeFlyoutGroup = group;
+    summary.setAttribute('data-flyout-open', 'true');
+
+    const rect = summary.getBoundingClientRect();
+    const pad = 8;
+    const panelHeight = panel.offsetHeight || 160;
+    const left = Math.min(rect.right + 8, window.innerWidth - (panel.offsetWidth || 208) - pad);
+    const top = Math.max(pad, Math.min(rect.top, window.innerHeight - panelHeight - pad));
+
+    panel.style.left = `${left}px`;
+    panel.style.top = `${top}px`;
+
+    if (!prefersReducedMotion()) {
+        panel.style.transformOrigin = 'left top';
+        flyoutAnimControl = animate(
+            panel,
+            { opacity: [0, 1], x: [-6, 0], scale: [0.96, 1] },
+            { type: 'spring', stiffness: 450, damping: 24, mass: 0.55 },
+        );
+    }
+}
+
 LazyUI.on('click', 'details[data-lazy-nav-group] > summary', (summary, event) => {
     if (getSidebarMode() === 'minimal' && window.matchMedia('(min-width: 1024px)').matches) {
         event.preventDefault();
-        setSidebarMode('normal');
         const group = summary.closest('details[data-lazy-nav-group]');
         if (group) {
-            group.open = true;
+            openNavFlyout(group, summary);
         }
     }
 });
 
 LazyUI.on('click', '[data-lazy-sheet-open]', () => {
+    closeNavFlyout();
     closeProfileMenu();
     closeSidebar();
 });
 
 LazyUI.on('click', null, (target) => {
+    if (flyoutEl && target instanceof Element && !target.closest('#lazy-sidebar-flyout') && !target.closest('details[data-lazy-nav-group] > summary')) {
+        closeNavFlyout();
+    }
     const menu = getProfileMenu();
     if (menu && !menu.hasAttribute('hidden') && target instanceof Element && !target.closest('[data-lazy-profile]')) {
         closeProfileMenu();
@@ -145,6 +226,11 @@ LazyUI.on('keydown', null, (_, event) => {
 
     if (event.key !== 'Escape') return;
 
+    if (flyoutEl) {
+        closeNavFlyout();
+        return;
+    }
+
     const menu = getProfileMenu();
     if (menu && !menu.hasAttribute('hidden')) {
         closeProfileMenu();
@@ -155,6 +241,9 @@ LazyUI.on('keydown', null, (_, event) => {
         closeSidebar();
     }
 });
+
+window.addEventListener('resize', closeNavFlyout);
+document.addEventListener('scroll', closeNavFlyout, true);
 
 window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
     if (event.matches) {
@@ -247,6 +336,7 @@ document.addEventListener('livewire:navigate', (event) => {
 });
 
 document.addEventListener('livewire:navigating', () => {
+    closeNavFlyout();
     isWireNavigating = true;
 });
 
