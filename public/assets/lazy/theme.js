@@ -86,6 +86,14 @@ const LazySettings = {
     },
     DOMSettings(e) {
         const applySettings = () => {
+            if (e?.themeMode) {
+                document.querySelectorAll('[data-theme-mode]').forEach((el) => {
+                    const isActive = el.getAttribute('data-theme-mode') === e.themeMode;
+                    el.setAttribute('aria-pressed', String(isActive));
+                    el.toggleAttribute('data-active', isActive);
+                });
+            }
+
             const setting = document.querySelector('#lazySettings');
             if (!setting) return;
             try {
@@ -94,12 +102,6 @@ const LazySettings = {
                     const autoInput = setting.querySelector('#appearance-auto input[type="checkbox"]');
                     if (toggleInput) toggleInput.checked = e.themeMode === 'dark';
                     if (autoInput) autoInput.checked = e.themeMode === 'auto';
-
-                    setting.querySelectorAll('[data-theme-mode]').forEach((el) => {
-                        const isActive = el.getAttribute('data-theme-mode') === e.themeMode;
-                        el.setAttribute('aria-pressed', String(isActive));
-                        el.toggleAttribute('data-active', isActive);
-                    });
                 }
 
                 if (e?.themeStyle) {
@@ -175,6 +177,15 @@ document.addEventListener('keydown', (e) => {
         e.preventDefault();
         LazySettings.setTheme('toggle');
     }
+});
+
+document.addEventListener('livewire:navigated', () => {
+    LazySettings.DOMSettings({
+        themeMode: LazySettings._get('themeMode') || LazySettings.defaultMode,
+        themeStyle: LazySettings._get('themeStyle') || LazySettings.defaultStyle,
+        themeAccent: LazySettings._get('themeAccent') || LazySettings.defaultAccent,
+        themeFont: LazySettings._get('themeFont') || LazySettings.defaultFont,
+    });
 });
 
 document.addEventListener('alpine:init', () => {

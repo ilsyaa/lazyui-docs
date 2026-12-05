@@ -2,6 +2,7 @@
     'id' => null,
     'position' => 'bottom-start',
     'width' => 'w-48',
+    'maxHeight' => 'max-h-[calc(100vh-2rem)]',
     'offset' => 6,
     'items' => [],
 ])
@@ -42,7 +43,7 @@
             $width => ! $matchTrigger,
         ])
     >
-        <div data-lazy-scroll class="max-h-72 overflow-y-auto">
+        <div data-lazy-scroll class="{{ $maxHeight !== 'none' ? $maxHeight . ' overflow-y-auto' : '' }}">
             @if ($resolvedItems !== [])
                 <x-lazy::dropdown.items :items="$resolvedItems" />
             @endif
