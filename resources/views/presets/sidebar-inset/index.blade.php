@@ -3,12 +3,12 @@
 @section('title', 'Sidebar Inset — Presets')
 
 @section('breadcrumb')
-    <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-muted">
-        <span>Presets</span>
-        <svg class="size-3 text-muted/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <nav aria-label="Breadcrumb" class="flex min-w-0 items-center gap-1.5 text-xs whitespace-nowrap text-muted">
+        <span class="hidden sm:inline">Presets</span>
+        <svg class="hidden size-3 shrink-0 text-muted/60 sm:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="m9 18 6-6-6-6" />
         </svg>
-        <span class="font-medium text-primary">Sidebar Inset</span>
+        <span class="truncate font-medium text-primary">Sidebar Inset</span>
     </nav>
 @endsection
 

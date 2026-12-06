@@ -21,6 +21,11 @@
     box-shadow: var(--header-shadow);
 }
 
+.lazy-dual-header {
+    border-bottom: var(--surface-border);
+    box-shadow: var(--header-shadow);
+}
+
 @media (min-width: 64rem) {
     .lazy-header::before {
         content: "";
@@ -39,6 +44,11 @@
     #lazy-sidebar {
         position: relative;
         z-index: 30;
+        border-right: var(--surface-border);
+        box-shadow: var(--sidebar-shadow);
+    }
+
+    #lazy-dual-sidebar {
         border-right: var(--surface-border);
         box-shadow: var(--sidebar-shadow);
     }
@@ -382,6 +392,47 @@ main::-webkit-scrollbar-track {
     }
 
     html[sidebar-mode="minimal"] #lazy-sidebar [data-lazy-sidebar-toggle-icon] {
+        transform: rotate(180deg);
+    }
+}
+
+/* Dual Sidebar Preset (Zero-Flicker Module & Panel State) */
+#lazy-dual-shell [data-dual-section],
+#lazy-dual-shell [data-dual-title] {
+    display: none;
+}
+
+html:not([dual-module]) #lazy-dual-shell [data-dual-section="overview"],
+html[dual-module="automations"] #lazy-dual-shell [data-dual-section="automations"],
+html[dual-module="overview"] #lazy-dual-shell [data-dual-section="overview"],
+html[dual-module="analytics"] #lazy-dual-shell [data-dual-section="analytics"],
+html[dual-module="settings"] #lazy-dual-shell [data-dual-section="settings"],
+html:not([dual-module]) #lazy-dual-shell [data-dual-title="overview"],
+html[dual-module="automations"] #lazy-dual-shell [data-dual-title="automations"],
+html[dual-module="overview"] #lazy-dual-shell [data-dual-title="overview"],
+html[dual-module="analytics"] #lazy-dual-shell [data-dual-title="analytics"],
+html[dual-module="settings"] #lazy-dual-shell [data-dual-title="settings"] {
+    display: block;
+}
+
+html:not([dual-module]) #lazy-dual-shell [data-dual-module="overview"],
+html[dual-module="automations"] #lazy-dual-shell [data-dual-module="automations"],
+html[dual-module="overview"] #lazy-dual-shell [data-dual-module="overview"],
+html[dual-module="analytics"] #lazy-dual-shell [data-dual-module="analytics"],
+html[dual-module="settings"] #lazy-dual-shell [data-dual-module="settings"] {
+    background-color: var(--bg-elevated);
+    color: var(--text-primary);
+}
+
+@media (min-width: 64rem) {
+    html[dual-panel="collapsed"] #lazy-dual-shell [data-dual-panel] {
+        width: 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    html[dual-panel="collapsed"] #lazy-dual-shell [data-dual-panel-chevron] {
         transform: rotate(180deg);
     }
 }

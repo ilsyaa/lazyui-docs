@@ -60,6 +60,15 @@
                     </x-slot:icon>
                     Topbar
                 </x-lazy::layout.nav.item>
+                <x-lazy::layout.nav.item href="{{ route('presets.dual-sidebar') }}" :active="request()->routeIs('presets.dual-sidebar')">
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="16" rx="3" />
+                            <path d="M7.5 4v16M12.5 4v16" />
+                        </svg>
+                    </x-slot:icon>
+                    Dual Sidebar
+                </x-lazy::layout.nav.item>
             </x-lazy::layout.nav.group>
 
             <x-lazy::layout.nav.group label="Components" variant="label" collapsible open>

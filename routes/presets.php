@@ -9,3 +9,7 @@ Route::get('/presets/sidebar-inset', function () {
 Route::get('/presets/topbar', function () {
     return view('presets.topbar.index');
 })->name('presets.topbar');
+
+Route::get('/presets/dual-sidebar', function () {
+    return view('presets.dual-sidebar.index');
+})->name('presets.dual-sidebar');
