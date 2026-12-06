@@ -38,6 +38,7 @@ export default defineConfig({
                         { name: 'vendor-motion', test: /node_modules\/(motion|framer-motion|motion-dom|motion-utils)/ },
                         { name: 'vendor-filepond', test: /node_modules\/filepond/ },
                         { name: 'vendor-datatables', test: /node_modules\/datatables\.net/ },
+                        { name: 'vendor-apexcharts', test: /node_modules\/(apexcharts|svg\.js)/ },
                         { name: 'vendor-shiki-core', test: /node_modules\/(@shikijs\/(core|engine-javascript|types)|shiki|oniguruma)/ },
                         { name: 'vendor-shiki-langs', test: /node_modules\/@shikijs\/(langs|themes)/ },
                     ],
