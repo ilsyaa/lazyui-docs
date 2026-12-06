@@ -1127,6 +1127,8 @@ LazyUI.on('click', '.lazy-datatable [data-dt-clear-selection]', (btn) => {
     syncSelectionUI(tableEl);
 });
 
+const bulkHandlers = new Map();
+
 LazyUI.on('click', '.lazy-datatable [data-dt-bulk-action]', (btn) => {
     const wrapper = btn.closest('.lazy-datatable');
     const tableEl = wrapper?.querySelector('table[data-lazy-datatable]');
@@ -1134,17 +1136,39 @@ LazyUI.on('click', '.lazy-datatable [data-dt-bulk-action]', (btn) => {
     const action = btn.getAttribute('data-dt-bulk-action');
     if (!wrapper || !tableEl || !selected || !action) return;
 
+    const ids = Array.from(selected);
+    const dt = instances.get(tableEl) || null;
+
     wrapper.dispatchEvent(
         new CustomEvent('lazy:datatable:bulk', {
             bubbles: true,
             detail: {
                 action,
-                ids: Array.from(selected),
-                instance: instances.get(tableEl) || null,
+                ids,
+                instance: dt,
                 table: tableEl,
             },
         }),
     );
+
+    const registered = tableEl.id ? bulkHandlers.get(tableEl.id) : null;
+    if (!registered) return;
+
+    const ctx = {
+        action,
+        ids,
+        dt,
+        instance: dt,
+        table: tableEl,
+        clearSelection: () => LazyDataTable.clearSelection(tableEl),
+        reload: (resetPaging = false) => LazyDataTable.reload(tableEl, resetPaging),
+    };
+
+    if (typeof registered === 'function') {
+        registered(action, ids, ctx);
+    } else if (typeof registered === 'object' && typeof registered[action] === 'function') {
+        registered[action](ids, ctx);
+    }
 });
 
 const filterTimers = new WeakMap();
@@ -1277,6 +1301,11 @@ const LazyDataTable = {
     onExpand(id, renderer) {
         if (typeof id === 'string' && typeof renderer === 'function') {
             expandRenderers.set(id, renderer);
+        }
+    },
+    onBulk(id, handlerOrMap) {
+        if (typeof id === 'string' && (typeof handlerOrMap === 'function' || (handlerOrMap && typeof handlerOrMap === 'object'))) {
+            bulkHandlers.set(id, handlerOrMap);
         }
     },
     render(id, mapOrCol, fn) {

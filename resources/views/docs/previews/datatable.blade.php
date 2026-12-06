@@ -304,6 +304,37 @@ BLADE;
             Return <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">{ draw, recordsTotal, recordsFiltered, data }</code> from your controller, and render <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">&lt;x-lazy::dropdown&gt;</code> in the <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">action</code> column.
         </div>
     </x-docs.preview>
+
+    <x-docs.preview
+        title="Bulk Action Handler (LazyDataTable.onBulk)"
+        description="Register per-action handlers or a single callback with built-in clearSelection() and reload() helpers."
+        :code="<<<'JS'
+LazyDataTable.onBulk('users-table', {
+    activate: async (ids, { clearSelection, reload }) => {
+        // await fetch('/users/bulk-activate', { ... });
+        clearSelection();
+        reload();
+    },
+    delete: async (ids, { clearSelection, reload }) => {
+        const ok = await LazyAlert.danger({
+            title: `Delete ${ids.length} selected users?`,
+            description: 'This action cannot be undone.',
+        });
+        if (!ok) return;
+
+        // await fetch('/users/bulk-delete', { ... });
+        clearSelection();
+        reload();
+    },
+});
+JS"
+        language="javascript"
+        bare
+    >
+        <div class="lazy-surface rounded-2xl bg-card p-5 text-xs text-secondary">
+            Each handler receives <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">(ids, { action, dt, table, clearSelection, reload })</code>. Try selecting rows in the playground above and clicking <strong class="text-primary">Activate</strong> or <strong class="text-primary">Delete Selected</strong>.
+        </div>
+    </x-docs.preview>
 </div>
 
 <script>
@@ -333,6 +364,22 @@ BLADE;
         } else {
             (window.__lazyDtRenderers ??= {})['docs-dt-playground'] = cellRenderers;
         }
+
+        window.LazyDataTable?.onBulk?.('docs-dt-playground', {
+            activate: (ids, { clearSelection }) => {
+                clearSelection();
+                window.LazyToast?.success?.('Activated', `${ids.length} selected user(s) activated (demo).`);
+            },
+            delete: async (ids, { clearSelection }) => {
+                const ok = await window.LazyAlert?.danger({
+                    title: `Delete ${ids.length} selected user(s)?`,
+                    description: 'Demo bulk action confirmation via LazyDataTable.onBulk().',
+                });
+                if (!ok) return;
+                clearSelection();
+                window.LazyToast?.success?.('Deleted', `${ids.length} selected user(s) deleted (demo).`);
+            },
+        });
 
         const wrap = document.getElementById('dt-playground-wrap');
         const dtCard = wrap?.querySelector('.lazy-datatable');
