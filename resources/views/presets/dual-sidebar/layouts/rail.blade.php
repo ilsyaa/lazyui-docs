@@ -14,7 +14,7 @@
         aria-label="Overview module"
         class="flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated/70 hover:text-primary data-active:bg-elevated data-active:text-primary"
     >
-        <svg class="size-4 text-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="size-4 text-chart-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="14" y="3" width="7" height="7" rx="1.5" />
             <rect x="3" y="14" width="7" height="7" rx="1.5" />
             <rect x="14" y="14" width="7" height="7" rx="1.5" />
@@ -28,7 +28,7 @@
         aria-label="Automations module"
         class="flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated/70 hover:text-primary data-active:bg-elevated data-active:text-primary"
     >
-        <svg class="size-4 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="size-4 text-chart-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="6" cy="6" r="2.5" />
             <circle cx="18" cy="18" r="2.5" />
             <path d="M8.5 6H14a4 4 0 0 1 4 4v5.5" />
@@ -45,7 +45,7 @@
         aria-label="Analytics module"
         class="flex size-9 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-elevated/70 hover:text-primary data-active:bg-elevated data-active:text-primary"
     >
-        <svg class="size-4 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="size-4 text-chart-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M4 19V5" />
             <path d="M9 19v-7" />
             <path d="M14 19v-11" />
