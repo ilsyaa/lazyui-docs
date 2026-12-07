@@ -74,22 +74,12 @@ $advancedCode = <<<'BLADE'
                 description="Enter an email address and choose an access role."
             />
             <x-lazy::dialog.body class="space-y-4 pt-0">
-                <div>
-                    <label class="block text-xs font-medium text-secondary">Email address</label>
-                    <input
-                        type="email"
-                        placeholder="nadia@company.com"
-                        class="mt-1.5 w-full rounded-lg border border-strong/70 bg-canvas/60 px-3 py-2 text-sm text-primary placeholder:text-muted transition-colors focus:border-accent focus:outline-none"
-                    >
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-secondary">Role</label>
-                    <select class="mt-1.5 w-full rounded-lg border border-strong/70 bg-canvas/60 px-3 py-2 text-sm text-primary transition-colors focus:border-accent focus:outline-none">
-                        <option>Developer</option>
-                        <option>Admin</option>
-                        <option>Viewer</option>
-                    </select>
-                </div>
+                <x-lazy::input type="email" label="Email address" placeholder="nadia@company.com" />
+                <x-lazy::select
+                    label="Role"
+                    value="developer"
+                    :options="['developer' => 'Developer', 'admin' => 'Admin', 'viewer' => 'Viewer']"
+                />
             </x-lazy::dialog.body>
             <x-lazy::dialog.footer>
                 <x-lazy::button variant="secondary" size="sm" data-lazy-dialog-close>Cancel</x-lazy::button>
@@ -286,26 +276,13 @@ BLADE;
                     description="Enter an email address and choose an access role."
                 />
                 <x-lazy::dialog.body class="space-y-4 pt-0">
-                    <div>
-                        <label for="docs-invite-email" class="block text-xs font-medium text-secondary">Email address</label>
-                        <input
-                            id="docs-invite-email"
-                            type="email"
-                            placeholder="nadia@company.com"
-                            class="mt-1.5 w-full rounded-lg border border-strong/70 bg-canvas/60 px-3 py-2 text-sm text-primary placeholder:text-muted transition-colors focus:border-accent focus:outline-none"
-                        >
-                    </div>
-                    <div>
-                        <label for="docs-invite-role" class="block text-xs font-medium text-secondary">Role</label>
-                        <select
-                            id="docs-invite-role"
-                            class="mt-1.5 w-full rounded-lg border border-strong/70 bg-canvas/60 px-3 py-2 text-sm text-primary transition-colors focus:border-accent focus:outline-none"
-                        >
-                            <option>Developer</option>
-                            <option>Admin</option>
-                            <option>Viewer</option>
-                        </select>
-                    </div>
+                    <x-lazy::input id="docs-invite-email" type="email" label="Email address" placeholder="nadia@company.com" />
+                    <x-lazy::select
+                        id="docs-invite-role"
+                        label="Role"
+                        value="developer"
+                        :options="['developer' => 'Developer', 'admin' => 'Admin', 'viewer' => 'Viewer']"
+                    />
                 </x-lazy::dialog.body>
                 <x-lazy::dialog.footer>
                     <x-lazy::button variant="secondary" size="sm" data-lazy-dialog-close>Cancel</x-lazy::button>
