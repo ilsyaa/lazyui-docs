@@ -2,17 +2,11 @@
 
 @section('title', 'LazyUI Documentation')
 
-@section('header')
-    <x-lazy::layout.header>
-        <x-lazy::breadcrumb>
-            <x-lazy::breadcrumb.item>LazyUI</x-lazy::breadcrumb.item>
-            <x-lazy::breadcrumb.item active>Docs</x-lazy::breadcrumb.item>
-        </x-lazy::breadcrumb>
-
-        <x-slot:actions>
-            @include('docs.layouts.header-actions')
-        </x-slot:actions>
-    </x-lazy::layout.header>
+@section('breadcrumb')
+    <x-lazy::breadcrumb>
+        <x-lazy::breadcrumb.item>LazyUI</x-lazy::breadcrumb.item>
+        <x-lazy::breadcrumb.item active>Docs</x-lazy::breadcrumb.item>
+    </x-lazy::breadcrumb>
 @endsection
 
 @section('content')
