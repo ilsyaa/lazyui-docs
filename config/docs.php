@@ -28,6 +28,11 @@ return [
                 'description' => 'Adaptive content card supporting headers, footers, flexible padding, and composable sub-components.',
                 'component' => '<x-lazy::card>',
             ],
+            'table' => [
+                'title' => 'Table',
+                'description' => 'Lightweight zero-JS HTML table with composable sub-components, striped/bordered/compact density, sticky headers, empty state, and pagination footer.',
+                'component' => '<x-lazy::table>',
+            ],
             'tabs' => [
                 'title' => 'Tabs',
                 'description' => 'Tab component with 3 variants (pill, underline, vertical), Motion spring sliding active indicator, keyboard navigation, and route-link support.',
