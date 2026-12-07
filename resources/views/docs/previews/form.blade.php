@@ -83,6 +83,69 @@ $livewireCode = <<<'BLADE'
     </x-lazy::form.actions>
 </x-lazy::form>
 BLADE;
+
+$standardBackendCode = <<<'PHP'
+// app/Http/Controllers/ProjectController.php
+public function destroy(Project $project): RedirectResponse
+{
+    $project->delete();
+
+    return to_route('projects.index')
+        ->with('lazy-toast-success', 'Project deleted successfully.');
+}
+PHP;
+
+$ajaxBackendCode = <<<'PHP'
+// app/Http/Controllers/PostController.php
+public function update(Request $request, Post $post): JsonResponse
+{
+    $validated = $request->validate([
+        'title' => ['required', 'string', 'min:3', 'max:120'],
+        'slug' => ['required', 'string', 'min:3', 'max:120'],
+        'summary' => ['nullable', 'string', 'max:500'],
+        'intent' => ['nullable', 'in:stay,exit'],
+    ]);
+
+    $post->update($validated);
+    $intent = $validated['intent'] ?? 'exit';
+
+    return response()->json([
+        'message' => $intent === 'stay'
+            ? 'Draft saved! Staying on the editor.'
+            : 'Article saved! Ready to redirect.',
+        'intent' => $intent,
+        'redirect' => $intent === 'exit' ? route('posts.index') : null,
+    ]);
+}
+PHP;
+
+$livewireBackendCode = <<<'PHP'
+// app/Livewire/WorkspaceSettings.php
+class WorkspaceSettings extends Component
+{
+    public string $workspaceName = 'LazyUI Studio';
+    public string $supportEmail = 'hello@lazyui.dev';
+    public string $timezone = 'Asia/Jakarta';
+    public string $currency = 'IDR';
+
+    public function save(): void
+    {
+        $this->validate([
+            'workspaceName' => ['required', 'string', 'max:100'],
+            'supportEmail' => ['required', 'email'],
+            'timezone' => ['required', 'string'],
+            'currency' => ['required', 'string', 'size:3'],
+        ]);
+
+        // Persist settings...
+
+        $this->dispatch('lazy-toast', [
+            'variant' => 'success',
+            'title' => 'Workspace settings updated.',
+        ]);
+    }
+}
+PHP;
 @endphp
 
 <div class="space-y-8">
@@ -114,6 +177,7 @@ BLADE;
             @endif
         </div>
     </x-docs.preview>
+    <x-docs.code lang="php" :code="$standardBackendCode" />
 
     {{-- Mode 2: Built-in AJAX Mode --}}
     <x-docs.preview
@@ -153,6 +217,7 @@ BLADE;
             </div>
         </div>
     </x-docs.preview>
+    <x-docs.code lang="php" :code="$ajaxBackendCode" />
 
     {{-- Mode 3: Livewire Mode + Sectioned Layout --}}
     <x-docs.preview
@@ -190,6 +255,7 @@ BLADE;
             </x-lazy::form>
         </div>
     </x-docs.preview>
+    <x-docs.code lang="php" :code="$livewireBackendCode" />
 </div>
 
 <script>
