@@ -39,6 +39,7 @@ export default defineConfig({
                         { name: 'vendor-filepond', test: /node_modules\/filepond/ },
                         { name: 'vendor-datatables', test: /node_modules\/datatables\.net/ },
                         { name: 'vendor-apexcharts', test: /node_modules\/(apexcharts|svg\.js)/ },
+                        { name: 'vendor-tiptap', test: /node_modules\/(@tiptap|prosemirror)/ },
                         { name: 'vendor-shiki-core', test: /node_modules\/(@shikijs\/(core|engine-javascript|types)|shiki|oniguruma)/ },
                         { name: 'vendor-shiki-langs', test: /node_modules\/@shikijs\/(langs|themes)/ },
                     ],

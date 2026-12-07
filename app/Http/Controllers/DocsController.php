@@ -246,4 +246,20 @@ class DocsController extends Controller
             ->rawColumns(['action'])
             ->toJson();
     }
+
+    /**
+     * Demo image upload endpoint for the Tiptap Rich Editor preview.
+     */
+    public function tiptapUploadDemo(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+        ]);
+
+        $path = $validated['image']->store('tiptap-demo', 'public');
+
+        return response()->json([
+            'url' => '/storage/'.ltrim($path, '/'),
+        ]);
+    }
 }
