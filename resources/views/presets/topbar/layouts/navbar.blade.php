@@ -22,7 +22,7 @@
                 <span class="truncate text-sm font-semibold text-primary">Topbar</span>
             </a>
 
-            <nav data-lazy-topbar-nav aria-label="Primary" class="hidden min-w-0 flex-1 items-center gap-1 overflow-hidden [&>*]:shrink-0 lg:flex">
+            <nav data-lazy-topbar-nav aria-label="Primary" class="hidden min-w-0 flex-1 items-center gap-1 overflow-hidden *:shrink-0 lg:flex">
                 <a
                     href="{{ route('presets.topbar') }}"
                     class="rounded-lg bg-elevated px-2.5 py-1.5 text-[13px] font-medium text-primary whitespace-nowrap"

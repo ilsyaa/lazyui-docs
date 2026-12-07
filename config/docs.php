@@ -38,6 +38,11 @@ return [
                 'description' => 'Adaptive pagination component supporting Laravel LengthAwarePaginator/Paginator, manual counts, wire:navigate, and Livewire WithPagination.',
                 'component' => '<x-lazy::pagination>',
             ],
+            'stat' => [
+                'title' => 'Stat',
+                'description' => 'Dashboard KPI metric card with auto-detected trend delta, semantic icon badge, footer slot, link support, and responsive stat.group grid.',
+                'component' => '<x-lazy::stat>',
+            ],
             'table' => [
                 'title' => 'Table',
                 'description' => 'Lightweight zero-JS HTML table with composable sub-components, striped/bordered/compact density, sticky headers, empty state, and pagination footer.',
