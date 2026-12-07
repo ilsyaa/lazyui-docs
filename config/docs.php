@@ -66,6 +66,11 @@ return [
                 'description' => 'Versatile input component with label support, automatic validation, prefix/suffix, input groups, and built-in interactive controls.',
                 'component' => '<x-lazy::input>',
             ],
+            'otp-input' => [
+                'title' => 'OTP Input',
+                'description' => 'Verification code and PIN input with auto-advance, full-code paste, separator groups, mask mode, and completion events.',
+                'component' => '<x-lazy::otp-input>',
+            ],
             'radio' => [
                 'title' => 'Radio',
                 'description' => 'Adaptive radio button and radio group component with description support, card variant, @aware prop inheritance, and zero-JS native behavior.',
