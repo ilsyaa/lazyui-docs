@@ -578,6 +578,7 @@ class TiptapComponent extends LazyBaseComponent {
 
     mount() {
         this.destroy();
+        this.contentEl.innerHTML = '';
 
         const initialHtml = this.inputEl.value || '';
 
@@ -586,10 +587,8 @@ class TiptapComponent extends LazyBaseComponent {
             extensions: buildExtensions(this.config),
             content: initialHtml,
             editable: this.config.editable !== false,
-            onCreate: () => {
-                this.syncUI();
-            },
             onUpdate: ({ editor }) => {
+                if (editor.isDestroyed) return;
                 const html = editor.isEmpty ? '' : stripUploadPlaceholders(editor.getHTML());
                 if (this.inputEl.value !== html) {
                     this.inputEl.value = html;
@@ -603,10 +602,12 @@ class TiptapComponent extends LazyBaseComponent {
                 }
             },
             onSelectionUpdate: () => {
+                if (this.editor?.isDestroyed) return;
                 this.syncUI();
             },
         });
 
+        this.syncUI();
         activeInstances.add(this);
     }
 
@@ -925,8 +926,8 @@ class TiptapComponent extends LazyBaseComponent {
         document.body.style.overflow = anyFs ? 'hidden' : '';
 
         this.updateToolbarStates();
-        if (isFs) {
-            this.editor?.commands.focus();
+        if (isFs && this.editor && !this.editor.isDestroyed) {
+            this.editor.commands.focus();
         }
     }
 
@@ -1192,6 +1193,9 @@ class TiptapComponent extends LazyBaseComponent {
             this.editor.destroy();
             this.editor = null;
         }
+        if (this.contentEl) {
+            this.contentEl.innerHTML = '';
+        }
     }
 }
 
@@ -1208,32 +1212,37 @@ function destroyAllEditors() {
     });
 }
 
+const offHandlers = [];
+const bindEditor = (eventType, selector, handler) => {
+    offHandlers.push(LazyUI.on(eventType, selector, handler));
+};
+
 // Preserve ProseMirror text selection when clicking toolbar buttons
-LazyUI.on('mousedown', '[data-lazy-tiptap] [data-tiptap-toolbar] button', (btn, e) => {
+bindEditor('mousedown', '[data-lazy-tiptap] [data-tiptap-toolbar] button', (btn, e) => {
     e.preventDefault();
 });
 
 // Delegated toolbar, dropdown & panel interactions — note LazyUI.on signature: (matchedEl, event)
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-dropdown-trigger]', (trigger, e) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-dropdown-trigger]', (trigger, e) => {
     e.stopPropagation();
     const root = trigger.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).toggleDropdown(trigger.getAttribute('data-tiptap-dropdown-trigger'));
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-highlight]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-highlight]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).applyHighlight(btn.getAttribute('data-tiptap-highlight'));
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-cmd]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-cmd]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).runCommand(btn.getAttribute('data-tiptap-cmd'));
 });
 
-LazyUI.on('mouseover', '[data-lazy-tiptap] [data-tiptap-table-cell]', (cell) => {
+bindEditor('mouseover', '[data-lazy-tiptap] [data-tiptap-table-cell]', (cell) => {
     const root = cell.closest('[data-lazy-tiptap]');
     if (!root) return;
     const rows = Number(cell.getAttribute('data-row')) || 1;
@@ -1241,7 +1250,7 @@ LazyUI.on('mouseover', '[data-lazy-tiptap] [data-tiptap-table-cell]', (cell) => 
     TiptapComponent.getOrCreateInstance(root).previewTableGrid(rows, cols);
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-table-cell]', (cell) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-table-cell]', (cell) => {
     const root = cell.closest('[data-lazy-tiptap]');
     if (!root) return;
     const rows = Number(cell.getAttribute('data-row')) || 3;
@@ -1249,55 +1258,55 @@ LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-table-cell]', (cell) => {
     TiptapComponent.getOrCreateInstance(root).insertTableSize(rows, cols);
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-table-cmd]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-table-cmd]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).runTableCommand(btn.getAttribute('data-tiptap-table-cmd'));
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-link-apply]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-link-apply]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).applyLink();
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-link-unset]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-link-unset]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).unsetLink();
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-search-prev]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-search-prev]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).stepSearch(-1);
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-search-next]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-search-next]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).stepSearch(1);
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-search-close]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-search-close]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).closeDropdowns();
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-search-replace-one]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-search-replace-one]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).replaceCurrent();
 });
 
-LazyUI.on('click', '[data-lazy-tiptap] [data-tiptap-search-replace-all]', (btn) => {
+bindEditor('click', '[data-lazy-tiptap] [data-tiptap-search-replace-all]', (btn) => {
     const root = btn.closest('[data-lazy-tiptap]');
     if (!root) return;
     TiptapComponent.getOrCreateInstance(root).replaceAll();
 });
 
-LazyUI.on('input', '[data-lazy-tiptap] [data-tiptap-search-input]', (input) => {
+bindEditor('input', '[data-lazy-tiptap] [data-tiptap-search-input]', (input) => {
     const root = input.closest('[data-lazy-tiptap]');
     if (!root) return;
     const inst = TiptapComponent.getOrCreateInstance(root);
@@ -1305,7 +1314,7 @@ LazyUI.on('input', '[data-lazy-tiptap] [data-tiptap-search-input]', (input) => {
     inst.runSearch(true);
 });
 
-LazyUI.on('change', '[data-lazy-tiptap] [data-tiptap-search-case], [data-lazy-tiptap] [data-tiptap-search-whole], [data-lazy-tiptap] [data-tiptap-search-regex]', (input) => {
+bindEditor('change', '[data-lazy-tiptap] [data-tiptap-search-case], [data-lazy-tiptap] [data-tiptap-search-whole], [data-lazy-tiptap] [data-tiptap-search-regex]', (input) => {
     const root = input.closest('[data-lazy-tiptap]');
     if (!root) return;
     const inst = TiptapComponent.getOrCreateInstance(root);
@@ -1313,7 +1322,7 @@ LazyUI.on('change', '[data-lazy-tiptap] [data-tiptap-search-case], [data-lazy-ti
     inst.runSearch(true);
 });
 
-LazyUI.on('keydown', '[data-lazy-tiptap] [data-tiptap-link-input]', (input, e) => {
+bindEditor('keydown', '[data-lazy-tiptap] [data-tiptap-link-input]', (input, e) => {
     if (e.key === 'Enter') {
         e.preventDefault();
         const root = input.closest('[data-lazy-tiptap]');
@@ -1325,7 +1334,7 @@ LazyUI.on('keydown', '[data-lazy-tiptap] [data-tiptap-link-input]', (input, e) =
     }
 });
 
-LazyUI.on('keydown', '[data-lazy-tiptap] [data-tiptap-search-input]', (input, e) => {
+bindEditor('keydown', '[data-lazy-tiptap] [data-tiptap-search-input]', (input, e) => {
     if (e.key === 'Enter') {
         e.preventDefault();
         const root = input.closest('[data-lazy-tiptap]');
@@ -1337,7 +1346,7 @@ LazyUI.on('keydown', '[data-lazy-tiptap] [data-tiptap-search-input]', (input, e)
     }
 });
 
-LazyUI.on('keydown', '[data-lazy-tiptap] [data-tiptap-replace-input]', (input, e) => {
+bindEditor('keydown', '[data-lazy-tiptap] [data-tiptap-replace-input]', (input, e) => {
     if (e.key === 'Enter') {
         e.preventDefault();
         const root = input.closest('[data-lazy-tiptap]');
@@ -1350,7 +1359,9 @@ LazyUI.on('keydown', '[data-lazy-tiptap] [data-tiptap-replace-input]', (input, e
 });
 
 // Clicking the side margins around a centered container focuses the editor cleanly
-LazyUI.on('click', '[data-lazy-tiptap] [data-lazy-tiptap-content]', (contentEl, e) => {
+bindEditor('click', '[data-lazy-tiptap] [data-lazy-tiptap-content]', (contentEl, e) => {
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
     if (e.target !== contentEl) return;
     const root = contentEl.closest('[data-lazy-tiptap]');
     if (!root) return;
@@ -1358,13 +1369,13 @@ LazyUI.on('click', '[data-lazy-tiptap] [data-lazy-tiptap-content]', (contentEl, 
 });
 
 // Close dropdowns on outside click
-LazyUI.on('click', null, (target) => {
+bindEditor('click', null, (target) => {
     if (target instanceof Element && target.closest('[data-tiptap-dropdown]')) return;
     activeInstances.forEach((inst) => inst.closeDropdowns());
 });
 
 // Exit fullscreen or close dropdowns on Escape
-LazyUI.on('keydown', null, (target, e) => {
+bindEditor('keydown', null, (target, e) => {
     if (e.key !== 'Escape') return;
     activeInstances.forEach((inst) => {
         inst.closeDropdowns();
@@ -1374,7 +1385,7 @@ LazyUI.on('keydown', null, (target, e) => {
     });
 });
 
-LazyUI.onNavigate(destroyAllEditors);
+const offNavigate = LazyUI.onNavigate(destroyAllEditors);
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAllEditors);
@@ -1382,6 +1393,17 @@ if (document.readyState === 'loading') {
     initAllEditors();
 }
 document.addEventListener('livewire:navigated', initAllEditors);
+
+if (import.meta.hot) {
+    import.meta.hot.dispose(() => {
+        destroyAllEditors();
+        offHandlers.forEach((off) => off?.());
+        offHandlers.length = 0;
+        offNavigate?.();
+        document.removeEventListener('DOMContentLoaded', initAllEditors);
+        document.removeEventListener('livewire:navigated', initAllEditors);
+    });
+}
 
 function resolveEditor(idOrEl) {
     const el = typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;

@@ -1,4 +1,8 @@
 /* LazyUI Tiptap (Rich Editor) — Simple Editor UI & Surface Parity with <x-lazy::input> */
+[data-lazy-tiptap] [hidden] {
+    display: none !important;
+}
+
 .lazy-tiptap-surface {
     background-color: light-dark(var(--bg-card), color-mix(in oklab, var(--bg-elevated) 60%, transparent));
     box-shadow:
