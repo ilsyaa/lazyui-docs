@@ -141,8 +141,16 @@ BLADE;
     >
         <div class="w-full space-y-4">
             <x-lazy::stat.group cols="2">
-                <x-lazy::stat id="docs-live-revenue" label="Live Revenue" value="$48,290" delta="+12.4%" description="streaming updates" variant="success" />
-                <x-lazy::stat id="docs-live-latency" label="Avg Latency" value="42 ms" delta="-8.0%" description="edge p95" variant="info" />
+                <x-lazy::stat id="docs-live-revenue" label="Live Revenue" value="$48,290" delta="+12.4%" description="streaming updates" variant="success">
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
+                    </x-slot:icon>
+                </x-lazy::stat>
+                <x-lazy::stat id="docs-live-latency" label="Avg Latency" value="42 ms" delta="-8.0%" description="edge p95" variant="info">
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+                    </x-slot:icon>
+                </x-lazy::stat>
             </x-lazy::stat.group>
 
             <div class="flex flex-wrap items-center gap-2">
@@ -151,6 +159,9 @@ BLADE;
                 </x-lazy::button>
                 <x-lazy::button size="xs" variant="secondary" onclick="window.__docsBumpStats?.('dip')">
                     Simulate Traffic Dip
+                </x-lazy::button>
+                <x-lazy::button id="docs-live-stream-btn" size="xs" variant="secondary" onclick="window.__docsToggleStatStream?.(this)">
+                    Start Live Stream
                 </x-lazy::button>
                 <x-lazy::button size="xs" variant="ghost" onclick="LazyStat.animate('docs-live-revenue'); LazyStat.animate('docs-live-latency');">
                     Replay Load Animation
@@ -173,6 +184,7 @@ BLADE;
             LazyStat.update('docs-live-latency', {
                 value: `${24 + Math.floor(Math.random() * 14)} ms`,
                 delta: `-${(4 + Math.random() * 9).toFixed(1)}%`,
+                trend: 'up',
                 description: 'faster than baseline',
             });
         } else {
@@ -191,4 +203,25 @@ BLADE;
             });
         }
     };
+
+    window.__docsToggleStatStream = (btn) => {
+        if (window.__docsStatStreamTimer) {
+            clearInterval(window.__docsStatStreamTimer);
+            window.__docsStatStreamTimer = null;
+            if (btn) btn.textContent = 'Start Live Stream';
+            return;
+        }
+        window.__docsBumpStats('surge');
+        window.__docsStatStreamTimer = setInterval(() => {
+            window.__docsBumpStats(Math.random() > 0.4 ? 'surge' : 'dip');
+        }, 2200);
+        if (btn) btn.textContent = 'Stop Live Stream';
+    };
+
+    document.addEventListener('livewire:navigating', () => {
+        if (window.__docsStatStreamTimer) {
+            clearInterval(window.__docsStatStreamTimer);
+            window.__docsStatStreamTimer = null;
+        }
+    }, { once: true });
 </script>

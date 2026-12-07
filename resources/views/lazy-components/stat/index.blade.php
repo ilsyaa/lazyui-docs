@@ -61,11 +61,12 @@
     data-animate="{{ $animate ? 'true' : 'false' }}"
     data-count-up="{{ $countUp ? 'true' : 'false' }}"
     {{ $attributes->except(['id'])->class([
-        'lazy-surface block rounded-2xl bg-card text-primary',
+        'group/stat lazy-surface relative block overflow-hidden rounded-2xl bg-card text-primary transition-[transform,background-color] duration-200 ease-out',
         $sizeConfig['pad'],
-        'transition-colors duration-150 hover:bg-elevated/45' => filled($href),
+        'hover:-translate-y-0.5 hover:bg-elevated/45' => filled($href),
     ]) }}
 >
+    <span data-lazy-stat-pulse aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-0.5 origin-left opacity-0"></span>
     <div class="flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1">
             @if ($label)
@@ -80,7 +81,7 @@
         </div>
 
         @isset($icon)
-            <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-xl [&>svg]:size-4 {{ $iconBadgeClass }}" aria-hidden="true">
+            <span data-lazy-stat-icon class="inline-flex size-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 ease-out group-hover/stat:scale-105 [&>svg]:size-4 {{ $iconBadgeClass }}" aria-hidden="true">
                 {{ $icon }}
             </span>
         @endisset
