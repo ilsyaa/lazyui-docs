@@ -28,6 +28,11 @@ return [
                 'description' => 'Adaptive content card supporting headers, footers, flexible padding, and composable sub-components.',
                 'component' => '<x-lazy::card>',
             ],
+            'pagination' => [
+                'title' => 'Pagination',
+                'description' => 'Adaptive pagination component supporting Laravel LengthAwarePaginator/Paginator, manual counts, wire:navigate, and Livewire WithPagination.',
+                'component' => '<x-lazy::pagination>',
+            ],
             'table' => [
                 'title' => 'Table',
                 'description' => 'Lightweight zero-JS HTML table with composable sub-components, striped/bordered/compact density, sticky headers, empty state, and pagination footer.',
