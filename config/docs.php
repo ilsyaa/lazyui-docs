@@ -23,6 +23,11 @@ return [
                 'description' => 'Versatile interactive button supporting semantic variants, sizes, pill shapes, icons, loading states, links, and button groups.',
                 'component' => '<x-lazy::button>',
             ],
+            'callout' => [
+                'title' => 'Callout',
+                'description' => 'Inline static banner for notices, tips, warnings, and errors with soft/outline/bar appearances, actions slot, and dismiss support.',
+                'component' => '<x-lazy::callout>',
+            ],
             'card' => [
                 'title' => 'Card',
                 'description' => 'Adaptive content card supporting headers, footers, flexible padding, and composable sub-components.',
