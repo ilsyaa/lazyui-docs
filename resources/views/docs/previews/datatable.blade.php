@@ -33,46 +33,198 @@ $ssrColumns = [
     ['data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'align' => 'center'],
 ];
 
+$basicMembers = [
+    [
+        'initials' => 'AP',
+        'tone' => 'bg-sky-500/15 text-sky-600 dark:text-sky-400',
+        'name' => 'Alya Putri',
+        'email' => 'alya.putri@lazyui.dev',
+        'role' => 'Lead Designer',
+        'location' => 'Jakarta · Hybrid',
+        'department' => 'Design',
+        'salary' => 6800,
+        'status' => 'Active',
+        'variant' => 'success',
+    ],
+    [
+        'initials' => 'RP',
+        'tone' => 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+        'name' => 'Raka Pratama',
+        'email' => 'raka.pratama@lazyui.dev',
+        'role' => 'Staff Engineer',
+        'location' => 'Bandung · Remote',
+        'department' => 'Engineering',
+        'salary' => 8400,
+        'status' => 'Active',
+        'variant' => 'success',
+    ],
+    [
+        'initials' => 'NK',
+        'tone' => 'bg-violet-500/15 text-violet-600 dark:text-violet-400',
+        'name' => 'Nadia Kusuma',
+        'email' => 'nadia.kusuma@lazyui.dev',
+        'role' => 'Product Manager',
+        'location' => 'Jakarta · On-site',
+        'department' => 'Product',
+        'salary' => 7200,
+        'status' => 'Active',
+        'variant' => 'success',
+    ],
+    [
+        'initials' => 'BS',
+        'tone' => 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+        'name' => 'Bima Santoso',
+        'email' => 'bima.santoso@lazyui.dev',
+        'role' => 'QA Engineer',
+        'location' => 'Surabaya · Remote',
+        'department' => 'Engineering',
+        'salary' => 4900,
+        'status' => 'Pending',
+        'variant' => 'warning',
+    ],
+    [
+        'initials' => 'CW',
+        'tone' => 'bg-rose-500/15 text-rose-600 dark:text-rose-400',
+        'name' => 'Citra Wijaya',
+        'email' => 'citra.wijaya@lazyui.dev',
+        'role' => 'Data Analyst',
+        'location' => 'Singapore · Hybrid',
+        'department' => 'Operations',
+        'salary' => 5600,
+        'status' => 'Active',
+        'variant' => 'success',
+    ],
+    [
+        'initials' => 'DH',
+        'tone' => 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400',
+        'name' => 'Dimas Hakim',
+        'email' => 'dimas.hakim@lazyui.dev',
+        'role' => 'Platform Engineer',
+        'location' => 'Yogyakarta · Remote',
+        'department' => 'Infrastructure',
+        'salary' => 7600,
+        'status' => 'Active',
+        'variant' => 'success',
+    ],
+    [
+        'initials' => 'FR',
+        'tone' => 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400',
+        'name' => 'Farah Rahmawati',
+        'email' => 'farah.rahmawati@lazyui.dev',
+        'role' => 'Design Systems',
+        'location' => 'Jakarta · Hybrid',
+        'department' => 'Design',
+        'salary' => 6100,
+        'status' => 'On Leave',
+        'variant' => 'info',
+    ],
+    [
+        'initials' => 'GA',
+        'tone' => 'bg-teal-500/15 text-teal-600 dark:text-teal-400',
+        'name' => 'Galih Aditya',
+        'email' => 'galih.aditya@lazyui.dev',
+        'role' => 'Security Engineer',
+        'location' => 'Singapore · On-site',
+        'department' => 'Infrastructure',
+        'salary' => 8900,
+        'status' => 'Active',
+        'variant' => 'success',
+    ],
+    [
+        'initials' => 'HL',
+        'tone' => 'bg-orange-500/15 text-orange-600 dark:text-orange-400',
+        'name' => 'Hana Lestari',
+        'email' => 'hana.lestari@lazyui.dev',
+        'role' => 'Growth Lead',
+        'location' => 'Bali · Remote',
+        'department' => 'Product',
+        'salary' => 6400,
+        'status' => 'Pending',
+        'variant' => 'warning',
+    ],
+    [
+        'initials' => 'IK',
+        'tone' => 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-400',
+        'name' => 'Ilham Kurniawan',
+        'email' => 'ilham.kurniawan@lazyui.dev',
+        'role' => 'Technical Writer',
+        'location' => 'Bandung · Remote',
+        'department' => 'Operations',
+        'salary' => 4400,
+        'status' => 'Inactive',
+        'variant' => 'default',
+    ],
+];
+
 $basicCode = <<<'BLADE'
-<x-lazy::datatable :page-length="5" :length-menu="[5, 10, 25]">
+<x-lazy::datatable
+    :page-length="5"
+    :length-menu="[5, 10, 25]"
+    search-placeholder="Search members, roles, or departments..."
+>
     <thead>
         <tr>
             <th>Member</th>
             <th>Role</th>
             <th>Department</th>
+            <th data-align="end">Monthly</th>
             <th data-align="end">Status</th>
         </tr>
     </thead>
     <tbody>
         <tr>
-            <td>Alya Putri</td>
-            <td>Lead Designer</td>
-            <td>Design</td>
-            <td>Active</td>
+            <td data-order="Alya Putri">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-xs font-semibold text-sky-600 dark:text-sky-400">AP</span>
+                    <div class="min-w-0">
+                        <div class="truncate font-medium text-primary">Alya Putri</div>
+                        <div class="truncate text-xs text-muted">alya.putri@lazyui.dev</div>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="font-medium text-primary">Lead Designer</div>
+                <div class="text-xs text-muted">Jakarta · Hybrid</div>
+            </td>
+            <td><x-lazy::badge size="xs">Design</x-lazy::badge></td>
+            <td data-order="6800" class="font-mono text-xs font-medium tabular-nums text-primary">$6,800</td>
+            <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
         </tr>
         <tr>
-            <td>Raka Pratama</td>
-            <td>Staff Engineer</td>
-            <td>Engineering</td>
-            <td>Active</td>
+            <td data-order="Raka Pratama">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-semibold text-emerald-600 dark:text-emerald-400">RP</span>
+                    <div class="min-w-0">
+                        <div class="truncate font-medium text-primary">Raka Pratama</div>
+                        <div class="truncate text-xs text-muted">raka.pratama@lazyui.dev</div>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="font-medium text-primary">Staff Engineer</div>
+                <div class="text-xs text-muted">Bandung · Remote</div>
+            </td>
+            <td><x-lazy::badge size="xs">Engineering</x-lazy::badge></td>
+            <td data-order="8400" class="font-mono text-xs font-medium tabular-nums text-primary">$8,400</td>
+            <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
         </tr>
         <tr>
-            <td>Nadia Kusuma</td>
-            <td>Product Manager</td>
-            <td>Product</td>
-            <td>Active</td>
-        </tr>
-        <tr>
-            <td>Bima Santoso</td>
-            <td>QA Engineer</td>
-            <td>Engineering</td>
-            <td>Pending</td>
-        </tr>
-        <tr>
-            <td>Citra Wijaya</td>
-            <td>Data Analyst</td>
-            <td>Operations</td>
-            <td>Active</td>
+            <td data-order="Bima Santoso">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-semibold text-amber-600 dark:text-amber-400">BS</span>
+                    <div class="min-w-0">
+                        <div class="truncate font-medium text-primary">Bima Santoso</div>
+                        <div class="truncate text-xs text-muted">bima.santoso@lazyui.dev</div>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="font-medium text-primary">QA Engineer</div>
+                <div class="text-xs text-muted">Surabaya · Remote</div>
+            </td>
+            <td><x-lazy::badge size="xs">Engineering</x-lazy::badge></td>
+            <td data-order="4900" class="font-mono text-xs font-medium tabular-nums text-primary">$4,900</td>
+            <td><x-lazy::badge variant="warning" size="sm" dot>Pending</x-lazy::badge></td>
         </tr>
     </tbody>
 </x-lazy::datatable>
@@ -162,50 +314,54 @@ PHP;
 <div class="space-y-8">
     <x-docs.preview
         title="Basic Usage"
-        description="Drop a standard HTML table inside <x-lazy::datatable> for zero-config client-side search, sorting, and pagination."
+        description="Drop a standard HTML table inside <x-lazy::datatable> for zero-config client-side search, numeric sorting via data-order, and multi-page pagination."
         :code="$basicCode"
         bare
     >
-        <x-lazy::datatable id="docs-dt-basic" :page-length="5" :length-menu="[5, 10, 25]">
+        <x-lazy::datatable
+            id="docs-dt-basic"
+            :page-length="5"
+            :length-menu="[5, 10, 25]"
+            search-placeholder="Search members, roles, or departments..."
+        >
             <thead>
                 <tr>
                     <th>Member</th>
                     <th>Role</th>
                     <th>Department</th>
+                    <th data-align="end">Monthly</th>
                     <th data-align="end">Status</th>
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>Alya Putri</td>
-                    <td>Lead Designer</td>
-                    <td>Design</td>
-                    <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
-                </tr>
-                <tr>
-                    <td>Raka Pratama</td>
-                    <td>Staff Engineer</td>
-                    <td>Engineering</td>
-                    <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
-                </tr>
-                <tr>
-                    <td>Nadia Kusuma</td>
-                    <td>Product Manager</td>
-                    <td>Product</td>
-                    <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
-                </tr>
-                <tr>
-                    <td>Bima Santoso</td>
-                    <td>QA Engineer</td>
-                    <td>Engineering</td>
-                    <td><x-lazy::badge variant="warning" size="sm" dot>Pending</x-lazy::badge></td>
-                </tr>
-                <tr>
-                    <td>Citra Wijaya</td>
-                    <td>Data Analyst</td>
-                    <td>Operations</td>
-                    <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
-                </tr>
+                @foreach ($basicMembers as $member)
+                    <tr>
+                        <td data-order="{{ $member['name'] }}">
+                            <div class="flex items-center gap-3">
+                                <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold {{ $member['tone'] }}">
+                                    {{ $member['initials'] }}
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="truncate font-medium text-primary">{{ $member['name'] }}</div>
+                                    <div class="truncate text-xs text-muted">{{ $member['email'] }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="font-medium text-primary">{{ $member['role'] }}</div>
+                            <div class="text-xs text-muted">{{ $member['location'] }}</div>
+                        </td>
+                        <td>
+                            <x-lazy::badge size="xs">{{ $member['department'] }}</x-lazy::badge>
+                        </td>
+                        <td data-order="{{ $member['salary'] }}" class="font-mono text-xs font-medium tabular-nums text-primary">
+                            ${{ number_format($member['salary']) }}
+                        </td>
+                        <td>
+                            <x-lazy::badge :variant="$member['variant']" size="sm" dot>{{ $member['status'] }}</x-lazy::badge>
+                        </td>
+                    </tr>
+                @endforeach
             </tbody>
         </x-lazy::datatable>
     </x-docs.preview>

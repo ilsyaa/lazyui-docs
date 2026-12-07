@@ -66,7 +66,7 @@
     data-border="{{ $resolvedBorder }}"
     @if ($striped) data-striped @endif
     @if ($hoverable) data-hoverable @endif
-    {{ $attributes->class(['lazy-datatable lazy-surface relative rounded-2xl bg-card']) }}
+    {{ $attributes->class(['lazy-datatable lazy-surface relative w-full rounded-2xl bg-card']) }}
 >
     @if ($filterMode === 'collapse' && isset($filters))
         <div data-dt-toolbar class="flex flex-wrap items-center gap-2">
