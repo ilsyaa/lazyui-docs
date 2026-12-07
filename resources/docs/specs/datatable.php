@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'composer' => [
+        'yajra/laravel-datatables-oracle' => '^13.3',
+    ],
     'file_notes' => [
         'resources/js/lazy/components/datatable.js' => 'Zero-jQuery DataTables.net v2 integration with selection/bulk actions, filter forms, column search operators, expandable child rows, and wire:navigate cleanup.',
         'resources/css/lazy/components/datatable.css' => 'Adaptive density, border variants, pagination controls, and semantic token styling for DataTables.',

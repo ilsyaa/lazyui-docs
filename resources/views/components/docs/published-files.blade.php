@@ -1,9 +1,10 @@
 @props([
     'files' => [],
     'npm' => [],
+    'composer' => [],
 ])
 
-@if ($files !== [] || $npm !== [])
+@if ($files !== [] || $npm !== [] || $composer !== [])
     <div class="lazy-surface overflow-hidden rounded-xl bg-card">
         <div class="flex items-center justify-between border-b border-subtle/80 bg-sidebar/60 px-4 py-2.5">
             <span class="text-xs font-medium text-primary">Published Files</span>
@@ -44,6 +45,22 @@
                     @foreach ($npm as $pkg => $version)
                         <code class="rounded-md border border-subtle bg-card px-2 py-0.5 font-mono text-[11px] text-primary">
                             {{ $pkg }}<span class="text-muted">{{ '@' . $version }}</span>
+                        </code>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        @if ($composer !== [])
+            <div class="border-t border-subtle/80 bg-sidebar/40 px-4 py-3">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-medium text-secondary">Optional Composer Packages (for Server-Side / SSR)</span>
+                    <span class="font-mono text-[11px] text-muted">{{ count($composer) }} pkg</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                    @foreach ($composer as $pkg => $version)
+                        <code class="rounded-md border border-subtle bg-card px-2 py-0.5 font-mono text-[11px] text-primary">
+                            {{ $pkg }}<span class="text-muted">{{ ':' . $version }}</span>
                         </code>
                     @endforeach
                 </div>

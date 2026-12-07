@@ -26,6 +26,7 @@ class DocsInspector
      * @return array{
      *     file_notes: array<string, string>,
      *     presets: list<string>,
+     *     composer: array<string, string>,
      *     props: array<string, list<array{name: string, type: string, default: string, description: string}>>,
      *     slots: list<array{name: string, description: string}>,
      *     events: list<array{name: string, detail: string, description: string}>,
@@ -46,6 +47,7 @@ class DocsInspector
         return [
             'file_notes' => is_array($raw['file_notes'] ?? null) ? $raw['file_notes'] : [],
             'presets' => is_array($raw['presets'] ?? null) ? $raw['presets'] : [],
+            'composer' => is_array($raw['composer'] ?? null) ? $raw['composer'] : [],
             'props' => is_array($raw['props'] ?? null) ? $raw['props'] : [],
             'slots' => is_array($raw['slots'] ?? null) ? $raw['slots'] : [],
             'events' => is_array($raw['events'] ?? null) ? $raw['events'] : [],

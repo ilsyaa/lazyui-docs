@@ -48,6 +48,18 @@
                 description="Publish the component and its assets directly into your application via Artisan."
             >
                 <x-docs.code lang="bash" :code="'php artisan lazy:component ' . $installComponent" />
+
+                @if (! empty($spec['composer']))
+                    <div class="space-y-2 pt-1">
+                        <p class="text-xs text-secondary">
+                            Optional backend package for Server-Side Rendering (SSR) via Composer:
+                        </p>
+                        <x-docs.code
+                            lang="bash"
+                            :code="'composer require ' . implode(' ', array_keys($spec['composer']))"
+                        />
+                    </div>
+                @endif
             </x-docs.section>
 
             {{-- 3. Examples (Basic Usage first, followed by variations) --}}
@@ -125,13 +137,17 @@
             @endif
 
             {{-- 9. Published Files & Dependencies --}}
-            @if ($publishedFiles !== [] || $npmPackages !== [])
+            @if ($publishedFiles !== [] || $npmPackages !== [] || ! empty($spec['composer']))
                 <x-docs.section
                     id="published-files"
                     title="Published Files"
                     description="Files copied into your application and external packages managed by lazy:component."
                 >
-                    <x-docs.published-files :files="$publishedFiles" :npm="$npmPackages" />
+                    <x-docs.published-files
+                        :files="$publishedFiles"
+                        :npm="$npmPackages"
+                        :composer="$spec['composer'] ?? []"
+                    />
                 </x-docs.section>
             @endif
         </div>

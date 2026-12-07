@@ -108,6 +108,55 @@ $ssrCode = <<<'BLADE'
     </thead>
 </x-lazy::datatable>
 BLADE;
+
+$yajraBackendCode = <<<'PHP'
+// routes/web.php
+Route::get('/users/data', [UserController::class, 'data'])->name('users.data');
+
+// app/Http/Controllers/UserController.php
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Yajra\DataTables\Facades\DataTables;
+
+public function data(Request $request): JsonResponse
+{
+    $query = User::query()
+        ->leftJoin('departments', 'departments.id', '=', 'users.department_id')
+        ->select([
+            'users.id',
+            'users.name',
+            'users.email',
+            'users.role',
+            'users.status',
+            'users.salary',
+            'departments.name as department_name',
+        ]);
+
+    return DataTables::eloquent($query)
+        // Custom filter slot values from ?filters[...]
+        ->filter(function ($q) use ($request): void {
+            $filters = $request->input('filters', []);
+            if (! is_array($filters)) {
+                return;
+            }
+
+            $q->when($filters['department_id'] ?? null, fn ($b, $dept) => $b->where('users.department_id', (int) $dept))
+                ->when($filters['role'] ?? null, fn ($b, $role) => $b->where('users.role', (string) $role))
+                ->when($filters['status'] ?? null, fn ($b, $status) => $b->where('users.status', (string) $status));
+        }, true)
+        // Map joined alias column for global search & ColumnControl search
+        ->filterColumn('department_name', function ($q, string $keyword): void {
+            $q->where('departments.name', 'like', "%{$keyword}%");
+        })
+        ->orderColumn('department_name', function ($q, string $order): void {
+            $q->orderBy('departments.name', $order);
+        })
+        ->addColumn('action', fn (User $user): string => view('users.partials.actions', ['user' => $user])->render())
+        ->rawColumns(['action'])
+        ->toJson();
+}
+PHP;
 @endphp
 
 <div class="space-y-8">
@@ -405,6 +454,7 @@ BLADE;
             Return <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">{ draw, recordsTotal, recordsFiltered, data }</code> from your controller, and render <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">&lt;x-lazy::dropdown&gt;</code> in the <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">action</code> column.
         </div>
     </x-docs.preview>
+    <x-docs.code lang="php" :code="$yajraBackendCode" />
 
     <x-docs.preview
         title="Bulk Action Handler (LazyDataTable.onBulk)"
