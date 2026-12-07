@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -261,5 +262,42 @@ class DocsController extends Controller
         return response()->json([
             'url' => '/storage/'.ltrim($path, '/'),
         ]);
+    }
+
+    /**
+     * Demo endpoint for <x-lazy::form ajax> preview (returns real JSON & 422 validation).
+     */
+    public function formDemo(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'min:3', 'max:120'],
+            'slug' => ['required', 'string', 'min:3', 'max:120'],
+            'summary' => ['nullable', 'string', 'max:500'],
+            'intent' => ['nullable', 'in:stay,exit'],
+        ]);
+
+        $intent = $validated['intent'] ?? 'exit';
+
+        return response()->json([
+            'message' => $intent === 'stay'
+                ? 'Draft saved! Staying on the editor.'
+                : 'Article saved! Ready to redirect.',
+            'intent' => $intent,
+            'data' => [
+                'title' => $validated['title'],
+                'slug' => $validated['slug'],
+            ],
+            'saved_at' => now()->format('H:i:s'),
+        ]);
+    }
+
+    /**
+     * Demo endpoint for Mode 1 (Standard HTML Form) — redirects back with flash status.
+     */
+    public function formStandardDemo(Request $request): RedirectResponse
+    {
+        return back()
+            ->with('docs_form_standard_status', 'Standard HTML form submitted & page reloaded at '.now()->format('H:i:s').' (HTTP '.$request->method().' via @method spoofing).')
+            ->with('lazy-toast-success', 'Standard HTML form submitted & reloaded!');
     }
 }
