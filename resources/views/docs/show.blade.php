@@ -47,14 +47,13 @@
                 @endif
             </header>
 
-            {{-- 2. Installation & Published Files --}}
+            {{-- 2. Installation --}}
             <x-docs.section
                 id="installation"
                 title="Installation"
                 description="Publish the component and its assets directly into your application via Artisan."
             >
                 <x-docs.code lang="bash" :code="'php artisan lazy:component ' . $installComponent" />
-                <x-docs.published-files :files="$publishedFiles" :npm="$npmPackages" />
             </x-docs.section>
 
             {{-- 3. Examples (Basic Usage first, followed by variations) --}}
@@ -128,6 +127,17 @@
                     description="Behavioral details, accessibility, and integration notes."
                 >
                     <x-docs.notes :notes="$spec['notes']" />
+                </x-docs.section>
+            @endif
+
+            {{-- 9. Published Files & Dependencies --}}
+            @if ($publishedFiles !== [] || $npmPackages !== [])
+                <x-docs.section
+                    id="published-files"
+                    title="Published Files"
+                    description="Files copied into your application and external packages managed by lazy:component."
+                >
+                    <x-docs.published-files :files="$publishedFiles" :npm="$npmPackages" />
                 </x-docs.section>
             @endif
         </div>
