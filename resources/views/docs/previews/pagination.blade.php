@@ -54,6 +54,7 @@ BLADE;
         title="Basic Usage"
         description="Pass any Laravel Paginator/LengthAwarePaginator or manual total/per-page/current-page props with automatic ellipsis and summary."
         :code="$basicCode"
+        bare
     >
         <div class="w-full space-y-5">
             <x-lazy::pagination :total="180" :per-page="15" :current-page="(int) request('page', 5)" />

@@ -100,8 +100,8 @@
     $activeClass = 'bg-accent text-accent-foreground border border-transparent';
 
     $idleClass = match ($variant) {
-        'filled' => 'border border-transparent bg-elevated/70 text-secondary hover:bg-elevated hover:text-primary',
-        default => 'lazy-control border border-subtle bg-card text-secondary hover:bg-elevated/60 hover:text-primary',
+        'filled' => 'border border-transparent bg-elevated/75 text-secondary hover:bg-elevated hover:text-primary',
+        default => 'border border-strong/70 bg-transparent text-secondary hover:bg-elevated/60 hover:text-primary',
     };
 
     $disabledClass = 'pointer-events-none opacity-45';

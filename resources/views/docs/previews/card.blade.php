@@ -44,7 +44,7 @@ BLADE;
 @endphp
 
 <div class="mb-10 space-y-8">
-    <x-docs.preview title="Usage" :code="$usageCode">
+    <x-docs.preview title="Usage" :code="$usageCode" bare>
         <x-lazy::card class="w-full max-w-md" title="API Tokens" description="Manage personal access tokens for your Laravel application.">
             <p class="text-sm leading-relaxed text-secondary">
                 Tokens allow third-party services and CLI tools to authenticate with your workspace on your behalf.
@@ -52,7 +52,7 @@ BLADE;
         </x-lazy::card>
     </x-docs.preview>
 
-    <x-docs.preview title="With Footer" :code="$footerCode">
+    <x-docs.preview title="With Footer" :code="$footerCode" bare>
         <x-lazy::card class="w-full max-w-md" title="Workspace Settings" description="Manage your team preferences and billing.">
             <p class="text-sm text-secondary">
                 All changes are synced across your active sessions automatically.
@@ -67,7 +67,7 @@ BLADE;
         </x-lazy::card>
     </x-docs.preview>
 
-    <x-docs.preview title="Composable Sub-components" :code="$composableCode">
+    <x-docs.preview title="Composable Sub-components" :code="$composableCode" bare>
         <x-lazy::card padding="none" class="w-full max-w-md">
             <x-lazy::card.header>
                 <x-lazy::card.title>Create Project</x-lazy::card.title>

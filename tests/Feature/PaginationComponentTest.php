@@ -41,7 +41,7 @@ it('renders livewire wire:click buttons, simple mode, and hides when only 1 page
         ->toContain('Page')
         ->toContain('2')
         ->toContain('5')
-        ->toContain('bg-elevated/70')
+        ->toContain('bg-elevated/75')
         ->toContain('h-10');
 });
 

@@ -66,6 +66,7 @@ BLADE;
         title="Usage (Grouped Card)"
         description="The default variant groups all items into a single unified card; opening a new item automatically closes the previous one."
         :code="$usageCode"
+        bare
     >
         <div class="w-full">
             <x-lazy::accordion>
@@ -88,6 +89,7 @@ BLADE;
         title="Separated, Multiple & Plus Icon"
         description="Use variant='separated', multiple, and icon-type='plus' for separate cards that can be expanded simultaneously."
         :code="$separatedCode"
+        bare
     >
         <div class="w-full">
             <x-lazy::accordion variant="separated" multiple icon-type="plus">

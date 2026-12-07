@@ -33,7 +33,9 @@
 
     {{-- Preview Box --}}
     @if ($bare)
-        <div>{{ $slot }}</div>
+        <div class="flex min-h-36 flex-wrap items-center justify-center gap-3 rounded-xl border border-subtle bg-canvas p-6 sm:p-8">
+            {{ $slot }}
+        </div>
     @else
         <div class="lazy-surface flex min-h-36 flex-wrap items-center justify-center gap-3 rounded-xl bg-card p-6 sm:p-8">
             {{ $slot }}
