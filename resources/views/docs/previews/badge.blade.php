@@ -1,15 +1,17 @@
 @php
-$variantsCode = <<<'BLADE'
-<div class="space-y-3">
-    <div class="flex flex-wrap items-center gap-2">
-        <x-lazy::badge>Default</x-lazy::badge>
-        <x-lazy::badge variant="accent">Accent</x-lazy::badge>
-        <x-lazy::badge variant="success">Deployed</x-lazy::badge>
-        <x-lazy::badge variant="warning">Pending</x-lazy::badge>
-        <x-lazy::badge variant="danger">Failed</x-lazy::badge>
-        <x-lazy::badge variant="info">Preview</x-lazy::badge>
-    </div>
+$basicCode = <<<'BLADE'
+<div class="flex flex-wrap items-center gap-2">
+    <x-lazy::badge>Default</x-lazy::badge>
+    <x-lazy::badge variant="accent">Accent</x-lazy::badge>
+    <x-lazy::badge variant="success">Deployed</x-lazy::badge>
+    <x-lazy::badge variant="warning">Pending</x-lazy::badge>
+    <x-lazy::badge variant="danger">Failed</x-lazy::badge>
+    <x-lazy::badge variant="info">Preview</x-lazy::badge>
+</div>
+BLADE;
 
+$appearancesCode = <<<'BLADE'
+<div class="space-y-3">
     <div class="flex flex-wrap items-center gap-2">
         <x-lazy::badge appearance="solid">Default</x-lazy::badge>
         <x-lazy::badge variant="accent" appearance="solid">Accent</x-lazy::badge>
@@ -63,20 +65,26 @@ BLADE;
 
 <div class="mb-10 space-y-8">
     <x-docs.preview
-        title="Variants & Appearances"
-        description="Supports semantic variants in soft (default), solid, and outline appearances."
-        :code="$variantsCode"
+        title="Basic Usage"
+        description="Semantic status and category badges rendered with the default soft appearance."
+        :code="$basicCode"
+    >
+        <div class="flex flex-wrap items-center gap-2">
+            <x-lazy::badge>Default</x-lazy::badge>
+            <x-lazy::badge variant="accent">Accent</x-lazy::badge>
+            <x-lazy::badge variant="success">Deployed</x-lazy::badge>
+            <x-lazy::badge variant="warning">Pending</x-lazy::badge>
+            <x-lazy::badge variant="danger">Failed</x-lazy::badge>
+            <x-lazy::badge variant="info">Preview</x-lazy::badge>
+        </div>
+    </x-docs.preview>
+
+    <x-docs.preview
+        title="Solid & Outline Appearances"
+        description="Switch between solid and outline appearances across all semantic variants."
+        :code="$appearancesCode"
     >
         <div class="w-full space-y-3">
-            <div class="flex flex-wrap items-center gap-2">
-                <x-lazy::badge>Default</x-lazy::badge>
-                <x-lazy::badge variant="accent">Accent</x-lazy::badge>
-                <x-lazy::badge variant="success">Deployed</x-lazy::badge>
-                <x-lazy::badge variant="warning">Pending</x-lazy::badge>
-                <x-lazy::badge variant="danger">Failed</x-lazy::badge>
-                <x-lazy::badge variant="info">Preview</x-lazy::badge>
-            </div>
-
             <div class="flex flex-wrap items-center gap-2">
                 <x-lazy::badge appearance="solid">Default</x-lazy::badge>
                 <x-lazy::badge variant="accent" appearance="solid">Accent</x-lazy::badge>

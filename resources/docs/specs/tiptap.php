@@ -1,0 +1,254 @@
+<?php
+
+return [
+    'file_notes' => [
+        'resources/js/lazy/components/tiptap.js' => 'Tiptap v3 rich text editor runtime with PHP-driven extension loading, inline image upload/URL block, find & replace, fullscreen mode, and wire:navigate cleanup.',
+        'resources/css/lazy/components/tiptap.css' => 'Simple Editor toolbar, floating dropdown menus, prose typography, table controls, and inline image upload block styles.',
+        'LazyUI\\Support\\Tiptap' => 'PHP helper providing ALL_TOOLS, PRESETS (minimal, standard, full), resolveTools(), and allowlist-based server-side HTML sanitization.',
+    ],
+    'props' => [
+        '<x-lazy::tiptap>' => [
+            [
+                'name' => 'id',
+                'type' => 'string|null',
+                'default' => 'auto',
+                'description' => 'Root element ID used with window.LazyTiptap helpers. Auto-generated when omitted.',
+            ],
+            [
+                'name' => 'name',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Name attribute on the synced hidden <textarea> for form submission and automatic Laravel validation error lookup.',
+            ],
+            [
+                'name' => 'label',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Field label displayed above the editor.',
+            ],
+            [
+                'name' => 'labelTrailing',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Right-aligned text or named slot next to the label.',
+            ],
+            [
+                'name' => 'hint',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Helper text displayed below the editor when no validation error is active.',
+            ],
+            [
+                'name' => 'error',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Validation error message. Automatically falls back to $errors->first($name).',
+            ],
+            [
+                'name' => 'value',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Initial HTML content (overridden when non-empty default slot HTML is provided).',
+            ],
+            [
+                'name' => 'placeholder',
+                'type' => 'string',
+                'default' => "'Start writing...'",
+                'description' => 'Placeholder text shown when the editor document is empty.',
+            ],
+            [
+                'name' => 'preset',
+                'type' => "'minimal'|'standard'|'full'",
+                'default' => "'standard'",
+                'description' => 'Built-in PHP tool preset: minimal (9 tools), standard (21 tools, omits table/horizontalRule/clearFormat), or full (all 24 tools).',
+            ],
+            [
+                'name' => 'tools',
+                'type' => 'array|null',
+                'default' => 'null',
+                'description' => 'Explicit PHP allowlist of tool keys (overrides preset). Controls both toolbar buttons and loaded ProseMirror extensions.',
+            ],
+            [
+                'name' => 'exclude',
+                'type' => 'array',
+                'default' => '[]',
+                'description' => 'Tool keys to remove from the selected preset or allowlist.',
+            ],
+            [
+                'name' => 'toolbar',
+                'type' => 'bool',
+                'default' => 'true',
+                'description' => 'Shows or hides the formatting toolbar (always hidden when readonly is true).',
+            ],
+            [
+                'name' => 'uploadUrl',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Backend POST endpoint URL for inline image block uploads (multipart/form-data with X-CSRF-TOKEN, returning JSON { url }).',
+            ],
+            [
+                'name' => 'imageMode',
+                'type' => "'both'|'upload'|'url'|null",
+                'default' => 'auto',
+                'description' => "Controls the inline image block UI. Defaults to 'both' when uploadUrl is provided, otherwise 'url'.",
+            ],
+            [
+                'name' => 'maxImageSize',
+                'type' => 'int',
+                'default' => '5',
+                'description' => 'Maximum client-side image upload file size in megabytes (MB).',
+            ],
+            [
+                'name' => 'uploadField',
+                'type' => 'string',
+                'default' => "'image'",
+                'description' => 'Multipart FormData field name sent to uploadUrl.',
+            ],
+            [
+                'name' => 'container',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => "Centers editor content with a max-width: 'prose' (48rem), 'sm', 'md', 'lg', 'xl', '2xl', 'wide', 'full', or any CSS length (e.g. '720px').",
+            ],
+            [
+                'name' => 'minHeight',
+                'type' => 'string',
+                'default' => "'220px'",
+                'description' => 'Minimum CSS height of the editable content area.',
+            ],
+            [
+                'name' => 'maxHeight',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Optional maximum CSS height with internal vertical scrolling.',
+            ],
+            [
+                'name' => 'maxlength',
+                'type' => 'int|null',
+                'default' => 'null',
+                'description' => 'Hard character limit enforced by Tiptap CharacterCount.',
+            ],
+            [
+                'name' => 'showCount',
+                'type' => 'bool',
+                'default' => 'false',
+                'description' => 'Displays live word and character counts below the editor.',
+            ],
+            [
+                'name' => 'invalid',
+                'type' => 'bool',
+                'default' => 'false',
+                'description' => 'Forces invalid error border styling.',
+            ],
+            [
+                'name' => 'disabled',
+                'type' => 'bool',
+                'default' => 'false',
+                'description' => 'Disables editing and disables the synced form input.',
+            ],
+            [
+                'name' => 'readonly',
+                'type' => 'bool',
+                'default' => 'false',
+                'description' => 'Renders content in read-only mode without the formatting toolbar.',
+            ],
+            [
+                'name' => 'required',
+                'type' => 'bool',
+                'default' => 'false',
+                'description' => 'Marks the field required (*) and adds required to the synced <textarea>.',
+            ],
+        ],
+    ],
+    'slots' => [
+        [
+            'name' => 'default',
+            'description' => 'Optional initial HTML content (takes precedence over the value prop when non-empty).',
+        ],
+        [
+            'name' => 'labelTrailing',
+            'description' => 'Optional named slot rendered on the right side of the field label row.',
+        ],
+    ],
+    'events' => [
+        [
+            'name' => 'input (on #<id>-input)',
+            'detail' => 'Event (bubbles: true)',
+            'description' => 'Dispatched on the synced hidden <textarea> whenever editor HTML changes, powering Livewire wire:model and native form listeners.',
+        ],
+        [
+            'name' => 'change (on #<id>-input)',
+            'detail' => 'Event (bubbles: true)',
+            'description' => 'Dispatched alongside input whenever editor HTML changes, with temporary image upload placeholders stripped.',
+        ],
+    ],
+    'js_api' => [
+        'title' => 'JavaScript API (window.LazyTiptap)',
+        'description' => 'Global helpers exposed on window.LazyTiptap for reading HTML/text, updating content, focusing, or accessing the Tiptap v3 Editor instance.',
+        'methods' => [
+            [
+                'name' => 'LazyTiptap.get',
+                'signature' => '(idOrEl)',
+                'description' => 'Returns the underlying Tiptap v3 Editor instance for the element ID or DOM node (or null).',
+            ],
+            [
+                'name' => 'LazyTiptap.getHTML',
+                'signature' => '(idOrEl)',
+                'description' => 'Returns the serialized HTML string (or empty string if empty) with unfinished image upload placeholders removed.',
+            ],
+            [
+                'name' => 'LazyTiptap.getText',
+                'signature' => '(idOrEl)',
+                'description' => 'Returns the plain text content of the editor.',
+            ],
+            [
+                'name' => 'LazyTiptap.setContent',
+                'signature' => '(idOrEl, html)',
+                'description' => 'Replaces the editor content with the given HTML string and emits update events to the synced input.',
+            ],
+            [
+                'name' => 'LazyTiptap.clear',
+                'signature' => '(idOrEl)',
+                'description' => 'Clears all content in the editor and syncs the hidden <textarea>.',
+            ],
+            [
+                'name' => 'LazyTiptap.focus',
+                'signature' => '(idOrEl)',
+                'description' => 'Moves keyboard focus into the ProseMirror editor.',
+            ],
+            [
+                'name' => 'LazyTiptap.destroy',
+                'signature' => '(idOrEl)',
+                'description' => 'Destroys the Tiptap Editor instance, clears fullscreen scroll lock if active, and disposes the component.',
+            ],
+        ],
+        'example' => <<<'JS'
+const html = LazyTiptap.getHTML('article-editor');
+const text = LazyTiptap.getText('article-editor');
+
+LazyTiptap.setContent('article-editor', '<p>Updated from JavaScript.</p>');
+LazyTiptap.focus('article-editor');
+
+// Access the native Tiptap v3 Editor instance
+const editor = LazyTiptap.get('article-editor');
+JS,
+    ],
+    'notes' => [
+        [
+            'title' => 'Server-Side Sanitization (Tiptap::sanitize)',
+            'body' => 'Never store unsanitized browser HTML. Call LazyUI\\Support\\Tiptap::sanitize($request->input("content"), preset: "standard", tools: ..., exclude: ...) with the same tool allowlist used in Blade. It strips <script>, <iframe>, <svg>, on* attributes, and unsafe URLs while keeping only tags permitted by the enabled tools.',
+        ],
+        [
+            'title' => 'Image Upload Backend Contract',
+            'body' => 'Clicking + Add inserts an inline Image Upload/URL block. When upload-url is set, files are uploaded via POST multipart/form-data using the uploadField name (default image) and X-CSRF-TOKEN header. Return JSON { "url": "/storage/..." } (src and path keys are also accepted).',
+        ],
+        [
+            'title' => 'Livewire wire:model & wire:navigate Safe',
+            'body' => 'Extra Blade attributes such as wire:model or wire:model.live are forwarded directly to the synced <textarea>, while the ProseMirror surface is wrapped in wire:ignore. Active editors are cleanly destroyed on livewire:navigating via LazyUI.onNavigate and re-mounted on livewire:navigated.',
+        ],
+        [
+            'title' => 'Vite Vendor Chunking',
+            'body' => 'Place @tiptap/* and prosemirror* packages in a dedicated vendor-tiptap chunk in vite.config.js so rich-text editor dependencies are cached separately from your application code.',
+        ],
+    ],
+];

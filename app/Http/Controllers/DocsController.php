@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\DocsInspector;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -24,181 +24,59 @@ class DocsController extends Controller
 
     public function show(string $category, string $slug): View
     {
-        $filePath = base_path("packages/lazyui/docs/components/{$category}/{$slug}.md");
+        $entry = config("docs.categories.{$category}.{$slug}");
 
-        abort_unless(File::isFile($filePath), 404);
+        abort_unless(is_array($entry), 404);
 
-        $parsed = $this->parseMarkdownFile($filePath, $category, $slug);
-        $hasPreview = view()->exists("docs.previews.{$slug}");
-        $sections = $this->splitDocSections($parsed['body'], $hasPreview);
-
-        $markdownOptions = [
-            'html_input' => 'strip',
-            'allow_unsafe_links' => false,
-        ];
-
-        $referenceHtml = Str::markdown($sections['reference'], $markdownOptions);
-        $referenceHtml = str_replace(
-            ['<table>', '</table>'],
-            ['<div class="lazy-prose-table"><table>', '</table></div>'],
-            $referenceHtml,
-        );
+        $spec = DocsInspector::spec($slug);
+        $installComponent = DocsInspector::installComponent($slug);
+        $publishedFiles = DocsInspector::publishedFiles($slug, $spec['file_notes']);
+        $npmPackages = DocsInspector::npmDependencies($slug);
 
         return view('docs.show', [
             'navigation' => $this->navigation(),
-            'doc' => $parsed,
-            'hasPreview' => $hasPreview,
-            'setupHtml' => $sections['setup'] !== '' ? Str::markdown($sections['setup'], $markdownOptions) : null,
-            'html' => $referenceHtml,
+            'doc' => [
+                'title' => $entry['title'] ?? Str::title(str_replace('-', ' ', $slug)),
+                'description' => $entry['description'] ?? '',
+                'category' => Str::title($category),
+                'slug' => $slug,
+                'component' => $entry['component'] ?? null,
+            ],
+            'installComponent' => $installComponent,
+            'publishedFiles' => $publishedFiles,
+            'npmPackages' => $npmPackages,
+            'spec' => $spec,
         ]);
     }
 
     /**
-     * Build navigation grouped by category folder from packages/lazyui/docs/components.
+     * Build navigation grouped by category from config/docs.php.
      *
      * @return array<string, list<array{title: string, description: string, category: string, slug: string, component: ?string, url: string}>>
      */
     protected function navigation(): array
     {
-        $docsDir = base_path('packages/lazyui/docs/components');
-
-        if (! File::isDirectory($docsDir)) {
-            return [];
-        }
-
-        $ordered = [
-            'display' => [],
-            'input' => [],
-            'layout' => [],
-            'overlay' => [],
-            'external' => [],
-        ];
-
+        $categories = config('docs.categories', []);
         $grouped = [];
 
-        foreach (File::directories($docsDir) as $categoryDir) {
-            $category = basename($categoryDir);
+        foreach ($categories as $category => $entries) {
             $items = [];
 
-            foreach (File::glob("{$categoryDir}/*.md") as $file) {
-                $slug = basename($file, '.md');
-                $parsed = $this->parseMarkdownFile($file, $category, $slug);
-
+            foreach ($entries as $slug => $entry) {
                 $items[] = [
-                    'title' => $parsed['title'],
-                    'description' => $parsed['description'],
+                    'title' => $entry['title'] ?? Str::title(str_replace('-', ' ', $slug)),
+                    'description' => $entry['description'] ?? '',
                     'category' => $category,
                     'slug' => $slug,
-                    'component' => $parsed['component'],
+                    'component' => $entry['component'] ?? null,
                     'url' => route('docs.show', ['category' => $category, 'slug' => $slug]),
                 ];
             }
 
-            if ($items !== []) {
-                usort($items, static fn (array $a, array $b): int => $a['title'] <=> $b['title']);
-                $grouped[$category] = $items;
-            }
+            $grouped[$category] = $items;
         }
 
-        return array_merge($ordered, $grouped);
-    }
-
-    /**
-     * Parse YAML-style frontmatter and Markdown body from a doc file.
-     *
-     * @return array{title: string, description: string, category: string, slug: string, component: ?string, body: string}
-     */
-    protected function parseMarkdownFile(string $path, string $category, string $slug): array
-    {
-        $raw = File::get($path);
-        $meta = [
-            'title' => Str::title(str_replace('-', ' ', $slug)),
-            'description' => '',
-            'category' => Str::title($category),
-            'component' => null,
-        ];
-        $body = $raw;
-
-        if (preg_match('/\A---\s*\R(.*?)\R---\s*\R?(.*)\z/s', $raw, $matches) === 1) {
-            $body = $matches[2];
-
-            foreach (preg_split('/\R/', $matches[1]) as $line) {
-                if (preg_match('/^([a-zA-Z0-9_-]+):\s*(.+)$/', trim($line), $kv) === 1) {
-                    $meta[$kv[1]] = trim($kv[2], " \t\"'");
-                }
-            }
-        }
-
-        return [
-            'title' => $meta['title'],
-            'description' => $meta['description'],
-            'category' => $meta['category'],
-            'slug' => $slug,
-            'component' => $meta['component'],
-            'body' => $body,
-        ];
-    }
-
-    /**
-     * Separate initial setup instructions from reference sections and strip duplicated preview/install blocks.
-     *
-     * @return array{setup: string, reference: string}
-     */
-    protected function splitDocSections(string $markdown, bool $hasPreview): array
-    {
-        if (! $hasPreview) {
-            return [
-                'setup' => '',
-                'reference' => $markdown,
-            ];
-        }
-
-        // Remove leading `# Title` + intro paragraph (already rendered in header)
-        $cleaned = preg_replace('/\A\s*#\s+[^\r\n]+\R+(?:(?!^##\s).)*?(?=^##\s|\z)/ms', '', $markdown) ?? $markdown;
-
-        // Split by level-2 headings (`## ...`)
-        $chunks = preg_split('/(?=^##\s)/m', trim($cleaned), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
-        $setupParts = [];
-        $referenceParts = [];
-
-        foreach ($chunks as $chunk) {
-            if (! preg_match('/^##\s+([^\r\n]+)/', trim($chunk), $headingMatch)) {
-                continue;
-            }
-
-            $heading = mb_strtolower(trim($headingMatch[1]));
-
-            if (str_contains($heading, 'inisialisasi')) {
-                $content = preg_replace('/^##\s+[^\r\n]+\R*/', '', trim($chunk)) ?? '';
-                $content = preg_replace('/\R+---\s*\z/', '', trim($content)) ?? $content;
-                if ($content !== '') {
-                    $setupParts[] = $content;
-                }
-
-                continue;
-            }
-
-            // Skip sections already covered by top install bar & live previews
-            if (
-                $heading === 'instalasi'
-                || $heading === 'penggunaan dasar'
-                || $heading === 'variasi'
-                || $heading === 'ukuran & bentuk'
-            ) {
-                continue;
-            }
-
-            $referenceParts[] = trim($chunk);
-        }
-
-        $reference = implode("\n\n", $referenceParts);
-        $reference = preg_replace('/\A(---\s*\R)+/', '', $reference) ?? $reference;
-
-        return [
-            'setup' => implode("\n\n", $setupParts),
-            'reference' => trim($reference),
-        ];
+        return $grouped;
     }
 
     /**

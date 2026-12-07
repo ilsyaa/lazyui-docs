@@ -33,6 +33,51 @@ $ssrColumns = [
     ['data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'align' => 'center'],
 ];
 
+$basicCode = <<<'BLADE'
+<x-lazy::datatable :page-length="5" :length-menu="[5, 10, 25]">
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>Role</th>
+            <th>Department</th>
+            <th data-align="end">Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>Alya Putri</td>
+            <td>Lead Designer</td>
+            <td>Design</td>
+            <td>Active</td>
+        </tr>
+        <tr>
+            <td>Raka Pratama</td>
+            <td>Staff Engineer</td>
+            <td>Engineering</td>
+            <td>Active</td>
+        </tr>
+        <tr>
+            <td>Nadia Kusuma</td>
+            <td>Product Manager</td>
+            <td>Product</td>
+            <td>Active</td>
+        </tr>
+        <tr>
+            <td>Bima Santoso</td>
+            <td>QA Engineer</td>
+            <td>Engineering</td>
+            <td>Pending</td>
+        </tr>
+        <tr>
+            <td>Citra Wijaya</td>
+            <td>Data Analyst</td>
+            <td>Operations</td>
+            <td>Active</td>
+        </tr>
+    </tbody>
+</x-lazy::datatable>
+BLADE;
+
 $ssrCode = <<<'BLADE'
 <x-lazy::datatable
     id="users-ssr"
@@ -66,9 +111,65 @@ BLADE;
 @endphp
 
 <div class="space-y-8">
-    <section class="space-y-4">
+    <x-docs.preview
+        title="Basic Usage"
+        description="Drop a standard HTML table inside <x-lazy::datatable> for zero-config client-side search, sorting, and pagination."
+        :code="$basicCode"
+        bare
+    >
+        <x-lazy::datatable id="docs-dt-basic" :page-length="5" :length-menu="[5, 10, 25]">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th data-align="end">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Alya Putri</td>
+                    <td>Lead Designer</td>
+                    <td>Design</td>
+                    <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
+                </tr>
+                <tr>
+                    <td>Raka Pratama</td>
+                    <td>Staff Engineer</td>
+                    <td>Engineering</td>
+                    <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
+                </tr>
+                <tr>
+                    <td>Nadia Kusuma</td>
+                    <td>Product Manager</td>
+                    <td>Product</td>
+                    <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
+                </tr>
+                <tr>
+                    <td>Bima Santoso</td>
+                    <td>QA Engineer</td>
+                    <td>Engineering</td>
+                    <td><x-lazy::badge variant="warning" size="sm" dot>Pending</x-lazy::badge></td>
+                </tr>
+                <tr>
+                    <td>Citra Wijaya</td>
+                    <td>Data Analyst</td>
+                    <td>Operations</td>
+                    <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
+                </tr>
+            </tbody>
+        </x-lazy::datatable>
+    </x-docs.preview>
+
+    <section id="example-interactive-ssr-playground" class="scroll-mt-20 space-y-4">
         <div>
-            <h2 class="text-base font-medium text-primary">Interactive SSR Playground (1,500 Users)</h2>
+            <h3
+                data-docs-toc-heading
+                data-toc-id="example-interactive-ssr-playground"
+                data-toc-label="Interactive SSR Playground"
+                data-toc-level="3"
+                class="text-base font-medium text-primary"
+            >Interactive SSR Playground (1,500 Users)</h3>
             <p class="mt-0.5 text-sm text-secondary">
                 Server-side DataTables backed by 1,500 seeded <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">User</code> records, <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">leftJoin</code> department sorting, bulk actions, and <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">&lt;x-lazy::dropdown&gt;</code> row actions.
             </p>
@@ -328,7 +429,7 @@ LazyDataTable.onBulk('users-table', {
     },
 });
 JS"
-        language="javascript"
+        lang="js"
         bare
     >
         <div class="lazy-surface rounded-2xl bg-card p-5 text-xs text-secondary">

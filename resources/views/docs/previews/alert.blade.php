@@ -1,4 +1,20 @@
 @php
+    $basicCode = <<<'BLADE'
+<x-lazy::button
+    onclick="(async () => {
+        const confirmed = await LazyAlert.confirm({
+            title: 'Publish release?',
+            description: 'This will immediately deploy the latest build to production.',
+            confirmText: 'Publish',
+            cancelText: 'Cancel',
+        });
+        if (confirmed) LazyToast?.success('Release published');
+    })()"
+>
+    Confirm Action
+</x-lazy::button>
+BLADE;
+
     $chooseCode = <<<'BLADE'
 <x-lazy::button
     variant="secondary"
@@ -111,23 +127,22 @@ BLADE;
 
 <div class="mb-10 space-y-8">
     <x-docs.preview
-        title="Action Choice Alert (Zero-Component)"
-        description="Call LazyAlert.choose() directly without any Blade tags to display multi-action choices with a separate cancel button."
-        :code="$chooseCode"
+        title="Basic Usage"
+        description="Call LazyAlert.confirm() from anywhere without writing Blade markup to await a simple boolean confirmation."
+        :code="$basicCode"
     >
         <x-lazy::button
-            variant="secondary"
-            onclick="LazyAlert.choose({
-                title: 'New Code',
-                description: 'How do you want to receive your new verification code?',
-                actions: [
-                    { label: 'Text message', value: 'sms' },
-                    { label: 'Call My Number', value: 'call' },
-                ],
-                cancelText: 'Cancel',
-            }).then((res) => res && LazyToast?.info('Selected: ' + res))"
+            onclick="(async () => {
+                const confirmed = await LazyAlert.confirm({
+                    title: 'Publish release?',
+                    description: 'This will immediately deploy the latest build to production.',
+                    confirmText: 'Publish',
+                    cancelText: 'Cancel',
+                });
+                if (confirmed) LazyToast?.success('Release published');
+            })()"
         >
-            Request New Code
+            Confirm Action
         </x-lazy::button>
     </x-docs.preview>
 
@@ -178,6 +193,27 @@ BLADE;
                 Info Alert
             </x-lazy::button>
         </div>
+    </x-docs.preview>
+
+    <x-docs.preview
+        title="Action Choice Alert (Zero-Component)"
+        description="Call LazyAlert.choose() directly without any Blade tags to display multi-action choices with a separate cancel button."
+        :code="$chooseCode"
+    >
+        <x-lazy::button
+            variant="secondary"
+            onclick="LazyAlert.choose({
+                title: 'New Code',
+                description: 'How do you want to receive your new verification code?',
+                actions: [
+                    { label: 'Text message', value: 'sms' },
+                    { label: 'Call My Number', value: 'call' },
+                ],
+                cancelText: 'Cancel',
+            }).then((res) => res && LazyToast?.info('Selected: ' + res))"
+        >
+            Request New Code
+        </x-lazy::button>
     </x-docs.preview>
 
     <x-docs.preview

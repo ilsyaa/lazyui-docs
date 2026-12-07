@@ -89,10 +89,123 @@ async function highlightDocsCode() {
     });
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', highlightDocsCode);
-} else {
-    highlightDocsCode();
+let tocObserver = null;
+
+function initDocsToc() {
+    if (tocObserver) {
+        tocObserver.disconnect();
+        tocObserver = null;
+    }
+
+    const article = document.querySelector('[data-docs-article]');
+    const tocList = document.querySelector('[data-docs-toc-list]');
+    const tocAside = document.querySelector('[data-docs-toc]');
+    if (!article || !tocList || !tocAside) return;
+
+    const headings = Array.from(article.querySelectorAll('[data-docs-toc-heading]'));
+    if (headings.length === 0) {
+        tocAside.classList.add('xl:hidden');
+        return;
+    }
+
+    tocAside.classList.remove('xl:hidden');
+    tocList.innerHTML = '';
+
+    const usedIds = new Map();
+    const linksById = new Map();
+
+    headings.forEach((heading) => {
+        let id = heading.dataset.tocId || heading.closest('section')?.id || '';
+        if (!id) return;
+
+        const count = usedIds.get(id) || 0;
+        usedIds.set(id, count + 1);
+        if (count > 0) {
+            id = `${id}-${count + 1}`;
+            const section = heading.closest('section');
+            if (section) section.id = id;
+            heading.dataset.tocId = id;
+        }
+
+        const label = heading.dataset.tocLabel || heading.textContent?.trim() || id;
+        const level = Number(heading.dataset.tocLevel || 2);
+
+        const link = document.createElement('a');
+        link.href = `#${id}`;
+        link.textContent = label;
+        link.dataset.tocTarget = id;
+        link.className = [
+            'block truncate border-l-2 border-transparent py-1 pr-2 transition-colors',
+            level >= 3 ? 'pl-5 text-[11px] text-muted hover:text-primary' : 'pl-3 font-medium text-secondary hover:text-primary',
+        ].join(' ');
+
+        link.addEventListener('click', (e) => {
+            const target = document.getElementById(id);
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.replaceState(null, '', `#${id}`);
+            setActiveToc(id);
+        });
+
+        tocList.appendChild(link);
+        linksById.set(id, link);
+    });
+
+    const setActiveToc = (activeId) => {
+        linksById.forEach((link, id) => {
+            const active = id === activeId;
+            link.classList.toggle('border-accent', active);
+            link.classList.toggle('text-primary', active);
+            link.classList.toggle('border-transparent', !active);
+        });
+    };
+
+    const firstId = linksById.keys().next().value;
+    if (firstId) setActiveToc(firstId);
+
+    const scrollRoot = document.querySelector('.lazy-main');
+    const targets = Array.from(linksById.keys())
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+    if (targets.length > 0 && 'IntersectionObserver' in window) {
+        tocObserver = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+                if (visible.length > 0) {
+                    setActiveToc(visible[0].target.id);
+                }
+            },
+            {
+                root: scrollRoot || null,
+                rootMargin: '-8% 0px -72% 0px',
+                threshold: 0,
+            },
+        );
+
+        targets.forEach((el) => tocObserver.observe(el));
+    }
 }
 
-document.addEventListener('livewire:navigated', highlightDocsCode);
+function bootDocsPage() {
+    highlightDocsCode();
+    initDocsToc();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootDocsPage);
+} else {
+    bootDocsPage();
+}
+
+document.addEventListener('livewire:navigating', () => {
+    if (tocObserver) {
+        tocObserver.disconnect();
+        tocObserver = null;
+    }
+});
+
+document.addEventListener('livewire:navigated', bootDocsPage);
