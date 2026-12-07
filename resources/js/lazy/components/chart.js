@@ -1,6 +1,6 @@
 // LazyUI Chart Component — Powered by ApexCharts (Adaptive Theme/Palette Sync & wire:navigate safe)
 import ApexCharts from 'apexcharts';
-import { LazyBaseComponent, LazyUI } from '../core/index.js';
+import { animate, LazyBaseComponent, LazyUI, prefersReducedMotion } from '../core/index.js';
 
 const chartInstances = new Map();
 let colorProbeCanvas = null;
@@ -199,8 +199,17 @@ function buildApexOptions(cfg, tokens) {
             background: 'transparent',
             fontFamily: tokens.fontFamily,
             animations: {
-                enabled: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-                speed: 350,
+                enabled: !prefersReducedMotion(),
+                easing: 'easeinout',
+                speed: 700,
+                animateGradually: {
+                    enabled: true,
+                    delay: 110,
+                },
+                dynamicAnimation: {
+                    enabled: true,
+                    speed: 380,
+                },
             },
         },
         colors,
@@ -366,6 +375,8 @@ class ChartComponent extends LazyBaseComponent {
         this.canvas = element.querySelector('[data-lazy-chart-canvas]');
         this.config = this.parseConfig();
         this.chart = null;
+        this.themeSignature = null;
+        this.pendingFrame = null;
 
         if (this.canvas) {
             this.mount();
@@ -382,15 +393,55 @@ class ChartComponent extends LazyBaseComponent {
 
     mount() {
         this.destroy();
-        const options = buildApexOptions(this.config, getThemeTokens());
-        this.chart = new ApexCharts(this.canvas, options);
-        this.chart.render();
-        chartInstances.set(this.element, this);
+
+        const renderNow = () => {
+            this.pendingFrame = null;
+            if (!this.element.isConnected || this.chart) return;
+            const tokens = getThemeTokens();
+            this.themeSignature = JSON.stringify(tokens);
+            const options = buildApexOptions(this.config, tokens);
+            this.chart = new ApexCharts(this.canvas, options);
+            this.chart.render();
+            chartInstances.set(this.element, this);
+
+            if (!prefersReducedMotion() && this.canvas) {
+                this.enterAnim?.stop?.();
+                this.enterAnim = animate(
+                    this.canvas,
+                    { opacity: [0, 1], y: [8, 0] },
+                    { duration: 0.36, ease: [0.22, 1, 0.36, 1] },
+                );
+            }
+        };
+
+        const rect = this.element.getBoundingClientRect();
+        const inViewportNow = rect.top < window.innerHeight && rect.bottom > 0;
+
+        if (inViewportNow || !('IntersectionObserver' in window)) {
+            this.pendingFrame = requestAnimationFrame(() => renderNow());
+            return;
+        }
+
+        this.observer = new IntersectionObserver(
+            (entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) {
+                    this.observer?.disconnect();
+                    this.observer = null;
+                    this.pendingFrame = requestAnimationFrame(() => renderNow());
+                }
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+        );
+        this.observer.observe(this.element);
     }
 
     refreshTheme() {
         if (!this.chart) return;
-        const options = buildApexOptions(this.config, getThemeTokens());
+        const tokens = getThemeTokens();
+        const signature = JSON.stringify(tokens);
+        if (signature === this.themeSignature) return;
+        this.themeSignature = signature;
+        const options = buildApexOptions(this.config, tokens);
         this.chart.updateOptions(options, false, false, false);
     }
 
@@ -405,11 +456,22 @@ class ChartComponent extends LazyBaseComponent {
         if (isPlainObject(options)) {
             this.config.options = deepMerge(this.config.options || {}, options);
         }
-        const merged = buildApexOptions(this.config, getThemeTokens());
+        const tokens = getThemeTokens();
+        this.themeSignature = JSON.stringify(tokens);
+        const merged = buildApexOptions(this.config, tokens);
         this.chart.updateOptions(merged, true, true);
     }
 
     destroy() {
+        if (this.pendingFrame !== null) {
+            cancelAnimationFrame(this.pendingFrame);
+            this.pendingFrame = null;
+        }
+        this.observer?.disconnect();
+        this.observer = null;
+        this.enterAnim?.stop?.();
+        this.enterAnim = null;
+        this.themeSignature = null;
         if (this.chart) {
             try {
                 this.chart.destroy();

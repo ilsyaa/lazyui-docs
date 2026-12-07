@@ -33,6 +33,7 @@
         'curve' => $curve,
         'options' => is_array($options) ? $options : [],
     ];
+    $minHeight = is_numeric($height) ? $height . 'px' : $height;
 @endphp
 
 <div
@@ -41,5 +42,5 @@
     data-chart-config='@json($chartConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)'
     {{ $attributes->only('class')->class(['lazy-chart w-full']) }}
 >
-    <div wire:ignore data-lazy-chart-canvas class="w-full"></div>
+    <div wire:ignore data-lazy-chart-canvas class="w-full" style="min-height: {{ $minHeight }};"></div>
 </div>

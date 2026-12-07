@@ -34,11 +34,6 @@ const LazySettings = {
         this.sentEvent(true);
     },
     setTheme(mode = 'toggle', saveInStore = true, dispatchEvent = true) {
-        const $resetStyles = document.createElement('style');
-        $resetStyles.innerHTML = `*{ transition: unset !important; }`;
-        document.head.appendChild($resetStyles);
-        setTimeout(() => { $resetStyles.remove(); }, 50);
-
         const currentMode = this._get('themeMode') || this.defaultMode;
         const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         let setToHTML = currentMode;
@@ -53,7 +48,13 @@ const LazySettings = {
             setToHTML = mode;
         }
 
-        this.htmlElement.setAttribute('theme-mode', setToHTML);
+        if (this.htmlElement.getAttribute('theme-mode') !== setToHTML) {
+            const $resetStyles = document.createElement('style');
+            $resetStyles.innerHTML = `*{ transition: unset !important; }`;
+            document.head.appendChild($resetStyles);
+            setTimeout(() => { $resetStyles.remove(); }, 50);
+            this.htmlElement.setAttribute('theme-mode', setToHTML);
+        }
 
         const original = mode === 'auto' ? 'auto' : setToHTML;
         this.DOMSettings({ themeMode: original });
