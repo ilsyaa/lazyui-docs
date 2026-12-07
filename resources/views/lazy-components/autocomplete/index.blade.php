@@ -132,10 +132,10 @@
     $inputName = $name ? ($multiple && ! str_ends_with($name, '[]') ? $name.'[]' : $name) : null;
 
     $sizeConfig = match ($size) {
-        'xs' => ['box' => 'min-h-7 rounded-md text-xs', 'px' => 'px-2.5', 'py' => 'py-1', 'gap' => 'gap-1.5', 'icon' => 'size-3.5', 'btn' => 'size-5'],
-        'sm' => ['box' => 'min-h-8 rounded-lg text-xs', 'px' => 'px-2.5', 'py' => 'py-1', 'gap' => 'gap-1.5', 'icon' => 'size-3.5', 'btn' => 'size-5'],
-        'lg' => ['box' => 'min-h-10 rounded-lg text-sm', 'px' => 'px-3.5', 'py' => 'py-1.5', 'gap' => 'gap-2', 'icon' => 'size-4', 'btn' => 'size-6'],
-        default => ['box' => 'min-h-9 rounded-lg text-sm', 'px' => 'px-3', 'py' => 'py-1.5', 'gap' => 'gap-2', 'icon' => 'size-4', 'btn' => 'size-6'],
+        'xs' => ['box' => ($multiple ? 'min-h-7 py-0.5' : 'h-7') . ' rounded-md text-xs', 'px' => 'px-2.5', 'gap' => 'gap-1.5', 'icon' => 'size-3.5', 'btn' => 'size-5'],
+        'sm' => ['box' => ($multiple ? 'min-h-8 py-1' : 'h-8') . ' rounded-lg text-xs', 'px' => 'px-2.5', 'gap' => 'gap-1.5', 'icon' => 'size-3.5', 'btn' => 'size-5'],
+        'lg' => ['box' => ($multiple ? 'min-h-10 py-1' : 'h-10') . ' rounded-lg text-sm', 'px' => 'px-3.5', 'gap' => 'gap-2', 'icon' => 'size-4', 'btn' => 'size-7'],
+        default => ['box' => ($multiple ? 'min-h-9 py-1' : 'h-9') . ' rounded-lg text-sm', 'px' => 'px-3', 'gap' => 'gap-2', 'icon' => 'size-4', 'btn' => 'size-6'],
     };
 
     $variantClass = match ($variant) {
@@ -213,7 +213,6 @@
             'lazy-autocomplete-box relative flex w-full items-center transition-[color,background-color,border-color,box-shadow] duration-150',
             $sizeConfig['box'],
             $sizeConfig['px'],
-            $sizeConfig['py'],
             $sizeConfig['gap'],
             $variantClass,
             'cursor-text' => ! $disabled,
