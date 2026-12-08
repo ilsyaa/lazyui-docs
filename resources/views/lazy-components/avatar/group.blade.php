@@ -21,7 +21,7 @@
     };
 @endphp
 
-<div {{ $attributes->class(['inline-flex items-center [&>*]:ring-2 [&>*]:ring-card', $overlapClass]) }}>
+<div {{ $attributes->class(['inline-flex items-center *:ring-2 *:ring-card', $overlapClass]) }}>
     {{ $slot }}
 
     @if ($remainder !== null && $remainder !== '' && (int) $remainder > 0)
