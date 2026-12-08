@@ -39,6 +39,15 @@
                     </x-slot:icon>
                     Overview
                 </x-lazy::layout.nav.item>
+                <x-lazy::layout.nav.item href="{{ route('docs.installation') }}" :active="request()->routeIs('docs.installation')" :navigate="true">
+                    <x-slot:icon>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">
+                            <polyline points="4 17 10 11 4 5" />
+                            <line x1="12" x2="20" y1="19" y2="19" />
+                        </svg>
+                    </x-slot:icon>
+                    Installation & CLI
+                </x-lazy::layout.nav.item>
                 <x-lazy::layout.nav.item href="{{ route('docs.motion') }}" :active="request()->routeIs('docs.motion')" :navigate="true">
                     <x-slot:icon>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true">

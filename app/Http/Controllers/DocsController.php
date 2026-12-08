@@ -22,6 +22,13 @@ class DocsController extends Controller
         ]);
     }
 
+    public function installation(): View
+    {
+        return view('docs.installation', [
+            'navigation' => $this->navigation(),
+        ]);
+    }
+
     public function motion(): View
     {
         return view('docs.motion', [

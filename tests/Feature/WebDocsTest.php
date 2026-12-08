@@ -92,3 +92,14 @@ it('renders the core motion utility docs page', function () {
         ->assertSee('data-lazy-motion')
         ->assertSee('data-docs-toc', false);
 });
+
+it('renders the installation and cli docs page', function () {
+    $this->get('/docs/installation')
+        ->assertOk()
+        ->assertSee('Installation & CLI Commands', false)
+        ->assertSee('lazy:install')
+        ->assertSee('lazy:component')
+        ->assertSee('lazy:preset')
+        ->assertSee('lazy:skill')
+        ->assertSee('data-docs-toc', false);
+});

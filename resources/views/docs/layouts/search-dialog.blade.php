@@ -8,7 +8,15 @@
                     'description' => 'Introduction, installation, and LazyUI architecture',
                     'category' => 'Getting Started',
                     'url' => route('docs.index'),
-                    'keywords' => 'overview home intro getting started installation setup',
+                    'keywords' => 'overview home intro getting started setup',
+                    'action' => null,
+                ],
+                [
+                    'title' => 'Installation & CLI',
+                    'description' => 'Composer setup and Artisan commands (lazy:install, lazy:component, lazy:preset, lazy:skill)',
+                    'category' => 'Getting Started',
+                    'url' => route('docs.installation'),
+                    'keywords' => 'install installation cli artisan composer lazy:install lazy:component lazy:preset lazy:skill setup',
                     'action' => null,
                 ],
                 [
