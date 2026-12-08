@@ -111,6 +111,11 @@ return [
                 'description' => 'Adaptive radio button and radio group component with description support, card variant, @aware prop inheritance, and zero-JS native behavior.',
                 'component' => '<x-lazy::radio>',
             ],
+            'repeater' => [
+                'title' => 'Repeater',
+                'description' => 'Dynamic form field repeater supporting add, clone with values, remove, reorder, min/max limits, collapsible rows, and automatic Laravel array name indexing.',
+                'component' => '<x-lazy::repeater>',
+            ],
             'select' => [
                 'title' => 'Select',
                 'description' => 'Unified select component supporting basic, native, searchable, multi-select chips, rich icon/image + description options, thousands-of-items datasets, and async remote search.',

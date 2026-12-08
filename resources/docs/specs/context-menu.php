@@ -45,11 +45,23 @@ return [
     'js_api' => [
         'title' => 'JavaScript API (window.LazyContextMenu)',
         'description' => 'Open, close, or inspect the active trigger target and payload for any context menu.',
-        'rows' => [
-            ['name' => 'LazyContextMenu.open(id, x, y, targetEl?, payload?)', 'type' => 'void', 'default' => '—', 'description' => 'Programmatically opens the menu at viewport coordinates (x, y).'],
-            ['name' => 'LazyContextMenu.close(id) / closeAll()', 'type' => 'void', 'default' => '—', 'description' => 'Closes a specific menu or all open context menus.'],
-            ['name' => 'LazyContextMenu.getContext(id)', 'type' => '{ target, payload }|null', 'default' => '—', 'description' => 'Returns the element and parsed data-context-payload that triggered the menu.'],
+        'methods' => [
+            ['name' => 'open', 'signature' => '(id, x, y, targetEl?, payload?)', 'description' => 'Programmatically opens the menu at viewport coordinates (x, y).'],
+            ['name' => 'close', 'signature' => '(id)', 'description' => 'Closes a specific open context menu.'],
+            ['name' => 'closeAll', 'signature' => '()', 'description' => 'Closes any currently open context menu.'],
+            ['name' => 'getContext', 'signature' => '(id)', 'description' => 'Returns { target, payload } for the element that triggered the menu.'],
         ],
+        'example' => <<<'JS'
+// Listen for menu selections on a shared row menu
+document.getElementById('file-ctx').addEventListener('lazy-context-menu-select', (e) => {
+    const { label, payload } = e.detail;
+    console.log(`Action "${label}" on`, payload);
+});
+
+// Programmatically open near a button (e.g. mobile fallback)
+const rect = buttonEl.getBoundingClientRect();
+LazyContextMenu.open('file-ctx', rect.left, rect.bottom, buttonEl, { id: 42 });
+JS,
     ],
     'notes' => [
         [

@@ -30,9 +30,13 @@ return [
     'js_api' => [
         'title' => 'JavaScript API (window.LazyTimeline)',
         'description' => 'Replay timeline draw-down and staggered reveal animations programmatically.',
-        'rows' => [
-            ['name' => 'LazyTimeline.animate(id)', 'type' => 'void', 'default' => '—', 'description' => 'Replays the staggered marker pop, vertical line draw-down, and content slide-fade animation.'],
+        'methods' => [
+            ['name' => 'animate', 'signature' => '(id)', 'description' => 'Replays the staggered marker pop, vertical line draw-down, and content slide-fade animation.'],
         ],
+        'example' => <<<'JS'
+// Replay the timeline entrance animation on demand
+LazyTimeline.animate('deploy-log');
+JS,
     ],
     'notes' => [
         [

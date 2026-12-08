@@ -55,11 +55,24 @@ return [
     'js_api' => [
         'title' => 'JavaScript API (window.LazyCommand)',
         'description' => 'Control command palettes programmatically, switch scope filters, or inject dynamic async search results.',
-        'rows' => [
-            ['name' => 'LazyCommand.open(id) / close(id) / toggle(id)', 'type' => 'void', 'default' => '—', 'description' => 'Opens, closes, or toggles a modal command palette.'],
-            ['name' => 'LazyCommand.setQuery(id, query)', 'type' => 'void', 'default' => '—', 'description' => 'Sets the search query programmatically and updates filtering + highlights.'],
-            ['name' => 'LazyCommand.setScope(id, scope)', 'type' => 'void', 'default' => '—', 'description' => 'Activates a scope filter chip (or pass null to clear).'],
-            ['name' => 'LazyCommand.setResults(id, groupsOrItems)', 'type' => 'void', 'default' => '—', 'description' => 'Replaces the results list dynamically from JSON/async responses.'],
+        'methods' => [
+            ['name' => 'open', 'signature' => '(id)', 'description' => 'Opens a modal command palette and focuses the search input.'],
+            ['name' => 'close', 'signature' => '(id)', 'description' => 'Closes an open modal command palette.'],
+            ['name' => 'toggle', 'signature' => '(id)', 'description' => 'Toggles the modal command palette open/closed.'],
+            ['name' => 'setQuery', 'signature' => '(id, query)', 'description' => 'Sets the search query programmatically and updates filtering + highlights.'],
+            ['name' => 'setScope', 'signature' => '(id, scope)', 'description' => 'Activates a scope filter chip (or pass null to clear).'],
+            ['name' => 'setResults', 'signature' => '(id, groupsOrItems)', 'description' => 'Replaces the results list dynamically from JSON/async responses.'],
         ],
+        'example' => <<<'JS'
+// Open palette & pre-filter by scope/query
+LazyCommand.open('global-command');
+LazyCommand.setScope('global-command', 'users');
+LazyCommand.setQuery('global-command', 'alya');
+
+// Listen for item selection
+document.getElementById('global-command').addEventListener('lazy-command-select', (e) => {
+    console.log('Selected:', e.detail.value, e.detail.label);
+});
+JS,
     ],
 ];

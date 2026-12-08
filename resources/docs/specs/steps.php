@@ -40,13 +40,30 @@ return [
     'js_api' => [
         'title' => 'JavaScript API (window.LazySteps)',
         'description' => 'Control multi-step wizards programmatically, register async before-change guards, and update step statuses dynamically.',
-        'rows' => [
-            ['name' => 'LazySteps.next(id) / prev(id)', 'type' => 'Promise<bool>', 'default' => '—', 'description' => 'Advances or returns one step, running validation and onBeforeChange guards when moving forward.'],
-            ['name' => 'LazySteps.go(id, step)', 'type' => 'Promise<bool>', 'default' => '—', 'description' => 'Navigates to a specific 1-based step number.'],
-            ['name' => 'LazySteps.onBeforeChange(id, fn)', 'type' => 'void', 'default' => '—', 'description' => 'Registers a sync or async guard ({ id, from, to, direction }) => boolean; return false to block navigation.'],
-            ['name' => 'LazySteps.setStatus(id, step, status)', 'type' => 'void', 'default' => '—', 'description' => 'Overrides a step status (complete, current, upcoming, error, or auto).'],
-            ['name' => 'LazySteps.get(id)', 'type' => '{ current, total }|null', 'default' => '—', 'description' => 'Returns the current step index and total step count.'],
+        'methods' => [
+            ['name' => 'next', 'signature' => '(id)', 'description' => 'Advances one step after running HTML5 validation and onBeforeChange guards.'],
+            ['name' => 'prev', 'signature' => '(id)', 'description' => 'Returns to the previous step.'],
+            ['name' => 'go', 'signature' => '(id, step)', 'description' => 'Navigates to a specific 1-based step number.'],
+            ['name' => 'onBeforeChange', 'signature' => '(id, async ({ from, to, direction }) => boolean)', 'description' => 'Registers a sync or async guard; return false to block navigation.'],
+            ['name' => 'setStatus', 'signature' => '(id, step, status)', 'description' => 'Overrides a step status (complete, current, upcoming, error, or auto).'],
+            ['name' => 'get', 'signature' => '(id)', 'description' => 'Returns { current, total } for the stepper instance.'],
         ],
+        'example' => <<<'JS'
+// Async server-side guard before advancing from step 1
+LazySteps.onBeforeChange('onboarding-wizard', async ({ from, direction }) => {
+    if (direction === 'next' && from === 1) {
+        const res = await fetch('/api/check-email');
+        if (!res.ok) {
+            LazySteps.setStatus('onboarding-wizard', 1, 'error');
+            return false;
+        }
+    }
+    return true;
+});
+
+// Navigate programmatically
+LazySteps.next('onboarding-wizard');
+JS,
     ],
     'notes' => [
         [
