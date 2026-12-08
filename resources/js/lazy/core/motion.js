@@ -30,13 +30,13 @@ const BUILTIN_PRESETS = {
         keyframes: { opacity: [0.001, 1], y: [-distance, 0] },
         options: { duration: 0.48, ease: EASE.outExpo },
     }),
-    'slide-left': ({ distance = 18 } = {}) => ({
+    'slide-left': ({ distance = 36 } = {}) => ({
         keyframes: { opacity: [0.001, 1], x: [distance, 0] },
-        options: { duration: 0.46, ease: EASE.outExpo },
+        options: { duration: 0.5, ease: EASE.outQuart },
     }),
-    'slide-right': ({ distance = 18 } = {}) => ({
+    'slide-right': ({ distance = 36 } = {}) => ({
         keyframes: { opacity: [0.001, 1], x: [-distance, 0] },
-        options: { duration: 0.46, ease: EASE.outExpo },
+        options: { duration: 0.5, ease: EASE.outQuart },
     }),
     'zoom-in': ({ scale = 0.92 } = {}) => ({
         keyframes: { opacity: [0.001, 1], scale: [scale, 1] },
@@ -513,11 +513,10 @@ function countTo(
         el.textContent = formatVal(0);
     }
 
-    el.style.transformOrigin = 'left center';
-    const dir = endVal >= startVal ? 1 : -1;
-    let tickAnim = null;
-    const liftAnim = animate(el, { y: [dir * 6, 0], opacity: [0.6, 1] }, { duration: 0.36, delay, ease: EASE.outExpo });
+    const align = getComputedStyle(el).textAlign;
+    el.style.transformOrigin = align === 'center' ? 'center center' : align === 'right' || align === 'end' ? 'right center' : 'left center';
 
+    let tickAnim = null;
     let lastText = el.textContent;
     let lastPulseAt = 0;
 
@@ -559,7 +558,6 @@ function countTo(
 
     const origStop = countAnim.stop?.bind(countAnim);
     countAnim.stop = () => {
-        liftAnim?.stop?.();
         tickAnim?.stop?.();
         activeAnimations.delete(countAnim);
         if (elementAnims.get(el) === countAnim) {

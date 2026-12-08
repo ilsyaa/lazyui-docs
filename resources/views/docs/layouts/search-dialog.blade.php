@@ -12,6 +12,14 @@
                     'action' => null,
                 ],
                 [
+                    'title' => 'Motion Utility',
+                    'description' => 'Core animation presets, stagger, sequence, scroll, count-up, and playground',
+                    'category' => 'Getting Started',
+                    'url' => route('docs.motion'),
+                    'keywords' => 'motion animation animate lazymotion data-lazy-motion preset stagger sequence scroll count bounce spring playground',
+                    'action' => null,
+                ],
+                [
                     'title' => 'Preferences',
                     'description' => 'Customize theme, surface, font, and sidebar mode',
                     'category' => 'Quick Action',

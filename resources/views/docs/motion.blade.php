@@ -178,7 +178,7 @@ $jsRows = [
                             />
                         </div>
 
-                        <div class="space-y-1">
+                        <div data-mp-field="ease" class="space-y-1 transition-opacity">
                             <label for="mp-ease" class="text-[11px] font-medium text-muted">Ease / Spring</label>
                             <x-lazy::select
                                 id="mp-ease"
@@ -197,7 +197,7 @@ $jsRows = [
                             />
                         </div>
 
-                        <div class="space-y-1">
+                        <div data-mp-field="repeat" class="space-y-1 transition-opacity">
                             <label for="mp-repeat" class="text-[11px] font-medium text-muted">Repeat</label>
                             <x-lazy::select
                                 id="mp-repeat"
@@ -216,39 +216,46 @@ $jsRows = [
                     <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
                         <div class="space-y-1">
                             <label for="mp-duration" class="text-[11px] font-medium text-muted">Duration (s)</label>
-                            <input id="mp-duration" type="number" step="0.05" min="0.05" max="5" placeholder="auto" class="lazy-control w-full rounded-lg px-2.5 py-1.5 font-mono text-xs text-primary" />
+                            <x-lazy::input id="mp-duration" type="number" size="sm" step="0.05" min="0.05" max="5" placeholder="auto" class="font-mono" />
                         </div>
                         <div class="space-y-1">
                             <label for="mp-delay" class="text-[11px] font-medium text-muted">Delay (s)</label>
-                            <input id="mp-delay" type="number" step="0.05" min="0" max="3" value="0" class="lazy-control w-full rounded-lg px-2.5 py-1.5 font-mono text-xs text-primary" />
+                            <x-lazy::input id="mp-delay" type="number" size="sm" step="0.05" min="0" max="3" value="0" class="font-mono" />
                         </div>
-                        <div class="space-y-1">
+                        <div data-mp-field="distance" class="space-y-1 transition-opacity">
                             <label for="mp-distance" class="text-[11px] font-medium text-muted">Distance (px)</label>
-                            <input id="mp-distance" type="number" step="2" min="0" max="80" placeholder="auto" class="lazy-control w-full rounded-lg px-2.5 py-1.5 font-mono text-xs text-primary" />
+                            <x-lazy::input id="mp-distance" type="number" size="sm" step="2" min="0" max="80" placeholder="auto" class="font-mono" />
                         </div>
-                        <div class="space-y-1">
+                        <div data-mp-field="scale" class="space-y-1 transition-opacity">
                             <label for="mp-scale" class="text-[11px] font-medium text-muted">Scale</label>
-                            <input id="mp-scale" type="number" step="0.02" min="0.5" max="1.5" placeholder="auto" class="lazy-control w-full rounded-lg px-2.5 py-1.5 font-mono text-xs text-primary" />
+                            <x-lazy::input id="mp-scale" type="number" size="sm" step="0.02" min="0.5" max="1.5" placeholder="auto" class="font-mono" />
                         </div>
-                        <div class="space-y-1">
+                        <div data-mp-field="step" class="space-y-1 transition-opacity">
                             <label for="mp-step" class="text-[11px] font-medium text-muted">Stagger Step (s)</label>
-                            <input id="mp-step" type="number" step="0.01" min="0.01" max="0.3" value="0.06" class="lazy-control w-full rounded-lg px-2.5 py-1.5 font-mono text-xs text-primary" />
+                            <x-lazy::input id="mp-step" type="number" size="sm" step="0.01" min="0.01" max="0.3" value="0.06" class="font-mono" />
                         </div>
                     </div>
 
                     <div id="mp-custom-wrap" hidden class="space-y-1">
                         <label for="mp-keyframes" class="text-[11px] font-medium text-muted">Custom Keyframes (JSON)</label>
-                        <input
+                        <x-lazy::input
                             id="mp-keyframes"
                             type="text"
+                            size="sm"
                             value='{"opacity":[0,1],"y":[16,0],"rotate":[-4,0]}'
-                            class="lazy-control w-full rounded-lg px-2.5 py-1.5 font-mono text-xs text-primary"
+                            class="font-mono"
                         />
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-3 border-t border-subtle/60 pt-3">
                         <div class="flex flex-wrap items-center gap-4">
-                            <x-lazy::switch id="mp-stagger" label="Stagger Grid (4 cards)" size="sm" />
+                            <div data-mp-field="stagger" class="transition-opacity">
+                                <x-lazy::switch id="mp-stagger" label="Stagger Grid (4 cards)" size="sm" />
+                            </div>
+                            <div id="mp-count-bounce-wrap" hidden>
+                                <x-lazy::switch id="mp-count-bounce" label="Tick Bounce" size="sm" checked />
+                            </div>
+                            <span id="mp-caps-hint" class="font-mono text-[11px] text-muted"></span>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <x-lazy::button id="mp-play" size="sm">Play Animation</x-lazy::button>
@@ -258,7 +265,7 @@ $jsRows = [
                 </div>
 
                 {{-- Live Stage --}}
-                <div class="flex min-h-56 items-center justify-center rounded-xl border border-subtle bg-canvas p-8" style="perspective: 800px;">
+                <div class="flex min-h-56 items-center justify-center overflow-hidden rounded-xl border border-subtle bg-canvas p-8" style="perspective: 800px;">
                     {{-- Single Stage --}}
                     <div id="mp-stage-single" class="w-full max-w-sm">
                         <div id="mp-target" class="lazy-surface rounded-2xl bg-card p-6 text-center">
@@ -399,6 +406,9 @@ $jsRows = [
                 const scaleEl = document.getElementById('mp-scale');
                 const stepEl = document.getElementById('mp-step');
                 const staggerEl = document.getElementById('mp-stagger');
+                const countBounceEl = document.getElementById('mp-count-bounce');
+                const countBounceWrap = document.getElementById('mp-count-bounce-wrap');
+                const capsHint = document.getElementById('mp-caps-hint');
                 const customWrap = document.getElementById('mp-custom-wrap');
                 const keyframesEl = document.getElementById('mp-keyframes');
                 const stageSingle = document.getElementById('mp-stage-single');
@@ -414,6 +424,35 @@ $jsRows = [
                 const chips = Array.from(document.querySelectorAll('[data-mp-chip]'));
                 const codeTabs = Array.from(document.querySelectorAll('[data-mp-code-tab]'));
 
+                const DISTANCE_PRESETS = new Set(['fade-up', 'fade-down', 'slide-left', 'slide-right', 'blur-in', 'flip-up', 'shake', 'float']);
+                const SCALE_PRESETS = new Set(['zoom-in', 'zoom-out', 'pop', 'bounce', 'pulse']);
+
+                const getCaps = (preset, staggerChecked) => {
+                    const isCount = preset === 'count';
+                    const isCustom = preset === 'custom';
+                    const stagger = !isCount && !isCustom;
+                    return {
+                        ease: !isCount,
+                        repeat: !isCount,
+                        distance: DISTANCE_PRESETS.has(preset),
+                        scale: SCALE_PRESETS.has(preset),
+                        stagger,
+                        step: stagger && staggerChecked,
+                        countBounce: isCount,
+                        custom: isCustom,
+                    };
+                };
+
+                const setFieldEnabled = (name, enabled) => {
+                    const wrap = document.querySelector(`[data-mp-field="${name}"]`);
+                    if (!wrap) return;
+                    wrap.classList.toggle('opacity-40', !enabled);
+                    wrap.classList.toggle('pointer-events-none', !enabled);
+                    wrap.querySelectorAll('input, select, button').forEach((ctrl) => {
+                        ctrl.disabled = !enabled;
+                    });
+                };
+
                 let activeCodeTab = 'html';
                 let activeControl = null;
 
@@ -424,17 +463,23 @@ $jsRows = [
                         const n = Number.parseFloat(v);
                         return Number.isFinite(n) ? n : undefined;
                     };
+                    const preset = presetEl.value || 'fade-up';
+                    const staggerChecked = Boolean(staggerEl?.checked);
+                    const caps = getCaps(preset, staggerChecked);
+
                     return {
-                        preset: presetEl.value || 'fade-up',
+                        preset,
+                        caps,
                         trigger: triggerEl.value || 'load',
-                        ease: easeEl.value || undefined,
-                        repeat: repeatEl.value || undefined,
+                        ease: caps.ease ? (easeEl.value || undefined) : undefined,
+                        repeat: caps.repeat ? (repeatEl.value || undefined) : undefined,
                         duration: num(durationEl),
                         delay: num(delayEl) || 0,
-                        distance: num(distanceEl),
-                        scale: num(scaleEl),
-                        step: num(stepEl) ?? 0.06,
-                        stagger: Boolean(staggerEl?.checked),
+                        distance: caps.distance ? num(distanceEl) : undefined,
+                        scale: caps.scale ? num(scaleEl) : undefined,
+                        step: caps.step ? (num(stepEl) ?? 0.06) : 0.06,
+                        stagger: caps.stagger && staggerChecked,
+                        countBounce: countBounceEl ? Boolean(countBounceEl.checked) : true,
                         keyframesRaw: keyframesEl?.value?.trim() || '{"opacity":[0,1],"y":[16,0]}',
                     };
                 };
@@ -447,6 +492,7 @@ $jsRows = [
                     if (cfg.scale !== undefined) opts.scale = cfg.scale;
                     if (cfg.ease) opts.ease = cfg.ease;
                     if (cfg.repeat) opts.repeat = cfg.repeat === 'infinite' ? 'infinite' : Number(cfg.repeat);
+                    if (cfg.preset === 'count' && !cfg.countBounce) opts.bounce = false;
                     return opts;
                 };
 
@@ -454,7 +500,7 @@ $jsRows = [
                     const opts = buildOptionsObj(cfg);
                     if (activeCodeTab === 'html') {
                         const attrs = [];
-                        if (cfg.stagger && cfg.preset !== 'count' && cfg.preset !== 'custom') {
+                        if (cfg.stagger) {
                             attrs.push(`data-lazy-motion-stagger="${cfg.preset}"`);
                             if (cfg.step !== 0.06) attrs.push(`data-motion-step="${cfg.step}"`);
                         } else {
@@ -468,10 +514,11 @@ $jsRows = [
                         if (cfg.scale !== undefined) attrs.push(`data-motion-scale="${cfg.scale}"`);
                         if (cfg.ease) attrs.push(`data-motion-ease="${cfg.ease}"`);
                         if (cfg.repeat) attrs.push(`data-motion-repeat="${cfg.repeat}"`);
+                        if (cfg.preset === 'count' && !cfg.countBounce) attrs.push('data-motion-bounce="false"');
 
                         if (cfg.preset === 'count') {
                             codeOut.textContent = `<span ${attrs.join(' ')}>$48,290</span>`;
-                        } else if (cfg.stagger && cfg.preset !== 'custom') {
+                        } else if (cfg.stagger) {
                             codeOut.textContent = `<div ${attrs.join('\n     ')}>\n    <div>Card 1</div>\n    <div>Card 2</div>\n    <div>Card 3</div>\n    <div>Card 4</div>\n</div>`;
                         } else {
                             codeOut.textContent = `<div ${attrs.join(' ')}>\n    Animated Content\n</div>`;
@@ -494,11 +541,33 @@ $jsRows = [
 
                 const syncUi = () => {
                     const cfg = readConfig();
-                    customWrap.hidden = cfg.preset !== 'custom';
+                    const { caps } = cfg;
+
+                    setFieldEnabled('ease', caps.ease);
+                    setFieldEnabled('repeat', caps.repeat);
+                    setFieldEnabled('distance', caps.distance);
+                    setFieldEnabled('scale', caps.scale);
+                    setFieldEnabled('stagger', caps.stagger);
+                    setFieldEnabled('step', caps.step);
+
+                    customWrap.hidden = !caps.custom;
+                    countBounceWrap.hidden = !caps.countBounce;
+
+                    const activeList = ['duration', 'delay'];
+                    if (caps.distance) activeList.push('distance');
+                    if (caps.scale) activeList.push('scale');
+                    if (caps.ease) activeList.push('ease');
+                    if (caps.repeat) activeList.push('repeat');
+                    if (caps.countBounce) activeList.push('bounce');
+                    if (caps.custom) activeList.push('keyframes');
+                    if (caps.stagger) activeList.push('stagger');
+                    if (capsHint) {
+                        capsHint.textContent = `Supported: ${activeList.join(', ')}`;
+                    }
+
                     const isCount = cfg.preset === 'count';
-                    const showGrid = cfg.stagger && !isCount && cfg.preset !== 'custom';
-                    stageSingle.hidden = showGrid;
-                    stageGrid.hidden = !showGrid;
+                    stageSingle.hidden = cfg.stagger;
+                    stageGrid.hidden = !cfg.stagger;
                     targetTitle.hidden = isCount;
                     targetNumber.hidden = !isCount;
                     chips.forEach((chip) => {
@@ -529,7 +598,7 @@ $jsRows = [
                         activeControl = window.LazyMotion.countTo(targetNumber, 0, `$${next.toLocaleString('en-US')}`, {
                             delay: cfg.delay,
                             ...(cfg.duration !== undefined ? { duration: cfg.duration } : {}),
-                            bounce: true,
+                            bounce: cfg.countBounce,
                         });
                         return;
                     }
@@ -555,7 +624,7 @@ $jsRows = [
                     activeControl = window.LazyMotion.preset(cfg.preset, targetBox, opts);
                 };
 
-                [presetEl, triggerEl, easeEl, repeatEl, durationEl, delayEl, distanceEl, scaleEl, stepEl, staggerEl, keyframesEl].forEach((el) => {
+                [presetEl, triggerEl, easeEl, repeatEl, durationEl, delayEl, distanceEl, scaleEl, stepEl, staggerEl, countBounceEl, keyframesEl].forEach((el) => {
                     el?.addEventListener('input', syncUi);
                     el?.addEventListener('change', () => {
                         syncUi();
