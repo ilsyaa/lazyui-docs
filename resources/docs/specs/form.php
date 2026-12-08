@@ -51,7 +51,7 @@ return [
         [
             'name' => 'lazy-form (before-submit)',
             'detail' => '{ type, id, form, submitter, submitterName, intent, method, action, event, formData }',
-            'description' => 'Cancelable CustomEvent fired before confirmation and locking. Call event.preventDefault() or return false from LazyForm().on() to abort submission.',
+            'description' => 'Cancelable CustomEvent fired before confirmation and locking. Call event.preventDefault() or return false from form.on("before-submit", fn) to abort submission.',
         ],
         [
             'name' => 'lazy-form (cancelled)',
@@ -71,44 +71,46 @@ return [
         [
             'name' => 'lazy-form (reset)',
             'detail' => '{ type, id, form, submitter, submitterName, intent, method, action, reason? }',
-            'description' => "Fired when LazyForm().reset() unlocks the form or when a native HTML reset button is triggered (reason: 'native-reset').",
+            'description' => "Fired when form.reset() unlocks the form or when a native HTML reset button is triggered (reason: 'native-reset').",
         ],
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyForm)',
-        'description' => 'Subscribe to unified form lifecycle events and programmatically finish or unlock forms.',
+        'description' => 'Resolve a form handle with LazyForm.get(id) to subscribe to lifecycle events and programmatically finish or unlock forms.',
         'methods' => [
-            ['name' => 'LazyForm', 'signature' => '(target: string | HTMLFormElement) => FormHandle', 'description' => 'Returns a handle ({ el, on, finish, reset }) bound to the form element resolved by ID or DOM reference.'],
-            ['name' => 'handle.on', 'signature' => '(typeOrHandler, maybeHandler?) => () => void', 'description' => 'Listens to all lazy-form events via (type, detail, customEvent) or a specific lifecycle type via (detail, customEvent). Returns an unsubscribe function.'],
-            ['name' => 'handle.finish', 'signature' => '(options?: { status?, httpStatus?, response?, errors?, error? }) => FormHandle', 'description' => 'Unlocks the form controls and dispatches the after-submit lifecycle event.'],
-            ['name' => 'handle.reset', 'signature' => '() => FormHandle', 'description' => 'Unlocks controls, clears submitter mirrors, and dispatches the reset event.'],
-            ['name' => 'LazyForm.finish', 'signature' => '(target: string | HTMLFormElement, options?) => void', 'description' => 'Static helper that unlocks a form and emits after-submit by ID or element reference.'],
-            ['name' => 'LazyForm.reset', 'signature' => '(target: string | HTMLFormElement) => void', 'description' => 'Static helper that unlocks a form and emits reset by ID or element reference.'],
-            ['name' => 'LazyForm.resetAll', 'signature' => '() => void', 'description' => 'Silently unlocks every submitting LazyUI form on the page (automatically run on pageshow and Livewire navigation).'],
+            ['name' => 'LazyForm.get', 'signature' => '(target: string|HTMLFormElement): FormHandle|null', 'description' => 'Returns a handle ({ element, on, off, finish, reset }) bound to the resolved <form> element, or null if not found.'],
+            ['name' => 'LazyForm.resetAll', 'signature' => '(): void', 'description' => 'Silently unlocks every submitting LazyUI form on the page (automatically run on pageshow and Livewire navigation).'],
+            ['name' => 'form.on', 'signature' => '(typeOrHandler, maybeHandler?): () => void', 'description' => 'Listens to all lazy-form events via (type, detail, customEvent) or a specific lifecycle type via (detail, customEvent). Returns an unsubscribe function.'],
+            ['name' => 'form.off', 'signature' => '(typeOrHandler, maybeHandler?): void', 'description' => 'Removes a previously registered listener from the form handle.'],
+            ['name' => 'form.finish', 'signature' => '(options?: { status?, httpStatus?, response?, errors?, error? }): FormHandle', 'description' => 'Unlocks the form controls and dispatches the after-submit lifecycle event.'],
+            ['name' => 'form.reset', 'signature' => '(): FormHandle', 'description' => 'Unlocks controls, clears submitter mirrors, and dispatches the reset event.'],
         ],
         'example' => <<<'JS'
+const form = LazyForm.get('post-editor-form');
 let toast = null;
 
-const off = LazyForm('post-editor-form').on((type, detail) => {
-    if (type === 'submitting') {
-        toast = window.LazyToast?.loading(
-            detail.intent === 'stay' ? 'Saving draft...' : 'Saving & exiting...',
-        );
-    }
-
-    if (type === 'after-submit') {
-        if (detail.status === 'success') {
-            toast?.success(detail.response?.message || 'Saved.');
-        } else {
-            toast?.error(detail.error || 'Failed to save.');
+if (form) {
+    const off = form.on((type, detail) => {
+        if (type === 'submitting') {
+            toast = window.LazyToast?.loading(
+                detail.intent === 'stay' ? 'Saving draft...' : 'Saving & exiting...',
+            );
         }
-        toast = null;
-    }
 
-    if (type === 'cancelled') {
-        window.LazyToast?.info('Action cancelled.');
-    }
-});
+        if (type === 'after-submit') {
+            if (detail.status === 'success') {
+                toast?.success(detail.response?.message || 'Saved.');
+            } else {
+                toast?.error(detail.error || 'Failed to save.');
+            }
+            toast = null;
+        }
+
+        if (type === 'cancelled') {
+            window.LazyToast?.info('Action cancelled.');
+        }
+    });
+}
 JS,
     ],
     'notes' => [

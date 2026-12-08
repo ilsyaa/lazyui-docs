@@ -11,6 +11,7 @@ function isInViewport(el) {
 
 class TimelineComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.timeline';
+    static EVENT_PREFIX = 'lazy-timeline-';
 
     constructor(element) {
         super(element);
@@ -118,6 +119,10 @@ class TimelineComponent extends LazyBaseComponent {
         });
     }
 
+    animate() {
+        this.animateEntrance();
+    }
+
     destroy() {
         this.disconnectObserver();
         this.stopAnimations();
@@ -146,7 +151,7 @@ function resolveTimeline(target) {
 }
 
 window.LazyTimeline = {
-    animate: (target) => resolveTimeline(target)?.animateEntrance(),
+    get: resolveTimeline,
     init: initAllTimelines,
     destroy: destroyAllTimelines,
 };

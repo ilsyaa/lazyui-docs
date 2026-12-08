@@ -95,7 +95,7 @@ return [
         ],
     ],
     'js_api' => [
-        'title' => 'window.LazyAlert',
+        'title' => 'JavaScript API (window.LazyAlert)',
         'description' => 'Zero-component Promise API for dynamic alerts, confirmations, and multi-action sheets, plus programmatic open/close control for declarative <x-lazy::alert> elements. Options support { title, description, variant, confirmText, cancelText, confirmVariant, actions, persistent, icon, defaultCancelResult }.',
         'methods' => [
             [

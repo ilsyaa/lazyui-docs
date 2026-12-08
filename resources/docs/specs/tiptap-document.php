@@ -168,48 +168,36 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyTiptapDocument)',
-        'description' => 'Global helpers exposed on window.LazyTiptapDocument for reading/updating document HTML, triggering DOCX/PDF exports, and controlling zoom.',
+        'description' => 'Resolve the document editor instance with LazyTiptapDocument.get(id) to read/update HTML, export DOCX/PDF, control zoom, listen to changes via .on(), or access the native Tiptap Editor via .editor.',
         'methods' => [
-            [
-                'name' => 'LazyTiptapDocument.get',
-                'signature' => '(idOrEl)',
-                'description' => 'Returns the underlying Tiptap v3 Editor instance (or null).',
-            ],
-            [
-                'name' => 'LazyTiptapDocument.getHTML',
-                'signature' => '(idOrEl)',
-                'description' => 'Returns the current document HTML string (empty string if empty) with temporary upload placeholders stripped.',
-            ],
-            [
-                'name' => 'LazyTiptapDocument.setContent',
-                'signature' => '(idOrEl, html)',
-                'description' => 'Replaces the document content with the given HTML and emits synced input events.',
-            ],
-            [
-                'name' => 'LazyTiptapDocument.exportDocx',
-                'signature' => '(idOrEl, filename?)',
-                'description' => 'Lazy-loads the docx package and downloads a styled .docx file with headings, tables, page breaks, margins, headers, and footers.',
-            ],
-            [
-                'name' => 'LazyTiptapDocument.printPdf',
-                'signature' => '(idOrEl)',
-                'description' => 'Opens a print-ready view configured with active @page dimensions, orientation, margins, headers, and footers for PDF saving.',
-            ],
-            [
-                'name' => 'LazyTiptapDocument.setZoom',
-                'signature' => '(idOrEl, pct)',
-                'description' => 'Sets the document paper canvas zoom percentage (clamped between 50 and 150) and recalculates layout.',
-            ],
+            ['name' => 'LazyTiptapDocument.get', 'signature' => '(idOrEl): TiptapDocumentComponent|null', 'description' => 'Returns the TiptapDocumentComponent instance for the given element ID or DOM node.'],
+            ['name' => 'doc.editor', 'signature' => 'Editor|null', 'description' => 'Accesses the underlying native Tiptap v3 Editor instance.'],
+            ['name' => 'doc.getHTML', 'signature' => '(): string', 'description' => 'Returns the current document HTML string (empty string if empty) with temporary upload placeholders stripped.'],
+            ['name' => 'doc.getText', 'signature' => '(): string', 'description' => 'Returns the plain text content of the document.'],
+            ['name' => 'doc.setContent', 'signature' => '(html: string): void', 'description' => 'Replaces the document content with the given HTML and emits synced input events.'],
+            ['name' => 'doc.exportDocx', 'signature' => '(filename?): Promise<void>', 'description' => 'Lazy-loads the docx package and downloads a styled .docx file with headings, tables, page breaks, margins, headers, and footers.'],
+            ['name' => 'doc.printPdf', 'signature' => '(): void', 'description' => 'Opens a print-ready view configured with active @page dimensions, orientation, margins, headers, and footers for PDF saving.'],
+            ['name' => 'doc.setZoom', 'signature' => '(pct: number|string): void', 'description' => 'Sets the paper canvas zoom percentage (50–150), accepts relative "+10"/"-10" or "reset", and recalculates layout.'],
+            ['name' => 'doc.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change events ({ id, html, text }). Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-// Read or update document HTML
-const html = LazyTiptapDocument.getHTML('docs-nda-editor');
-LazyTiptapDocument.setContent('docs-nda-editor', '<h1>Updated Agreement</h1><p>Draft v2</p>');
+const doc = LazyTiptapDocument.get('docs-nda-editor');
 
-// Trigger DOCX export, PDF print, or canvas zoom
-LazyTiptapDocument.exportDocx('docs-nda-editor', 'nda-2026');
-LazyTiptapDocument.printPdf('docs-nda-editor');
-LazyTiptapDocument.setZoom('docs-nda-editor', 90);
+if (doc) {
+    doc.on('change', ({ html }) => console.log('Document changed:', html.length));
+
+    // Read or update document HTML
+    console.log(doc.getHTML());
+    doc.setContent('<h1>Updated Agreement</h1><p>Draft v2</p>');
+
+    // Trigger DOCX export, PDF print, or canvas zoom
+    doc.exportDocx('nda-2026');
+    doc.printPdf();
+    doc.setZoom(90);
+
+    // Access native Tiptap Editor
+    doc.editor?.commands.focus('end');
+}
 JS,
     ],
     'notes' => [

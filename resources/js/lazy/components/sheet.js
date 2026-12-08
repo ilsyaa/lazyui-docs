@@ -39,6 +39,7 @@ function syncStackAttributes() {
 
 class SheetComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.sheet';
+    static EVENT_PREFIX = 'lazy-sheet-';
 
     constructor(element) {
         super(element);
@@ -150,7 +151,8 @@ function resolveSheetElement(id) {
 
 export const LazySheet = {
     get(id) {
-        return resolveSheetElement(id);
+        const el = resolveSheetElement(id);
+        return el ? SheetComponent.getOrCreateInstance(el) : null;
     },
 
     list() {

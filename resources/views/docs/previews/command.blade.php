@@ -262,13 +262,13 @@ PHP;
 <script>
     (() => {
         const bindSsrLog = () => {
-            const ssr = document.getElementById('docs-cmd-ssr');
+            const ssr = window.LazyCommand?.get('docs-cmd-ssr');
             const log = document.getElementById('docs-cmd-ssr-log');
-            if (ssr && ssr.dataset.docsSsrBound !== 'true') {
-                ssr.dataset.docsSsrBound = 'true';
-                ssr.addEventListener('lazy-command-select', (e) => {
-                    if (log) log.textContent = `Selected from backend: ${e.detail?.label} (${e.detail?.value})`;
-                    window.LazyToast?.info(`Selected: ${e.detail?.label}`);
+            if (ssr && ssr.element.dataset.docsSsrBound !== 'true') {
+                ssr.element.dataset.docsSsrBound = 'true';
+                ssr.on('select', ({ label, value }) => {
+                    if (log) log.textContent = `Selected from backend: ${label} (${value})`;
+                    window.LazyToast?.info(`Selected: ${label}`);
                 });
             }
         };

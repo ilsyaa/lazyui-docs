@@ -2,7 +2,6 @@
 import { animate, LazyBaseComponent, LazyUI, prefersReducedMotion } from '../core/index.js';
 
 const activeSteps = new Set();
-const beforeChangeGuards = new Map();
 
 const INDICATOR_CLASSES = [
     'bg-accent',
@@ -67,6 +66,7 @@ const CARD_CLASSES = [
 
 class StepsComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.steps';
+    static EVENT_PREFIX = 'lazy-steps-';
 
     constructor(element) {
         super(element);
@@ -76,6 +76,7 @@ class StepsComponent extends LazyBaseComponent {
         this.panelAnim = null;
         this.shakeAnim = null;
         this.statusOverrides = new Map();
+        this.beforeChangeGuards = new Set();
 
         this.items = Array.from(element.querySelectorAll(':scope > [data-lazy-steps-list] > [data-lazy-steps-item]'));
         this.panels = Array.from(element.querySelectorAll(':scope > [data-lazy-steps-panels] > [data-lazy-steps-panel]'));
@@ -186,8 +187,7 @@ class StepsComponent extends LazyBaseComponent {
             return false;
         }
 
-        const guard = beforeChangeGuards.get(this.element.id);
-        if (typeof guard === 'function') {
+        for (const guard of this.beforeChangeGuards) {
             const allowed = await guard({ id: this.element.id || null, from, to: targetStep, direction });
             if (allowed === false) {
                 return false;
@@ -511,8 +511,33 @@ class StepsComponent extends LazyBaseComponent {
         });
     }
 
+    getState() {
+        return { current: this.current, total: this.total };
+    }
+
+    on(event, handler) {
+        if ((event === 'before-change' || event === 'lazy-steps-before-change') && typeof handler === 'function') {
+            this.beforeChangeGuards.add(handler);
+            return () => this.beforeChangeGuards.delete(handler);
+        }
+        return super.on(event, handler);
+    }
+
+    off(event, handler) {
+        if (event === 'before-change' || event === 'lazy-steps-before-change') {
+            if (handler) {
+                this.beforeChangeGuards.delete(handler);
+            } else {
+                this.beforeChangeGuards.clear();
+            }
+            return;
+        }
+        super.off(event, handler);
+    }
+
     destroy() {
         this.element.removeEventListener('click', this.handleClick);
+        this.beforeChangeGuards.clear();
         this.panelAnim?.stop?.();
         this.shakeAnim?.stop?.();
         activeSteps.delete(this);
@@ -540,21 +565,7 @@ function resolveSteps(target) {
 }
 
 window.LazySteps = {
-    go: (id, step) => resolveSteps(id)?.go(step),
-    next: (id) => resolveSteps(id)?.next(),
-    prev: (id) => resolveSteps(id)?.prev(),
-    setStatus: (id, step, status) => resolveSteps(id)?.setStatus(step, status),
-    get(id) {
-        const inst = resolveSteps(id);
-        return inst ? { current: inst.current, total: inst.total } : null;
-    },
-    onBeforeChange(id, callback) {
-        if (typeof callback === 'function') {
-            beforeChangeGuards.set(id, callback);
-        } else {
-            beforeChangeGuards.delete(id);
-        }
-    },
+    get: resolveSteps,
     init: initAllSteps,
     destroy: destroyAllSteps,
 };

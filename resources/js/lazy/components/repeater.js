@@ -55,6 +55,7 @@ function copyFormValues(source, target) {
 
 class RepeaterComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.repeater';
+    static EVENT_PREFIX = 'lazy-repeater-';
 
     constructor(element) {
         super(element);
@@ -459,11 +460,7 @@ function resolveRepeater(id) {
 }
 
 window.LazyRepeater = {
-    add: (id) => resolveRepeater(id)?.add(),
-    clone: (id, index) => resolveRepeater(id)?.clone(index),
-    remove: (id, index) => resolveRepeater(id)?.remove(index),
-    move: (id, from, to) => resolveRepeater(id)?.move(from, to),
-    count: (id) => resolveRepeater(id)?.count() ?? 0,
+    get: resolveRepeater,
     init: initAllRepeaters,
     destroy: destroyAllRepeaters,
 };

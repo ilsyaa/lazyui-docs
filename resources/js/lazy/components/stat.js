@@ -55,6 +55,7 @@ function isInViewport(el) {
 
 class StatComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.stat';
+    static EVENT_PREFIX = 'lazy-stat-';
 
     constructor(element) {
         super(element);
@@ -392,6 +393,22 @@ class StatComponent extends LazyBaseComponent {
         });
     }
 
+    setValue(value) {
+        this.update({ value });
+    }
+
+    animate() {
+        this.animateEntrance(0);
+    }
+
+    getData() {
+        return {
+            value: this.element.querySelector('[data-lazy-stat-value]')?.textContent?.trim() ?? null,
+            delta: this.element.querySelector('[data-lazy-stat-delta-text]')?.textContent?.trim() ?? null,
+            trend: this.element.querySelector('[data-lazy-stat-delta]')?.dataset.trend ?? null,
+        };
+    }
+
     destroy() {
         this.disconnectObserver();
         this.valueAnim?.stop?.();
@@ -454,22 +471,7 @@ function resolveStat(target) {
 }
 
 window.LazyStat = {
-    update(target, payload) {
-        resolveStat(target)?.update(payload);
-    },
-    setValue(target, value) {
-        resolveStat(target)?.update({ value });
-    },
-    animate(target) {
-        resolveStat(target)?.animateEntrance(0);
-    },
-    get(target) {
-        const inst = resolveStat(target);
-        if (!inst) return null;
-        return {
-            value: inst.element.querySelector('[data-lazy-stat-value]')?.textContent?.trim() ?? null,
-            delta: inst.element.querySelector('[data-lazy-stat-delta-text]')?.textContent?.trim() ?? null,
-            trend: inst.element.querySelector('[data-lazy-stat-delta]')?.dataset.trend ?? null,
-        };
-    },
+    get: resolveStat,
+    init: initAllStats,
+    destroy: destroyAllStats,
 };

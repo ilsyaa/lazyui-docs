@@ -61,6 +61,7 @@ function parseJsonScript(root, selector) {
 
 class DatePickerComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.datepicker';
+    static EVENT_PREFIX = 'lazy-datepicker-';
 
     constructor(element) {
         super(element);
@@ -892,35 +893,19 @@ class DatePickerComponent extends LazyBaseComponent {
     }
 }
 
-function resolvePicker(id) {
-    if (!id) return null;
-    const trigger = document.getElementById(id);
-    const root = trigger?.closest('[data-lazy-datepicker]') ?? (trigger?.hasAttribute('data-lazy-datepicker') ? trigger : null);
+function resolvePicker(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    const root = el?.closest?.('[data-lazy-datepicker]') ?? (el?.hasAttribute?.('data-lazy-datepicker') ? el : null);
     return root ? DatePickerComponent.getOrCreateInstance(root) : null;
 }
 
 export const LazyDatePicker = {
-    open(id) {
-        resolvePicker(id)?.open();
-    },
-    close(id = null) {
-        if (id) {
-            resolvePicker(id)?.close();
-        } else {
-            activePicker?.close();
-        }
+    get(target) {
+        return resolvePicker(target);
     },
     closeAll() {
         activePicker?.close(true);
-    },
-    getValue(id) {
-        return resolvePicker(id)?.getValue() ?? null;
-    },
-    setValue(id, value) {
-        resolvePicker(id)?.setValue(value);
-    },
-    clear(id) {
-        resolvePicker(id)?.clear();
     },
 };
 

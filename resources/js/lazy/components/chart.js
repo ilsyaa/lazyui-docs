@@ -369,6 +369,7 @@ function buildApexOptions(cfg, tokens) {
 
 class ChartComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.chart';
+    static EVENT_PREFIX = 'lazy-chart-';
 
     constructor(element) {
         super(element);
@@ -506,24 +507,17 @@ function refreshAllChartThemes() {
     });
 }
 
+function resolveChart(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    if (!el) return null;
+    const root = el.closest?.('[data-lazy-chart]') ?? (el.hasAttribute?.('data-lazy-chart') ? el : null);
+    return root ? ChartComponent.getOrCreateInstance(root) : null;
+}
+
 const LazyChart = {
+    get: resolveChart,
     init: initAllCharts,
-    get(id) {
-        const el = typeof id === 'string' ? document.getElementById(id) : id;
-        return ChartComponent.getInstance(el)?.chart || null;
-    },
-    update(id, payload = {}) {
-        const el = typeof id === 'string' ? document.getElementById(id) : id;
-        ChartComponent.getInstance(el)?.update(payload);
-    },
-    destroy(id) {
-        const el = typeof id === 'string' ? document.getElementById(id) : id;
-        const inst = ChartComponent.getInstance(el);
-        if (inst) {
-            inst.destroy();
-            inst.dispose();
-        }
-    },
 };
 
 window.LazyChart = LazyChart;

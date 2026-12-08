@@ -90,6 +90,7 @@ function positionPopover(trigger, panel, arrow, preferred = 'bottom', offset = 8
 
 class PopoverComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.popover';
+    static EVENT_PREFIX = 'lazy-popover-';
 
     constructor(element) {
         super(element);
@@ -226,6 +227,9 @@ function resolvePopover(id) {
 }
 
 export const LazyPopover = {
+    get(id) {
+        return resolvePopover(id);
+    },
     open(id) {
         resolvePopover(id)?.open();
     },

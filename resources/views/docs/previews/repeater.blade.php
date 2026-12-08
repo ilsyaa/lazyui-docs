@@ -232,14 +232,14 @@ BLADE;
 <script>
     (() => {
         const bindInvoiceTotal = () => {
-            const root = document.getElementById('docs-repeater-invoice');
+            const repeater = window.LazyRepeater?.get('docs-repeater-invoice');
             const out = document.getElementById('docs-repeater-subtotal');
-            if (!root || !out || root.dataset.totalBound === 'true') return;
-            root.dataset.totalBound = 'true';
+            if (!repeater || !out || repeater.element.dataset.totalBound === 'true') return;
+            repeater.element.dataset.totalBound = 'true';
 
             const recalc = () => {
                 let sum = 0;
-                root.querySelectorAll('[data-repeater-list] > [data-repeater-item]').forEach((row) => {
+                repeater.element.querySelectorAll('[data-repeater-list] > [data-repeater-item]').forEach((row) => {
                     const qty = Number.parseFloat(row.querySelector('[data-inv-qty]')?.value || '0') || 0;
                     const price = Number.parseFloat(row.querySelector('[data-inv-price]')?.value || '0') || 0;
                     sum += qty * price;
@@ -247,8 +247,8 @@ BLADE;
                 out.textContent = `$${sum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             };
 
-            root.addEventListener('input', recalc);
-            root.addEventListener('lazy-repeater-change', recalc);
+            repeater.element.addEventListener('input', recalc);
+            repeater.on('change', recalc);
             recalc();
         };
 

@@ -87,6 +87,7 @@ function positionSubmenu(parentPanel, subTrigger, subPanel, offset = 6) {
 
 class DropdownComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.dropdown';
+    static EVENT_PREFIX = 'lazy-dropdown-';
 
     constructor(element) {
         super(element);
@@ -270,6 +271,9 @@ function resolveDropdown(id) {
 }
 
 export const LazyDropdown = {
+    get(id) {
+        return resolveDropdown(id);
+    },
     open(id) {
         resolveDropdown(id)?.open();
     },

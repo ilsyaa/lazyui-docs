@@ -157,39 +157,30 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyFileUpload)',
-        'description' => 'Global helpers exposed on window.LazyFileUpload for inspecting FilePond instances, reading files, syncing existing previews, and clearing uploads.',
+        'description' => 'Resolve the file uploader instance with LazyFileUpload.get(id) to read files, sync existing previews, clear uploads, listen to events via .on(), or access the native FilePond instance via .pond.',
         'methods' => [
-            [
-                'name' => 'LazyFileUpload.getPond',
-                'signature' => '(id)',
-                'description' => 'Returns the underlying native FilePond instance for the component ID (or null).',
-            ],
-            [
-                'name' => 'LazyFileUpload.getFiles',
-                'signature' => '(id)',
-                'description' => 'Returns an array of native browser File objects currently held in the uploader.',
-            ],
-            [
-                'name' => 'LazyFileUpload.setExisting',
-                'signature' => '(id, files = [])',
-                'description' => 'Replaces the preloaded existing (local) file list—ideal after AJAX or Livewire saves without a full refresh.',
-            ],
-            [
-                'name' => 'LazyFileUpload.clear',
-                'signature' => '(id)',
-                'description' => 'Removes all files currently loaded in the FilePond instance.',
-            ],
+            ['name' => 'LazyFileUpload.get', 'signature' => '(id): FileUploadComponent|null', 'description' => 'Returns the FileUploadComponent instance for the given element ID.'],
+            ['name' => 'upload.pond / getPond', 'signature' => 'FilePond | () => FilePond', 'description' => 'Accesses the underlying native FilePond instance (e.g., upload.pond.addFile(...)).'],
+            ['name' => 'upload.getFiles', 'signature' => '(): File[]', 'description' => 'Returns an array of native browser File objects currently held in the uploader.'],
+            ['name' => 'upload.setExisting', 'signature' => '(files = []): void', 'description' => 'Replaces the preloaded existing (local) file list—ideal after AJAX or Livewire saves without a full refresh.'],
+            ['name' => 'upload.clear', 'signature' => '(): void', 'description' => 'Removes all files currently loaded in the FilePond instance.'],
+            ['name' => 'upload.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to uploaded, revert, change, reorder, or remove-existing events. Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-// Access the native FilePond instance or raw File objects
-const pond = LazyFileUpload.getPond('gallery_upload');
-const files = LazyFileUpload.getFiles('gallery_upload');
+const upload = LazyFileUpload.get('gallery_upload');
 
-// Re-sync existing files after an AJAX/Livewire save
-LazyFileUpload.setExisting('gallery_upload', ['uploads/a.jpg', 'uploads/b.jpg']);
+if (upload) {
+    upload.on('uploaded', ({ key, file }) => {
+        console.log('Uploaded:', key, file.name);
+    });
 
-// Clear all files
-LazyFileUpload.clear('gallery_upload');
+    // Read current File objects or sync existing files after save
+    console.log(upload.getFiles());
+    upload.setExisting(['uploads/a.jpg', 'uploads/b.jpg']);
+
+    // Access the native FilePond instance when needed
+    upload.pond?.processFiles();
+}
 JS,
     ],
     'notes' => [

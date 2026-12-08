@@ -105,7 +105,7 @@ BLADE;
             </div>
 
             <div class="flex justify-end">
-                <x-lazy::button size="xs" variant="secondary" onclick="window.LazyTimeline?.animate('docs-timeline-basic')">
+                <x-lazy::button size="xs" variant="secondary" onclick="window.LazyTimeline?.get('docs-timeline-basic')?.animate()">
                     Replay Animation
                 </x-lazy::button>
             </div>

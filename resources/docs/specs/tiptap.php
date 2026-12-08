@@ -184,53 +184,33 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyTiptap)',
-        'description' => 'Global helpers exposed on window.LazyTiptap for reading HTML/text, updating content, focusing, or accessing the Tiptap v3 Editor instance.',
+        'description' => 'Resolve the editor instance with LazyTiptap.get(id) to read HTML/text, update content, subscribe to change events via .on(), or access the native Tiptap v3 Editor via .editor.',
         'methods' => [
-            [
-                'name' => 'LazyTiptap.get',
-                'signature' => '(idOrEl)',
-                'description' => 'Returns the underlying Tiptap v3 Editor instance for the element ID or DOM node (or null).',
-            ],
-            [
-                'name' => 'LazyTiptap.getHTML',
-                'signature' => '(idOrEl)',
-                'description' => 'Returns the serialized HTML string (or empty string if empty) with unfinished image upload placeholders removed.',
-            ],
-            [
-                'name' => 'LazyTiptap.getText',
-                'signature' => '(idOrEl)',
-                'description' => 'Returns the plain text content of the editor.',
-            ],
-            [
-                'name' => 'LazyTiptap.setContent',
-                'signature' => '(idOrEl, html)',
-                'description' => 'Replaces the editor content with the given HTML string and emits update events to the synced input.',
-            ],
-            [
-                'name' => 'LazyTiptap.clear',
-                'signature' => '(idOrEl)',
-                'description' => 'Clears all content in the editor and syncs the hidden <textarea>.',
-            ],
-            [
-                'name' => 'LazyTiptap.focus',
-                'signature' => '(idOrEl)',
-                'description' => 'Moves keyboard focus into the ProseMirror editor.',
-            ],
-            [
-                'name' => 'LazyTiptap.destroy',
-                'signature' => '(idOrEl)',
-                'description' => 'Destroys the Tiptap Editor instance, clears fullscreen scroll lock if active, and disposes the component.',
-            ],
+            ['name' => 'LazyTiptap.get', 'signature' => '(idOrEl): TiptapComponent|null', 'description' => 'Returns the TiptapComponent instance for the element ID or DOM node.'],
+            ['name' => 'tiptap.editor', 'signature' => 'Editor|null', 'description' => 'Accesses the underlying native Tiptap v3 Editor instance (e.g., tiptap.editor.isActive("bold")).'],
+            ['name' => 'tiptap.getHTML', 'signature' => '(): string', 'description' => 'Returns the serialized HTML string (or empty string if empty) with unfinished upload placeholders removed.'],
+            ['name' => 'tiptap.getText', 'signature' => '(): string', 'description' => 'Returns the plain text content of the editor.'],
+            ['name' => 'tiptap.setContent', 'signature' => '(html: string): void', 'description' => 'Replaces the editor content with the given HTML string and emits update events to the synced input.'],
+            ['name' => 'tiptap.clear', 'signature' => '(): void', 'description' => 'Clears all content in the editor and syncs the hidden <textarea>.'],
+            ['name' => 'tiptap.focus', 'signature' => '(position?): void', 'description' => 'Moves keyboard focus into the ProseMirror editor.'],
+            ['name' => 'tiptap.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change events ({ id, html, text }). Returns an unsubscribe function.'],
+            ['name' => 'tiptap.destroy', 'signature' => '(): void', 'description' => 'Destroys the Tiptap Editor instance and clears fullscreen scroll lock if active.'],
         ],
         'example' => <<<'JS'
-const html = LazyTiptap.getHTML('article-editor');
-const text = LazyTiptap.getText('article-editor');
+const tiptap = LazyTiptap.get('article-editor');
 
-LazyTiptap.setContent('article-editor', '<p>Updated from JavaScript.</p>');
-LazyTiptap.focus('article-editor');
+if (tiptap) {
+    tiptap.on('change', ({ html }) => {
+        console.log('Updated HTML:', html);
+    });
 
-// Access the native Tiptap v3 Editor instance
-const editor = LazyTiptap.get('article-editor');
+    console.log(tiptap.getHTML(), tiptap.getText());
+    tiptap.setContent('<p>Updated from JavaScript.</p>');
+    tiptap.focus('end');
+
+    // Access the native Tiptap v3 Editor instance
+    console.log('Bold active:', tiptap.editor?.isActive('bold'));
+}
 JS,
     ],
     'notes' => [

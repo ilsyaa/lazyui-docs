@@ -198,7 +198,7 @@ return [
         [
             'name' => 'lazy-select-change',
             'detail' => '{ value: string|string[]|null, items: Array<{ value, label, description, icon, image }> }',
-            'description' => 'Dispatched on the root [data-lazy-select] element whenever the selection changes via click, chip removal, clear, or LazySelect.setValue().',
+            'description' => 'Dispatched on the root [data-lazy-select] element whenever the selection changes via click, chip removal, clear, or select.setValue().',
         ],
         [
             'name' => 'lazy-select-search',
@@ -208,54 +208,34 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazySelect)',
-        'description' => 'Programmatic helpers exposed on window.LazySelect targeting a select instance by its element ID.',
+        'description' => 'Resolve the select instance with LazySelect.get(id) to open/close panels, read or update selections, replace options, and subscribe to events via .on().',
         'methods' => [
-            [
-                'name' => 'LazySelect.open',
-                'signature' => '(id: string): void',
-                'description' => 'Opens the dropdown panel for the select matching the given ID.',
-            ],
-            [
-                'name' => 'LazySelect.close',
-                'signature' => '(id?: string|null): void',
-                'description' => 'Closes the specified select panel, or the currently open select if id is omitted.',
-            ],
-            [
-                'name' => 'LazySelect.closeAll',
-                'signature' => '(): void',
-                'description' => 'Immediately closes any open select panel (also called automatically on livewire:navigating).',
-            ],
-            [
-                'name' => 'LazySelect.getValue',
-                'signature' => '(id: string): string|string[]|null',
-                'description' => 'Returns the current value string, an array of values in multiple mode, or null when empty.',
-            ],
-            [
-                'name' => 'LazySelect.setValue',
-                'signature' => '(id: string, value: string|object|Array): void',
-                'description' => 'Programmatically replaces the selection, syncs hidden inputs, and dispatches lazy-select-change.',
-            ],
-            [
-                'name' => 'LazySelect.setOptions',
-                'signature' => '(id: string, options: Array): void',
-                'description' => 'Replaces the in-memory option dataset dynamically and re-renders the panel if currently open.',
-            ],
+            ['name' => 'LazySelect.get', 'signature' => '(id): SelectComponent|null', 'description' => 'Returns the select instance for the given trigger or root element ID.'],
+            ['name' => 'LazySelect.closeAll', 'signature' => '(): void', 'description' => 'Immediately closes any open select panel (also called automatically on livewire:navigating).'],
+            ['name' => 'select.open', 'signature' => '(): void', 'description' => 'Opens the dropdown panel.'],
+            ['name' => 'select.close', 'signature' => '(): void', 'description' => 'Closes the dropdown panel.'],
+            ['name' => 'select.toggle', 'signature' => '(): void', 'description' => 'Toggles the dropdown panel open or closed.'],
+            ['name' => 'select.getValue', 'signature' => '(): string|string[]|null', 'description' => 'Returns the current value string, an array of values in multiple mode, or null when empty.'],
+            ['name' => 'select.setValue', 'signature' => '(value: string|object|Array): void', 'description' => 'Programmatically replaces the selection, syncs hidden inputs, and dispatches change.'],
+            ['name' => 'select.setOptions', 'signature' => '(options: Array): void', 'description' => 'Replaces the in-memory option dataset dynamically and re-renders the panel if currently open.'],
+            ['name' => 'select.clear', 'signature' => '(): void', 'description' => 'Clears the current selection and dispatches change.'],
+            ['name' => 'select.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change or search events. Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-LazySelect.open('region-select');
-LazySelect.setValue('region-select', 'sin1');
-LazySelect.setOptions('region-select', [
-    { value: 'sin1', label: 'Singapore (sin1)', description: 'Asia Pacific' },
-    { value: 'fra1', label: 'Frankfurt (fra1)', description: 'Europe' },
-]);
+const region = LazySelect.get('region-select');
 
-const current = LazySelect.getValue('region-select');
-
-document.getElementById('region-select')
-    ?.closest('[data-lazy-select]')
-    ?.addEventListener('lazy-select-change', (event) => {
-        console.log(event.detail.value, event.detail.items);
+if (region) {
+    region.on('change', ({ value, items }) => {
+        console.log('Selected:', value, items);
     });
+
+    region.setOptions([
+        { value: 'sin1', label: 'Singapore (sin1)', description: 'Asia Pacific' },
+        { value: 'fra1', label: 'Frankfurt (fra1)', description: 'Europe' },
+    ]);
+    region.setValue('sin1');
+    console.log('Current value:', region.getValue());
+}
 JS,
     ],
     'notes' => [

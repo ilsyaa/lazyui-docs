@@ -9,14 +9,14 @@ return [
     ],
     'props' => [
         '<x-lazy::accordion>' => [
-            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique DOM id for targeting the container with LazyAccordion.openAll() or closeAll(). Auto-generated when omitted.'],
+            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique DOM id for resolving the container via LazyAccordion.get(id). Auto-generated when omitted.'],
             ['name' => 'variant', 'type' => "'default'|'separated'|'ghost'", 'default' => "'default'", 'description' => 'Container presentation: default (unified card), separated (individual cards), or ghost (borderless dividers).'],
             ['name' => 'multiple', 'type' => 'bool', 'default' => 'false', 'description' => 'Allow multiple accordion items to stay expanded simultaneously instead of closing siblings.'],
             ['name' => 'iconType', 'type' => "'chevron'|'plus'", 'default' => "'chevron'", 'description' => 'Toggle indicator style rendered on each item trigger (rotating chevron or morphing plus/minus).'],
             ['name' => 'iconPosition', 'type' => "'right'|'left'", 'default' => "'right'", 'description' => 'Placement of the toggle indicator inside each item trigger.'],
         ],
         '<x-lazy::accordion.item>' => [
-            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique DOM id for targeting this item with LazyAccordion.open(), close(), or toggle(). Auto-generated when omitted.'],
+            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique DOM id for targeting this item via accordion.open(itemId), close(itemId), or toggle(itemId). Auto-generated when omitted.'],
             ['name' => 'title', 'type' => 'string|null', 'default' => 'null', 'description' => 'Primary heading text displayed inside the trigger button.'],
             ['name' => 'description', 'type' => 'string|null', 'default' => 'null', 'description' => 'Optional secondary subtitle rendered below the title.'],
             ['name' => 'open', 'type' => 'bool', 'default' => 'false', 'description' => 'Render the item expanded initially during SSR.'],
@@ -36,26 +36,31 @@ return [
         'title' => 'JavaScript API (window.LazyAccordion)',
         'description' => 'Programmatic helpers exposed on window for opening, closing, and toggling accordion items.',
         'methods' => [
-            ['name' => 'LazyAccordion.open', 'signature' => '(itemId: string)', 'description' => 'Opens the item with the given DOM id (closes open siblings when multiple is false).'],
-            ['name' => 'LazyAccordion.close', 'signature' => '(itemId: string)', 'description' => 'Closes the item with the given DOM id.'],
-            ['name' => 'LazyAccordion.toggle', 'signature' => '(itemId: string)', 'description' => 'Toggles the open/closed state of the item with the given DOM id.'],
-            ['name' => 'LazyAccordion.openAll', 'signature' => '(accordionId: string)', 'description' => 'Expands all non-disabled items inside the accordion (only effective when multiple is enabled).'],
-            ['name' => 'LazyAccordion.closeAll', 'signature' => '(accordionId: string)', 'description' => 'Collapses all currently open items inside the accordion.'],
+            ['name' => 'LazyAccordion.get', 'signature' => '(accordionId: string): AccordionComponent|null', 'description' => 'Returns the AccordionComponent instance (.open(itemId), .close(itemId), .toggle(itemId), .openAll(), .closeAll(), .on("opened"|"closed", fn)).'],
+            ['name' => 'accordion.open', 'signature' => '(itemId: string)', 'description' => 'Opens the item with the given DOM id (closes open siblings when multiple is false).'],
+            ['name' => 'accordion.close', 'signature' => '(itemId: string)', 'description' => 'Closes the item with the given DOM id.'],
+            ['name' => 'accordion.toggle', 'signature' => '(itemId: string)', 'description' => 'Toggles the open/closed state of the item with the given DOM id.'],
+            ['name' => 'accordion.openAll', 'signature' => '()', 'description' => 'Expands all non-disabled items inside the accordion (only effective when multiple is enabled).'],
+            ['name' => 'accordion.closeAll', 'signature' => '()', 'description' => 'Collapses all currently open items inside the accordion.'],
+            ['name' => 'accordion.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to opened or closed events ({ id }). Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-LazyAccordion.open('faq-billing');
-LazyAccordion.toggle('faq-security');
-LazyAccordion.openAll('settings-accordion');
+const accordion = LazyAccordion.get('settings-accordion');
 
-document.getElementById('settings-accordion')?.addEventListener('lazy-accordion-opened', (event) => {
-    console.log('Opened item:', event.detail.id);
-});
+if (accordion) {
+    accordion.on('opened', ({ id }) => console.log('Opened item:', id));
+    accordion.on('closed', ({ id }) => console.log('Closed item:', id));
+
+    accordion.open('faq-billing');
+    accordion.toggle('faq-security');
+    accordion.openAll();
+}
 JS,
     ],
     'notes' => [
         [
             'title' => 'Single vs. Multiple Mode',
-            'body' => 'By default, expanding an item automatically collapses any other open sibling. Add the multiple attribute to allow several panels to stay open concurrently and to enable LazyAccordion.openAll().',
+            'body' => 'By default, expanding an item automatically collapses any other open sibling. Add the multiple attribute to allow several panels to stay open concurrently and to enable accordion.openAll().',
         ],
         [
             'title' => 'Keyboard Navigation',

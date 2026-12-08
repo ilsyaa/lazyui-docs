@@ -613,10 +613,12 @@ PHP;
     <x-docs.code lang="php" :code="$yajraBackendCode" />
 
     <x-docs.preview
-        title="Bulk Action Handler (LazyDataTable.onBulk)"
-        description="Register per-action handlers or a single callback with built-in clearSelection() and reload() helpers."
+        title="Bulk Action Handler (table.onBulk)"
+        description="Register per-action handlers or a single callback on LazyDataTable.get(id) with built-in clearSelection() and reload() helpers."
         :code="<<<'JS'
-LazyDataTable.onBulk('users-table', {
+const table = LazyDataTable.get('users-table');
+
+table?.onBulk({
     activate: async (ids, { clearSelection, reload }) => {
         // await fetch('/users/bulk-activate', { ... });
         clearSelection();
@@ -666,27 +668,33 @@ JS"
                 return `<span class="tabular-nums text-muted">${esc(formatted)}</span>`;
             },
         };
-        if (window.LazyDataTable?.render) {
-            window.LazyDataTable.render('docs-dt-playground', cellRenderers);
-        } else {
-            (window.__lazyDtRenderers ??= {})['docs-dt-playground'] = cellRenderers;
-        }
+        const registerHandlers = () => {
+            const table = window.LazyDataTable?.get('docs-dt-playground');
+            if (!table) return;
+            table.render(cellRenderers);
+            table.onBulk({
+                activate: (ids, { clearSelection }) => {
+                    clearSelection();
+                    window.LazyToast?.success?.('Activated', `${ids.length} selected user(s) activated (demo).`);
+                },
+                delete: async (ids, { clearSelection }) => {
+                    const ok = await window.LazyAlert?.danger({
+                        title: `Delete ${ids.length} selected user(s)?`,
+                        description: 'Demo bulk action confirmation via table.onBulk().',
+                    });
+                    if (!ok) return;
+                    clearSelection();
+                    window.LazyToast?.success?.('Deleted', `${ids.length} selected user(s) deleted (demo).`);
+                },
+            });
+        };
 
-        window.LazyDataTable?.onBulk?.('docs-dt-playground', {
-            activate: (ids, { clearSelection }) => {
-                clearSelection();
-                window.LazyToast?.success?.('Activated', `${ids.length} selected user(s) activated (demo).`);
-            },
-            delete: async (ids, { clearSelection }) => {
-                const ok = await window.LazyAlert?.danger({
-                    title: `Delete ${ids.length} selected user(s)?`,
-                    description: 'Demo bulk action confirmation via LazyDataTable.onBulk().',
-                });
-                if (!ok) return;
-                clearSelection();
-                window.LazyToast?.success?.('Deleted', `${ids.length} selected user(s) deleted (demo).`);
-            },
-        });
+        (window.__lazyDtRenderers ??= {})['docs-dt-playground'] = cellRenderers;
+        if (window.LazyDataTable?.get) {
+            registerHandlers();
+        } else {
+            document.addEventListener('DOMContentLoaded', registerHandlers, { once: true });
+        }
 
         const wrap = document.getElementById('dt-playground-wrap');
         const dtCard = wrap?.querySelector('.lazy-datatable');
@@ -804,8 +812,9 @@ JS"
             else dtCard.removeAttribute('data-hoverable');
 
             applyFilterMode(filterMode);
-            window.LazyDataTable?.setExpandMode('docs-dt-playground', expandMode);
-            window.LazyDataTable?.setColumnSearchPosition('docs-dt-playground', colSearchPos);
+            const table = window.LazyDataTable?.get('docs-dt-playground');
+            table?.setExpandMode(expandMode);
+            table?.setColumnSearchPosition(colSearchPos);
 
             const attrs = [
                 'id="users-table"',

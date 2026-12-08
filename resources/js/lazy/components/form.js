@@ -439,19 +439,15 @@ if (import.meta.hot) {
 }
 
 function resolveForm(target) {
-    return typeof target === 'string' ? document.getElementById(target) : target;
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    return el instanceof HTMLFormElement ? el : el?.closest?.('form') ?? null;
 }
 
-function LazyForm(target) {
-    const form = resolveForm(target);
-
+function createFormHandle(form) {
     const handle = {
-        el: form,
+        element: form,
         on(typeOrHandler, maybeHandler) {
-            if (!form) {
-                return () => {};
-            }
-
             const filterType = typeof typeOrHandler === 'string' ? typeOrHandler : null;
             const callback = typeof typeOrHandler === 'function' ? typeOrHandler : maybeHandler;
             if (typeof callback !== 'function') {
@@ -474,6 +470,23 @@ function LazyForm(target) {
                 }
             };
         },
+        off(typeOrHandler, maybeHandler) {
+            const listeners = formListeners.get(form);
+            if (!listeners) return;
+
+            const filterType = typeof typeOrHandler === 'string' ? typeOrHandler : null;
+            const callback = typeof typeOrHandler === 'function' ? typeOrHandler : maybeHandler;
+
+            listeners.forEach((entry) => {
+                if (entry.callback === callback && (filterType === null || entry.filterType === filterType)) {
+                    listeners.delete(entry);
+                }
+            });
+
+            if (listeners.size === 0) {
+                formListeners.delete(form);
+            }
+        },
         finish(options = {}) {
             finishForm(form, options);
             return handle;
@@ -487,8 +500,12 @@ function LazyForm(target) {
     return handle;
 }
 
-LazyForm.finish = (target, options = {}) => finishForm(resolveForm(target), options);
-LazyForm.reset = (target) => resetForm(resolveForm(target));
-LazyForm.resetAll = resetAllForms;
+export const LazyForm = {
+    get(target) {
+        const form = resolveForm(target);
+        return form ? createFormHandle(form) : null;
+    },
+    resetAll: resetAllForms,
+};
 
 window.LazyForm = LazyForm;

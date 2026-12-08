@@ -135,7 +135,7 @@ return [
         ],
     ],
     'js_api' => [
-        'title' => 'window.LazyDialog',
+        'title' => 'JavaScript API (window.LazyDialog)',
         'description' => 'Centralized manager for opening, closing, toggling, and inspecting stacked native <dialog> modals.',
         'methods' => [
             [
@@ -175,15 +175,21 @@ return [
             ],
             [
                 'name' => 'get',
-                'signature' => '(id: string) => HTMLDialogElement | null',
-                'description' => 'Resolves and returns the underlying <dialog> DOM element for the given id.',
+                'signature' => '(id: string) => DialogComponent | null',
+                'description' => 'Resolves and returns the DialogComponent instance (.open(), .close(), .toggle(), .on("opened"|"closed", fn), .element) for the given id.',
             ],
         ],
         'example' => <<<'JS'
-LazyDialog.open('confirm-archive');
-LazyDialog.close();                  // Close the topmost dialog
-LazyDialog.close('confirm-archive'); // Close a specific dialog
-LazyDialog.toggle('confirm-archive');
+const dialog = LazyDialog.get('confirm-archive');
+
+if (dialog) {
+    dialog.on('opened', ({ id }) => console.log('Opened:', id));
+    dialog.on('closed', ({ id }) => console.log('Closed:', id));
+    dialog.open();
+}
+
+// Shorthand static aliases are also available:
+LazyDialog.close(); // Close the topmost dialog
 LazyDialog.closeAll();
 
 // Livewire dispatch interop:

@@ -239,76 +239,46 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyDataTable)',
-        'description' => 'Global helpers exposed on window.LazyDataTable (alongside window.DataTable) with zero jQuery required.',
+        'description' => 'Resolve the table instance with LazyDataTable.get(id) to register cell/expand/bulk handlers, reload Ajax data, subscribe to events via .on(), or access the native DataTables v2 instance via .dt.',
         'methods' => [
-            [
-                'name' => 'LazyDataTable.init',
-                'signature' => '()',
-                'description' => 'Initializes all unmounted table[data-lazy-datatable] elements in the document.',
-            ],
-            [
-                'name' => 'LazyDataTable.get',
-                'signature' => '(idOrEl)',
-                'description' => 'Returns the underlying DataTables v2 API instance for the table ID or wrapper element.',
-            ],
-            [
-                'name' => 'LazyDataTable.reload',
-                'signature' => '(idOrEl, resetPaging = false)',
-                'description' => 'Reloads Ajax data while optionally keeping the current pagination page.',
-            ],
-            [
-                'name' => 'LazyDataTable.getSelectedIds',
-                'signature' => '(idOrEl)',
-                'description' => 'Returns an array of currently selected row IDs.',
-            ],
-            [
-                'name' => 'LazyDataTable.clearSelection',
-                'signature' => '(idOrEl)',
-                'description' => 'Clears all selected row IDs and collapses the bulk actions bar.',
-            ],
-            [
-                'name' => 'LazyDataTable.onBulk',
-                'signature' => '(id, handlerOrMap)',
-                'description' => 'Registers per-action handlers ({ activate, delete }) or a catch-all callback receiving (ids, { action, dt, table, clearSelection, reload }).',
-            ],
-            [
-                'name' => 'LazyDataTable.render',
-                'signature' => '(id, mapOrCol, fn?)',
-                'description' => 'Registers custom JS cell renderers (data, type, row, meta) => string keyed by column name or data field.',
-            ],
-            [
-                'name' => 'LazyDataTable.onExpand',
-                'signature' => '(id, renderer)',
-                'description' => 'Registers a custom expandable row renderer (data, row, tr) => htmlString | Node.',
-            ],
-            [
-                'name' => 'LazyDataTable.setExpandMode',
-                'signature' => "(idOrEl, 'multi'|'single')",
-                'description' => 'Switches expandable row behavior between multi-open and accordion single-open at runtime.',
-            ],
-            [
-                'name' => 'LazyDataTable.setColumnSearchPosition',
-                'signature' => "(idOrEl, 'top'|'bottom')",
-                'description' => 'Moves the per-column search row between <thead> (top) and <tfoot> (bottom) at runtime.',
-            ],
+            ['name' => 'LazyDataTable.get', 'signature' => '(idOrEl): DataTableComponent|null', 'description' => 'Returns the DataTableComponent instance for the table ID or wrapper element (safe to call before or after mount).'],
+            ['name' => 'LazyDataTable.init', 'signature' => '(): void', 'description' => 'Initializes all unmounted table[data-lazy-datatable] elements in the document.'],
+            ['name' => 'table.dt', 'signature' => 'DataTable|null', 'description' => 'Accesses the underlying native DataTables v2 API instance (e.g., table.dt.search("...").draw()).'],
+            ['name' => 'table.reload', 'signature' => '(resetPaging = false): void', 'description' => 'Reloads Ajax data while optionally keeping the current pagination page.'],
+            ['name' => 'table.getSelectedIds', 'signature' => '(): string[]', 'description' => 'Returns an array of currently selected row IDs.'],
+            ['name' => 'table.clearSelection', 'signature' => '(): void', 'description' => 'Clears all selected row IDs and collapses the bulk actions bar.'],
+            ['name' => 'table.onBulk', 'signature' => '(handlerOrMap): this', 'description' => 'Registers per-action handlers ({ activate, delete }) or a catch-all callback receiving (ids, { action, dt, table, clearSelection, reload }).'],
+            ['name' => 'table.render', 'signature' => '(mapOrCol, fn?): this', 'description' => 'Registers custom JS cell renderers (data, type, row, meta) => string keyed by column name or data field.'],
+            ['name' => 'table.onExpand', 'signature' => '(renderer): this', 'description' => 'Registers a custom expandable row renderer (data, row, tr) => htmlString | Node.'],
+            ['name' => 'table.setExpandMode', 'signature' => "('multi'|'single'): this", 'description' => 'Switches expandable row behavior between multi-open and accordion single-open at runtime.'],
+            ['name' => 'table.setColumnSearchPosition', 'signature' => "('top'|'bottom'): this", 'description' => 'Moves the per-column search row between <thead> (top) and <tfoot> (bottom) at runtime.'],
+            ['name' => 'table.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to ready, expand, or bulk events. Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-// Register custom cell renderers while keeping controller JSON clean
-LazyDataTable.render('users-table', {
-    salary: (data, type) => (type === 'display' ? `$${Number(data).toLocaleString()}` : data),
-});
+const table = LazyDataTable.get('users-table');
 
-// Handle bulk actions with built-in helpers
-LazyDataTable.onBulk('users-table', {
-    delete: async (ids, { clearSelection, reload }) => {
-        if (!await LazyAlert.danger({ title: `Delete ${ids.length} users?` })) return;
-        clearSelection();
-        reload();
-    },
-});
+if (table) {
+    // Register custom cell renderers while keeping controller JSON clean
+    table.render({
+        salary: (data, type) => (type === 'display' ? `$${Number(data).toLocaleString()}` : data),
+    });
 
-// Reload Ajax data without resetting pagination
-LazyDataTable.reload('users-table');
+    // Handle bulk actions with built-in helpers
+    table.onBulk({
+        delete: async (ids, { clearSelection, reload }) => {
+            if (!await LazyAlert.danger({ title: `Delete ${ids.length} users?` })) return;
+            clearSelection();
+            reload();
+        },
+    });
+
+    // Subscribe to lifecycle events
+    table.on('ready', ({ instance }) => console.log('DataTable ready:', instance));
+
+    // Reload Ajax data or access native DataTables v2 API
+    table.reload();
+    table.dt?.search('engineer').draw();
+}
 JS,
     ],
     'notes' => [
@@ -318,7 +288,7 @@ JS,
         ],
         [
             'title' => 'Expandable Row Content Resolution',
-            'body' => 'When expandable is enabled, child row content resolves in order: (1) LazyDataTable.onExpand(id, fn), (2) <x-slot:expand> with auto-escaped {field} / {nested.field} placeholders, (3) static data-expand="..." on <tr>, or (4) an automatic responsive key-value grid for JSON objects.',
+            'body' => 'When expandable is enabled, child row content resolves in order: (1) LazyDataTable.get(id).onExpand(fn), (2) <x-slot:expand> with auto-escaped {field} / {nested.field} placeholders, (3) static data-expand="..." on <tr>, or (4) an automatic responsive key-value grid for JSON objects.',
         ],
         [
             'title' => 'Zero jQuery & wire:navigate Safe',

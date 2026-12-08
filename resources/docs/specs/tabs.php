@@ -11,7 +11,7 @@ return [
     ],
     'props' => [
         '<x-lazy::tabs>' => [
-            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique DOM id for targeting the container with LazyTabs.select() or active(). Auto-generated when omitted.'],
+            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique DOM id for resolving the container via LazyTabs.get(id). Auto-generated when omitted.'],
             ['name' => 'default', 'type' => 'string|null', 'default' => 'null', 'description' => 'Initial active tab name. Falls back to an explicitly active tab or the first enabled tab when omitted.'],
             ['name' => 'variant', 'type' => "'pill'|'underline'|'vertical'", 'default' => "'pill'", 'description' => 'Tab bar layout and active indicator style: segmented pill, bottom underline, or vertical sidebar.'],
             ['name' => 'size', 'type' => "'sm'|'md'|'lg'", 'default' => "'md'", 'description' => 'Controls trigger height, horizontal padding, and label text size on horizontal tabs.'],
@@ -41,16 +41,22 @@ return [
         'title' => 'JavaScript API (window.LazyTabs)',
         'description' => 'Programmatic helpers exposed on window for activating or inspecting the current tab.',
         'methods' => [
-            ['name' => 'LazyTabs.select', 'signature' => '(id: string, name: string)', 'description' => 'Activates the tab and matching panel with the given name inside the tabs container id.'],
-            ['name' => 'LazyTabs.active', 'signature' => '(id: string): string|null', 'description' => 'Returns the currently active tab name for the tabs container id, or null if unavailable.'],
+            ['name' => 'LazyTabs.get', 'signature' => '(id: string): TabsComponent|null', 'description' => 'Returns the TabsComponent instance (.select(name), .active(), .on("change", fn)).'],
+            ['name' => 'tabs.select', 'signature' => '(name: string)', 'description' => 'Activates the tab and matching panel with the given name.'],
+            ['name' => 'tabs.active', 'signature' => '(): string|null', 'description' => 'Returns the currently active tab name, or null if unavailable.'],
+            ['name' => 'tabs.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change events ({ id, tab }). Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-LazyTabs.select('account-tabs', 'security');
-const current = LazyTabs.active('account-tabs');
+const tabs = LazyTabs.get('account-tabs');
 
-document.getElementById('account-tabs')?.addEventListener('lazy-tabs-change', (event) => {
-    console.log('Switched to:', event.detail.tab);
-});
+if (tabs) {
+    tabs.on('change', ({ tab }) => {
+        console.log('Switched to:', tab);
+    });
+
+    tabs.select('security');
+    console.log('Active tab:', tabs.active());
+}
 JS,
     ],
     'notes' => [

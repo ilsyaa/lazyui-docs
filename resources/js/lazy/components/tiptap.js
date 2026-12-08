@@ -547,6 +547,7 @@ function buildExtensions(cfg) {
 
 class TiptapComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.tiptap';
+    static EVENT_PREFIX = 'lazy-tiptap-';
 
     constructor(element) {
         super(element);
@@ -594,6 +595,7 @@ class TiptapComponent extends LazyBaseComponent {
                     this.inputEl.value = html;
                     this.inputEl.dispatchEvent(new Event('input', { bubbles: true }));
                     this.inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    this.emit('lazy-tiptap-change', { id: this.element.id, html, text: editor.getText() });
                 }
                 this.syncUI();
                 const searchMenu = this.element.querySelector('[data-tiptap-dropdown-menu="search"]');
@@ -1178,6 +1180,26 @@ class TiptapComponent extends LazyBaseComponent {
         this.runSearch(false);
     }
 
+    getHTML() {
+        return this.editor ? (this.editor.isEmpty ? '' : stripUploadPlaceholders(this.editor.getHTML())) : '';
+    }
+
+    getText() {
+        return this.editor?.getText() ?? '';
+    }
+
+    setContent(html) {
+        this.editor?.commands.setContent(html || '', { emitUpdate: true });
+    }
+
+    clear() {
+        this.editor?.commands.clearContent(true);
+    }
+
+    focus(position) {
+        this.editor?.commands.focus(position);
+    }
+
     destroy() {
         window.removeEventListener('scroll', this.repositionBound, true);
         window.removeEventListener('resize', this.repositionBound);
@@ -1405,42 +1427,16 @@ if (import.meta.hot) {
     });
 }
 
-function resolveEditor(idOrEl) {
-    const el = typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;
+function resolveEditor(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
     if (!el) return null;
-    return TiptapComponent.getOrCreateInstance(el);
+    const root = el.closest?.('[data-lazy-tiptap]') ?? (el.hasAttribute?.('data-lazy-tiptap') ? el : null);
+    return root ? TiptapComponent.getOrCreateInstance(root) : null;
 }
 
-window.LazyTiptap = {
-    get(idOrEl) {
-        return resolveEditor(idOrEl)?.editor ?? null;
-    },
-    getHTML(idOrEl) {
-        const editor = resolveEditor(idOrEl)?.editor;
-        return editor ? (editor.isEmpty ? '' : stripUploadPlaceholders(editor.getHTML())) : '';
-    },
-    getText(idOrEl) {
-        return resolveEditor(idOrEl)?.editor?.getText() ?? '';
-    },
-    setContent(idOrEl, html) {
-        const inst = resolveEditor(idOrEl);
-        if (!inst?.editor) return;
-        inst.editor.commands.setContent(html || '', { emitUpdate: true });
-    },
-    clear(idOrEl) {
-        const inst = resolveEditor(idOrEl);
-        if (!inst?.editor) return;
-        inst.editor.commands.clearContent(true);
-    },
-    focus(idOrEl) {
-        resolveEditor(idOrEl)?.editor?.commands.focus();
-    },
-    destroy(idOrEl) {
-        const el = typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;
-        const inst = el ? TiptapComponent.getInstance(el) : null;
-        if (inst) {
-            inst.destroy();
-            inst.dispose();
-        }
-    },
+export const LazyTiptap = {
+    get: resolveEditor,
 };
+
+window.LazyTiptap = LazyTiptap;

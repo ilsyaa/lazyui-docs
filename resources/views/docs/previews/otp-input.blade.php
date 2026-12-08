@@ -62,8 +62,9 @@ $eventCode = <<<'BLADE'
 />
 
 <script>
-    document.getElementById('docs-otp-live')?.addEventListener('lazy-otp-complete', (e) => {
-        LazyToast.success(`Code entered: ${e.detail.value}`);
+    const otp = LazyOtpInput.get('docs-otp-live');
+    otp?.on('complete', ({ value }) => {
+        LazyToast.success(`Code entered: ${value}`);
     });
 </script>
 BLADE;
@@ -154,7 +155,7 @@ BLADE;
             />
             <div class="flex items-center justify-between gap-2">
                 <span id="docs-otp-status" class="font-mono text-xs text-secondary">Waiting for 6 digits...</span>
-                <x-lazy::button size="xs" variant="ghost" onclick="LazyOtpInput.clear('docs-otp-live')">Clear</x-lazy::button>
+                <x-lazy::button size="xs" variant="ghost" onclick="LazyOtpInput.get('docs-otp-live')?.clear()">Clear</x-lazy::button>
             </div>
         </div>
     </x-docs.preview>
@@ -163,19 +164,19 @@ BLADE;
 <script>
     (() => {
         const bindOtpDemo = () => {
-            const el = document.getElementById('docs-otp-live');
+            const otp = window.LazyOtpInput?.get('docs-otp-live');
             const status = document.getElementById('docs-otp-status');
-            if (!el || el.dataset.demoBound === 'true') return;
-            el.dataset.demoBound = 'true';
+            if (!otp || otp.element.dataset.demoBound === 'true') return;
+            otp.element.dataset.demoBound = 'true';
 
-            el.addEventListener('lazy-otp-change', (e) => {
+            otp.on('change', ({ value }) => {
                 if (status) {
-                    status.textContent = e.detail.value ? `Value: "${e.detail.value}" (${e.detail.value.length}/6)` : 'Waiting for 6 digits...';
+                    status.textContent = value ? `Value: "${value}" (${value.length}/6)` : 'Waiting for 6 digits...';
                 }
             });
 
-            el.addEventListener('lazy-otp-complete', (e) => {
-                window.LazyToast?.success(`Code entered: ${e.detail.value}`);
+            otp.on('complete', ({ value }) => {
+                window.LazyToast?.success(`Code entered: ${value}`);
             });
         };
 

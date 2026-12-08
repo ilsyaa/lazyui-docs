@@ -1,5 +1,5 @@
 import DataTable from 'datatables.net';
-import { LazyUI, animate, spring } from '../core/index.js';
+import { LazyBaseComponent, LazyUI, animate, spring } from '../core/index.js';
 
 window.DataTable = DataTable;
 
@@ -643,6 +643,8 @@ const initAllDataTables = () => {
 
 const destroyAllDataTables = () => {
     document.querySelectorAll('table[data-lazy-datatable]').forEach((tableEl) => {
+        const wrapper = tableEl.closest('.lazy-datatable') || tableEl;
+        DataTableComponent.getInstance(wrapper)?.dispose();
         const instance = instances.get(tableEl);
         if (instance) {
             instance.destroy(false);
@@ -1274,65 +1276,94 @@ LazyUI.on('click', '.lazy-datatable [data-dt-filter-reset]', (btn) => {
     reloadFilteredTable(btn);
 });
 
-const LazyDataTable = {
-    init: initAllDataTables,
-    get(id) {
-        const el = typeof id === 'string' ? document.getElementById(id) : id;
-        if (!el) return null;
-        const tableEl = el.matches('table') ? el : el.querySelector('table[data-lazy-datatable]');
-        return tableEl ? instances.get(tableEl) || null : null;
-    },
-    reload(id, resetPaging = false) {
-        this.get(id)?.ajax?.reload(null, resetPaging);
-    },
-    getSelectedIds(id) {
-        const dt = this.get(id);
-        const tableEl = dt?.table()?.node();
-        return tableEl && selectionStores.has(tableEl) ? Array.from(selectionStores.get(tableEl)) : [];
-    },
-    clearSelection(id) {
-        const dt = this.get(id);
-        const tableEl = dt?.table()?.node();
-        if (tableEl && selectionStores.has(tableEl)) {
-            selectionStores.get(tableEl).clear();
-            syncSelectionUI(tableEl);
+class DataTableComponent extends LazyBaseComponent {
+    static DATA_KEY = 'lazy.datatable';
+    static EVENT_PREFIX = 'lazy:datatable:';
+
+    constructor(element) {
+        super(element);
+        this.tableEl = element.matches('table[data-lazy-datatable]')
+            ? element
+            : element.querySelector('table[data-lazy-datatable]');
+        this.tableId = this.tableEl?.id || element.id || '';
+    }
+
+    get dt() {
+        return this.tableEl ? instances.get(this.tableEl) || null : null;
+    }
+
+    reload(resetPaging = false) {
+        this.dt?.ajax?.reload(null, resetPaging);
+    }
+
+    getSelectedIds() {
+        return this.tableEl && selectionStores.has(this.tableEl) ? Array.from(selectionStores.get(this.tableEl)) : [];
+    }
+
+    clearSelection() {
+        if (this.tableEl && selectionStores.has(this.tableEl)) {
+            selectionStores.get(this.tableEl).clear();
+            syncSelectionUI(this.tableEl);
         }
-    },
-    onExpand(id, renderer) {
-        if (typeof id === 'string' && typeof renderer === 'function') {
-            expandRenderers.set(id, renderer);
+    }
+
+    onExpand(renderer) {
+        if (this.tableId && typeof renderer === 'function') {
+            expandRenderers.set(this.tableId, renderer);
         }
-    },
-    onBulk(id, handlerOrMap) {
-        if (typeof id === 'string' && (typeof handlerOrMap === 'function' || (handlerOrMap && typeof handlerOrMap === 'object'))) {
-            bulkHandlers.set(id, handlerOrMap);
+        return this;
+    }
+
+    onBulk(handlerOrMap) {
+        if (this.tableId && (typeof handlerOrMap === 'function' || (handlerOrMap && typeof handlerOrMap === 'object'))) {
+            bulkHandlers.set(this.tableId, handlerOrMap);
         }
-    },
-    render(id, mapOrCol, fn) {
-        if (typeof id !== 'string') return;
-        const current = columnRenderers.get(id) || {};
+        return this;
+    }
+
+    render(mapOrCol, fn) {
+        if (!this.tableId) return this;
+        const current = columnRenderers.get(this.tableId) || {};
         if (mapOrCol && typeof mapOrCol === 'object') {
             Object.assign(current, mapOrCol);
         } else if (typeof mapOrCol === 'string' && typeof fn === 'function') {
             current[mapOrCol] = fn;
         }
-        columnRenderers.set(id, current);
-    },
-    setExpandMode(id, mode) {
-        const dt = this.get(id);
-        const tableEl = dt?.table()?.node();
-        if (tableEl) {
-            expandModes.set(tableEl, mode === 'single' ? 'single' : 'multi');
+        columnRenderers.set(this.tableId, current);
+        return this;
+    }
+
+    setExpandMode(mode) {
+        if (this.tableEl) {
+            expandModes.set(this.tableEl, mode === 'single' ? 'single' : 'multi');
         }
-    },
-    setColumnSearchPosition(id, position) {
-        const dt = this.get(id);
-        const tableEl = dt?.table()?.node();
-        const searchRow = tableEl?.querySelector('tr.dt-col-search-row');
-        if (tableEl && searchRow) {
-            placeColumnSearchRow(tableEl, searchRow, position === 'bottom' ? 'bottom' : 'top');
+        return this;
+    }
+
+    setColumnSearchPosition(position) {
+        const searchRow = this.tableEl?.querySelector('tr.dt-col-search-row');
+        if (this.tableEl && searchRow) {
+            placeColumnSearchRow(this.tableEl, searchRow, position === 'bottom' ? 'bottom' : 'top');
         }
-    },
+        return this;
+    }
+}
+
+function resolveDataTable(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    if (!el) return null;
+    const tableEl = el.matches?.('table[data-lazy-datatable]')
+        ? el
+        : el.querySelector?.('table[data-lazy-datatable]') ?? el.closest?.('table[data-lazy-datatable]');
+    if (!tableEl) return null;
+    const root = tableEl.closest('.lazy-datatable') || tableEl;
+    return DataTableComponent.getOrCreateInstance(root);
+}
+
+const LazyDataTable = {
+    get: resolveDataTable,
+    init: initAllDataTables,
 };
 
 window.LazyDataTable = LazyDataTable;

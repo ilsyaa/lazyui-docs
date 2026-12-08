@@ -136,53 +136,34 @@ return [
         [
             'name' => 'lazy-timepicker-change',
             'detail' => "{ value: string|null, formatted: string|null, format: '24h'|'12h' }",
-            'description' => 'Dispatched on the root [data-lazy-timepicker] element whenever the selected time changes via column click, preset, Now, clear, or LazyTimePicker.setValue().',
+            'description' => 'Dispatched on the root [data-lazy-timepicker] element whenever the selected time changes via column click, preset, Now, clear, or picker.setValue().',
         ],
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyTimePicker)',
-        'description' => 'Programmatic helpers exposed on window.LazyTimePicker targeting a time picker instance by its element ID.',
+        'description' => 'Resolve the time picker instance with LazyTimePicker.get(id) to open/close the panel, read/update time values, clear selection, and listen to change events via .on().',
         'methods' => [
-            [
-                'name' => 'LazyTimePicker.open',
-                'signature' => '(id: string): void',
-                'description' => 'Opens the floating time picker panel for the given ID.',
-            ],
-            [
-                'name' => 'LazyTimePicker.close',
-                'signature' => '(id?: string|null): void',
-                'description' => 'Closes the specified time picker panel, or the currently active panel if id is omitted.',
-            ],
-            [
-                'name' => 'LazyTimePicker.closeAll',
-                'signature' => '(): void',
-                'description' => 'Immediately closes any open time picker panel (also called automatically on livewire:navigating).',
-            ],
-            [
-                'name' => 'LazyTimePicker.getValue',
-                'signature' => '(id: string): string|null',
-                'description' => 'Returns the current 24-hour ISO time string (HH:mm or HH:mm:ss), or null when empty.',
-            ],
-            [
-                'name' => 'LazyTimePicker.setValue',
-                'signature' => '(id: string, value: string): void',
-                'description' => 'Validates the time string against min/max bounds, updates the selection and hidden input, and dispatches lazy-timepicker-change.',
-            ],
-            [
-                'name' => 'LazyTimePicker.clear',
-                'signature' => '(id: string): void',
-                'description' => 'Clears the current selection (unless disabled), syncs the hidden input, and dispatches lazy-timepicker-change.',
-            ],
+            ['name' => 'LazyTimePicker.get', 'signature' => '(id): TimePickerComponent|null', 'description' => 'Returns the time picker instance for the given trigger or root element ID.'],
+            ['name' => 'LazyTimePicker.closeAll', 'signature' => '(): void', 'description' => 'Immediately closes any open time picker panel (also called automatically on livewire:navigating).'],
+            ['name' => 'picker.open', 'signature' => '(): void', 'description' => 'Opens the floating time picker panel.'],
+            ['name' => 'picker.close', 'signature' => '(): void', 'description' => 'Closes the time picker panel.'],
+            ['name' => 'picker.toggle', 'signature' => '(): void', 'description' => 'Toggles the time picker panel open or closed.'],
+            ['name' => 'picker.getValue', 'signature' => '(): string|null', 'description' => 'Returns the current 24-hour ISO time string (HH:mm or HH:mm:ss), or null when empty.'],
+            ['name' => 'picker.setValue', 'signature' => '(value: string): void', 'description' => 'Validates the time string against min/max bounds, updates selection & hidden input, and dispatches change.'],
+            ['name' => 'picker.clear', 'signature' => '(): void', 'description' => 'Clears the current selection (unless disabled), syncs the hidden input, and dispatches change.'],
+            ['name' => 'picker.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change events ({ value, formatted, format }). Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-LazyTimePicker.open('start-time');
-LazyTimePicker.setValue('start-time', '09:30');
-const value = LazyTimePicker.getValue('start-time'); // "09:30"
-LazyTimePicker.clear('start-time');
+const picker = LazyTimePicker.get('start-time');
 
-document.getElementById('start-time')?.addEventListener('lazy-timepicker-change', (event) => {
-    console.log(event.detail); // { value, formatted, format }
-});
+if (picker) {
+    picker.on('change', ({ value, formatted, format }) => {
+        console.log('Time changed:', { value, formatted, format });
+    });
+
+    picker.setValue('09:30');
+    console.log('Current time:', picker.getValue()); // "09:30"
+}
 JS,
     ],
     'notes' => [

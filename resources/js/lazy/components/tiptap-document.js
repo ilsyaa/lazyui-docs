@@ -484,6 +484,7 @@ async function exportHtmlToDocx(html, state, filename) {
 
 class TiptapDocumentComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.tiptap-doc';
+    static EVENT_PREFIX = 'lazy-tiptap-doc-';
 
     constructor(element) {
         super(element);
@@ -575,6 +576,7 @@ class TiptapDocumentComponent extends LazyBaseComponent {
                     this.inputEl.value = html;
                     this.inputEl.dispatchEvent(new Event('input', { bubbles: true }));
                     this.inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    this.emit('lazy-tiptap-doc-change', { id: this.element.id, html, text: editor.getText() });
                 }
                 this.syncUI();
                 this.syncPreview();
@@ -816,10 +818,32 @@ class TiptapDocumentComponent extends LazyBaseComponent {
     setZoom(val) {
         if (val === 'reset') {
             this.state.zoom = 100;
-        } else {
+        } else if (typeof val === 'string' && (val.startsWith('+') || val.startsWith('-'))) {
             this.state.zoom = Math.max(50, Math.min(150, this.state.zoom + Number(val)));
+        } else {
+            this.state.zoom = Math.max(50, Math.min(150, Number(val) || 100));
         }
         this.applyPageLayout();
+    }
+
+    getHTML() {
+        return this.editor ? (this.editor.isEmpty ? '' : stripUploadPlaceholders(this.editor.getHTML())) : '';
+    }
+
+    getText() {
+        return this.editor?.getText() ?? '';
+    }
+
+    setContent(html) {
+        this.editor?.commands.setContent(html || '', { emitUpdate: true });
+    }
+
+    clear() {
+        this.editor?.commands.clearContent(true);
+    }
+
+    focus(position) {
+        this.editor?.commands.focus(position);
     }
 
     positionOverlay(name, trigger, menu) {
@@ -1559,24 +1583,16 @@ if (import.meta.hot) {
     });
 }
 
-function resolveDoc(idOrEl) {
-    const el = typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;
-    return el ? TiptapDocumentComponent.getOrCreateInstance(el) : null;
+function resolveDoc(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    if (!el) return null;
+    const root = el.closest?.('[data-lazy-tiptap-doc]') ?? (el.hasAttribute?.('data-lazy-tiptap-doc') ? el : null);
+    return root ? TiptapDocumentComponent.getOrCreateInstance(root) : null;
 }
 
-window.LazyTiptapDocument = {
-    get: (idOrEl) => resolveDoc(idOrEl)?.editor ?? null,
-    getHTML: (idOrEl) => {
-        const ed = resolveDoc(idOrEl)?.editor;
-        return ed ? (ed.isEmpty ? '' : stripUploadPlaceholders(ed.getHTML())) : '';
-    },
-    setContent: (idOrEl, html) => resolveDoc(idOrEl)?.editor?.commands.setContent(html || '', { emitUpdate: true }),
-    exportDocx: (idOrEl, filename) => resolveDoc(idOrEl)?.exportDocx(filename),
-    printPdf: (idOrEl) => resolveDoc(idOrEl)?.printPdf(),
-    setZoom: (idOrEl, pct) => {
-        const inst = resolveDoc(idOrEl);
-        if (!inst) return;
-        inst.state.zoom = Math.max(50, Math.min(150, Number(pct) || 100));
-        inst.applyPageLayout();
-    },
+export const LazyTiptapDocument = {
+    get: resolveDoc,
 };
+
+window.LazyTiptapDocument = LazyTiptapDocument;

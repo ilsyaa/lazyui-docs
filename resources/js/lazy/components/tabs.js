@@ -3,6 +3,7 @@ import { LazyBaseComponent, LazyUI, prefersReducedMotion } from '../core/index.j
 
 class TabsComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.tabs';
+    static EVENT_PREFIX = 'lazy-tabs-';
 
     constructor(element) {
         super(element);
@@ -160,21 +161,22 @@ class TabsComponent extends LazyBaseComponent {
             this.emit('lazy-tabs-change', { id: this.element.id, tab: name });
         }
     }
+
+    active() {
+        return this.activeName;
+    }
 }
 
-function resolveTabs(id) {
-    if (!id) return null;
-    const el = document.getElementById(id);
-    const root = el?.closest('[data-lazy-tabs]') ?? (el?.hasAttribute('data-lazy-tabs') ? el : null);
+function resolveTabs(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    const root = el?.closest?.('[data-lazy-tabs]') ?? (el?.hasAttribute?.('data-lazy-tabs') ? el : null);
     return root ? TabsComponent.getOrCreateInstance(root) : null;
 }
 
 export const LazyTabs = {
-    select(id, name) {
-        resolveTabs(id)?.select(name);
-    },
-    active(id) {
-        return resolveTabs(id)?.activeName ?? null;
+    get(target) {
+        return resolveTabs(target);
     },
 };
 

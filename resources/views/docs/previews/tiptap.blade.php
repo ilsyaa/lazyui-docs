@@ -90,10 +90,10 @@ BLADE;
 
             const action = btn.getAttribute('data-tiptap-demo-action');
             if (action === 'clear') {
-                window.LazyTiptap?.clear('docs-tiptap-demo');
+                window.LazyTiptap?.get('docs-tiptap-demo')?.clear();
                 syncOutput();
             } else if (action === 'copy') {
-                const html = window.LazyTiptap?.getHTML('docs-tiptap-demo') || '';
+                const html = window.LazyTiptap?.get('docs-tiptap-demo')?.getHTML() || '';
                 navigator.clipboard?.writeText(html);
                 const original = btn.textContent;
                 btn.textContent = 'Copied!';

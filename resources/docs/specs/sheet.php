@@ -118,7 +118,7 @@ return [
         ],
     ],
     'js_api' => [
-        'title' => 'window.LazySheet',
+        'title' => 'JavaScript API (window.LazySheet)',
         'description' => 'Centralized manager for opening, closing, toggling, and inspecting stacked slide-over sheets.',
         'methods' => [
             [
@@ -158,15 +158,21 @@ return [
             ],
             [
                 'name' => 'get',
-                'signature' => '(id: string) => HTMLDialogElement | null',
-                'description' => 'Resolves and returns the underlying <dialog> DOM element for the given id.',
+                'signature' => '(id: string) => SheetComponent | null',
+                'description' => 'Resolves and returns the SheetComponent instance (.open(), .close(), .toggle(), .on("opened"|"closed", fn), .element) for the given id.',
             ],
         ],
         'example' => <<<'JS'
-LazySheet.open('demo-sheet');
-LazySheet.close();             // Close the topmost sheet
-LazySheet.close('demo-sheet'); // Close a specific sheet
-LazySheet.toggle('demo-sheet');
+const sheet = LazySheet.get('demo-sheet');
+
+if (sheet) {
+    sheet.on('opened', ({ id }) => console.log('Sheet opened:', id));
+    sheet.on('closed', ({ id }) => console.log('Sheet closed:', id));
+    sheet.open();
+}
+
+// Shorthand static aliases are also available:
+LazySheet.close(); // Close the topmost sheet
 LazySheet.closeAll();
 
 // Livewire dispatch interop:

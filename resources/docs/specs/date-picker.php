@@ -46,24 +46,29 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyDatePicker)',
-        'description' => 'Programmatically open, close, read, update, or clear a date picker instance by its trigger ID.',
+        'description' => 'Resolve the date picker instance with LazyDatePicker.get(id) to open/close the calendar popover, read/set values, clear selection, and listen to change events via .on().',
         'methods' => [
-            ['name' => 'open', 'signature' => '(id: string) => void', 'description' => 'Opens the floating calendar popover for the specified date picker.'],
-            ['name' => 'close', 'signature' => '(id?: string | null) => void', 'description' => 'Closes the specified popover, or the currently active calendar when id is omitted.'],
-            ['name' => 'closeAll', 'signature' => '() => void', 'description' => 'Immediately closes any open calendar popover (automatically called on navigation).'],
-            ['name' => 'getValue', 'signature' => '(id: string) => ?string | { start: ?string, end: ?string } | string[]', 'description' => 'Returns the current ISO value matching the picker mode (string for single, { start, end } for range, or string[] for multiple).'],
-            ['name' => 'setValue', 'signature' => '(id: string, value: string | object | array) => void', 'description' => 'Sets the date value(s), re-anchors the calendar month, syncs hidden inputs, and emits lazy-datepicker-change.'],
-            ['name' => 'clear', 'signature' => '(id: string) => void', 'description' => 'Clears all selected dates and time, updates hidden inputs, and dispatches lazy-datepicker-change.'],
+            ['name' => 'LazyDatePicker.get', 'signature' => '(id): DatePickerComponent|null', 'description' => 'Returns the date picker instance for the given trigger or root element ID.'],
+            ['name' => 'LazyDatePicker.closeAll', 'signature' => '(): void', 'description' => 'Immediately closes any open calendar popover (automatically called on navigation).'],
+            ['name' => 'picker.open', 'signature' => '(): void', 'description' => 'Opens the floating calendar popover.'],
+            ['name' => 'picker.close', 'signature' => '(): void', 'description' => 'Closes the calendar popover.'],
+            ['name' => 'picker.toggle', 'signature' => '(): void', 'description' => 'Toggles the calendar popover open or closed.'],
+            ['name' => 'picker.getValue', 'signature' => '(): ?string|{ start, end }|string[]', 'description' => 'Returns the current ISO value matching the picker mode (string, { start, end }, or string[]).'],
+            ['name' => 'picker.setValue', 'signature' => '(value: string|object|array): void', 'description' => 'Sets the date value(s), re-anchors the calendar month, syncs hidden inputs, and emits change.'],
+            ['name' => 'picker.clear', 'signature' => '(): void', 'description' => 'Clears all selected dates and time, updates hidden inputs, and dispatches change.'],
+            ['name' => 'picker.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change events ({ mode, value }). Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-LazyDatePicker.open('event_date');
-LazyDatePicker.setValue('event_date', '2026-08-17');
-const selected = LazyDatePicker.getValue('event_date');
+const picker = LazyDatePicker.get('event_date');
 
-document.getElementById('event_date')?.closest('[data-lazy-datepicker]')
-    ?.addEventListener('lazy-datepicker-change', (event) => {
-        console.log(event.detail); // { mode: 'single', value: '2026-08-17' }
+if (picker) {
+    picker.on('change', ({ mode, value }) => {
+        console.log('Date changed:', mode, value);
     });
+
+    picker.setValue('2026-08-17');
+    console.log('Selected:', picker.getValue());
+}
 JS,
     ],
     'notes' => [

@@ -45,6 +45,7 @@ function highlightElement(el, query) {
 
 class CommandComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.command';
+    static EVENT_PREFIX = 'lazy-command-';
 
     constructor(element) {
         super(element);
@@ -478,7 +479,7 @@ function handleDocumentClick(event) {
     const id = trigger.getAttribute('data-lazy-command-open');
     if (id) {
         event.preventDefault();
-        window.LazyCommand?.open(id);
+        resolveCommand(id)?.open();
     }
 }
 
@@ -517,12 +518,7 @@ function resolveCommand(id) {
 }
 
 window.LazyCommand = {
-    open: (id) => resolveCommand(id)?.open(),
-    close: (id) => resolveCommand(id)?.close(),
-    toggle: (id) => resolveCommand(id)?.toggle(),
-    setQuery: (id, q) => resolveCommand(id)?.setQuery(q),
-    setScope: (id, scope) => resolveCommand(id)?.setScope(scope),
-    setResults: (id, results) => resolveCommand(id)?.setResults(results),
+    get: resolveCommand,
     init: initAllCommands,
     destroy: destroyAllCommands,
 };

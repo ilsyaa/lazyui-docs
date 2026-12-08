@@ -10,7 +10,7 @@ return [
     ],
     'props' => [
         '<x-lazy::context-menu>' => [
-            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique ID used with data-lazy-context-menu="id" and window.LazyContextMenu.'],
+            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique ID used with data-lazy-context-menu="id" and LazyContextMenu.get(id).'],
             ['name' => 'width', 'type' => 'string', 'default' => "'w-52'", 'description' => 'Tailwind width class for the floating menu panel.'],
             ['name' => 'maxHeight', 'type' => 'string', 'default' => "'max-h-[calc(100vh-2rem)]'", 'description' => 'Maximum height class with automatic scrolling, or "none".'],
             ['name' => 'items', 'type' => 'array|string', 'default' => '[]', 'description' => 'Optional structured array/JSON of menu items, separators, labels, and nested submenus.'],
@@ -44,23 +44,32 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyContextMenu)',
-        'description' => 'Open, close, or inspect the active trigger target and payload for any context menu.',
+        'description' => 'Resolve the menu instance with LazyContextMenu.get(id) to open/close at viewport coordinates, inspect active trigger context, and listen to selections via .on().',
         'methods' => [
-            ['name' => 'open', 'signature' => '(id, x, y, targetEl?, payload?)', 'description' => 'Programmatically opens the menu at viewport coordinates (x, y).'],
-            ['name' => 'close', 'signature' => '(id)', 'description' => 'Closes a specific open context menu.'],
-            ['name' => 'closeAll', 'signature' => '()', 'description' => 'Closes any currently open context menu.'],
-            ['name' => 'getContext', 'signature' => '(id)', 'description' => 'Returns { target, payload } for the element that triggered the menu.'],
+            ['name' => 'LazyContextMenu.get', 'signature' => '(id): ContextMenuComponent|null', 'description' => 'Returns the context menu instance for the given element ID (or DOM element).'],
+            ['name' => 'LazyContextMenu.closeAll', 'signature' => '()', 'description' => 'Closes any currently open context menu on the page.'],
+            ['name' => 'menu.open', 'signature' => '(x, y, targetEl?, payload?)', 'description' => 'Programmatically opens the menu at viewport coordinates (x, y).'],
+            ['name' => 'menu.close', 'signature' => '()', 'description' => 'Closes this context menu instance.'],
+            ['name' => 'menu.getContext', 'signature' => '(): { target, payload }', 'description' => 'Returns the DOM element and parsed JSON payload that triggered the menu.'],
+            ['name' => 'menu.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to open, select, or close events. Returns an unsubscribe function.'],
+            ['name' => 'menu.off', 'signature' => '(event, handler)', 'description' => 'Removes a previously registered event listener.'],
         ],
         'example' => <<<'JS'
-// Listen for menu selections on a shared row menu
-document.getElementById('file-ctx').addEventListener('lazy-context-menu-select', (e) => {
-    const { label, payload } = e.detail;
-    console.log(`Action "${label}" on`, payload);
-});
+const menu = LazyContextMenu.get('file-ctx');
 
-// Programmatically open near a button (e.g. mobile fallback)
-const rect = buttonEl.getBoundingClientRect();
-LazyContextMenu.open('file-ctx', rect.left, rect.bottom, buttonEl, { id: 42 });
+if (menu) {
+    // Listen for menu selections on a shared multi-target menu
+    menu.on('select', ({ label, payload, target }) => {
+        console.log(`Action "${label}" on`, payload, target);
+    });
+
+    // Programmatically open near a button (e.g. mobile "More" button)
+    const rect = buttonEl.getBoundingClientRect();
+    menu.open(rect.left, rect.bottom, buttonEl, { id: 42, name: 'Q3-Report.pdf' });
+
+    // Inspect active trigger context at any time
+    console.log(menu.getContext().payload);
+}
 JS,
     ],
     'notes' => [

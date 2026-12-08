@@ -116,13 +116,18 @@ return [
         ],
     ],
     'js_api' => [
-        'title' => 'window.LazyPopover',
+        'title' => 'JavaScript API (window.LazyPopover)',
         'description' => 'Programmatic controller to open, close, or toggle popovers by ID.',
         'methods' => [
             [
+                'name' => 'get',
+                'signature' => '(id: string) => PopoverComponent | null',
+                'description' => 'Returns the PopoverComponent instance (.open(), .close(), .toggle(), .on("opened"|"closed", fn)).',
+            ],
+            [
                 'name' => 'open',
                 'signature' => '(id: string) => void',
-                'description' => 'Opens the target popover and closes any other currently active popover.',
+                'description' => 'Shorthand alias that opens the target popover and closes any other currently active popover.',
             ],
             [
                 'name' => 'close',
@@ -141,9 +146,15 @@ return [
             ],
         ],
         'example' => <<<'JS'
-LazyPopover.open('filter-popover');
-LazyPopover.toggle('filter-popover');
-LazyPopover.close();
+const popover = LazyPopover.get('filter-popover');
+
+if (popover) {
+    popover.on('opened', ({ id }) => console.log('Popover opened:', id));
+    popover.on('closed', ({ id }) => console.log('Popover closed:', id));
+    popover.open();
+}
+
+// Close all active popovers
 LazyPopover.closeAll();
 JS,
     ],

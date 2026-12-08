@@ -95,6 +95,7 @@ function parseJsonScript(root, selector) {
 
 class SelectComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.select';
+    static EVENT_PREFIX = 'lazy-select-';
 
     constructor(element) {
         super(element);
@@ -704,35 +705,19 @@ class SelectComponent extends LazyBaseComponent {
     }
 }
 
-function resolveSelect(id) {
-    if (!id) return null;
-    const trigger = document.getElementById(id);
-    const root = trigger?.closest('[data-lazy-select]') ?? (trigger?.hasAttribute('data-lazy-select') ? trigger : null);
+function resolveSelect(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    const root = el?.closest?.('[data-lazy-select]') ?? (el?.hasAttribute?.('data-lazy-select') ? el : null);
     return root ? SelectComponent.getOrCreateInstance(root) : null;
 }
 
 export const LazySelect = {
-    open(id) {
-        resolveSelect(id)?.open();
-    },
-    close(id = null) {
-        if (id) {
-            resolveSelect(id)?.close();
-        } else {
-            activeSelect?.close();
-        }
+    get(target) {
+        return resolveSelect(target);
     },
     closeAll() {
         activeSelect?.close(true);
-    },
-    getValue(id) {
-        return resolveSelect(id)?.getValue() ?? null;
-    },
-    setValue(id, value) {
-        resolveSelect(id)?.setValue(value);
-    },
-    setOptions(id, options) {
-        resolveSelect(id)?.setOptions(options);
     },
 };
 

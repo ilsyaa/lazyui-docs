@@ -25,6 +25,7 @@ function parseJsonScript(root, selector) {
 
 class SliderComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.slider';
+    static EVENT_PREFIX = 'lazy-slider-';
 
     constructor(element) {
         super(element);
@@ -254,22 +255,17 @@ class SliderComponent extends LazyBaseComponent {
     }
 }
 
-function resolveSlider(id) {
-    const el = document.getElementById(id);
+function resolveSlider(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
     if (!el) return null;
-    const root = el.closest('[data-lazy-slider]') ?? (el.hasAttribute('data-lazy-slider') ? el : null);
+    const root = el.closest?.('[data-lazy-slider]') ?? (el.hasAttribute?.('data-lazy-slider') ? el : null);
     return root ? SliderComponent.getOrCreateInstance(root) : null;
 }
 
 export const LazySlider = {
-    getValue(id) {
-        return resolveSlider(id)?.getValue() ?? null;
-    },
-    setValue(id, value) {
-        resolveSlider(id)?.setValue(value);
-    },
-    reset(id) {
-        resolveSlider(id)?.reset();
+    get(target) {
+        return resolveSlider(target);
     },
 };
 

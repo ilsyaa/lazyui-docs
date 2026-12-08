@@ -123,6 +123,7 @@ function parseJsonScript(root, selector) {
 
 class AutocompleteComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.autocomplete';
+    static EVENT_PREFIX = 'lazy-autocomplete-';
 
     constructor(element) {
         super(element);
@@ -803,37 +804,21 @@ class AutocompleteComponent extends LazyBaseComponent {
     }
 }
 
-function resolveAutocomplete(id) {
-    if (!id) return null;
-    const input = document.getElementById(id);
+function resolveAutocomplete(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
     const root =
-        input?.closest('[data-lazy-autocomplete]') ??
-        (input?.hasAttribute('data-lazy-autocomplete') ? input : null);
+        el?.closest?.('[data-lazy-autocomplete]') ??
+        (el?.hasAttribute?.('data-lazy-autocomplete') ? el : null);
     return root ? AutocompleteComponent.getOrCreateInstance(root) : null;
 }
 
 export const LazyAutocomplete = {
-    open(id) {
-        resolveAutocomplete(id)?.open();
-    },
-    close(id = null) {
-        if (id) {
-            resolveAutocomplete(id)?.close();
-        } else {
-            activeAutocomplete?.close();
-        }
+    get(target) {
+        return resolveAutocomplete(target);
     },
     closeAll() {
         activeAutocomplete?.close(true);
-    },
-    getValue(id) {
-        return resolveAutocomplete(id)?.getValue() ?? null;
-    },
-    setValue(id, value) {
-        resolveAutocomplete(id)?.setValue(value);
-    },
-    setOptions(id, options) {
-        resolveAutocomplete(id)?.setOptions(options);
     },
 };
 

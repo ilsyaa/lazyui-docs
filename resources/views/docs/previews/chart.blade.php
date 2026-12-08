@@ -130,7 +130,7 @@ BLADE;
     >
         <div class="w-full space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs text-muted">Switch period using <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-[11px] text-primary">LazyChart.update()</code></p>
+                <p class="text-xs text-muted">Switch period using <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-[11px] text-primary">LazyChart.get(id).update()</code></p>
                 <div class="inline-flex items-center gap-1 rounded-lg bg-elevated p-1">
                     <button
                         type="button"
@@ -353,8 +353,10 @@ BLADE;
             el.classList.toggle('text-muted', !active);
         });
 
+        const chart = window.LazyChart?.get('docs-revenue-chart');
+
         if (period === 'h2') {
-            window.LazyChart?.update('docs-revenue-chart', {
+            chart?.update({
                 categories: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
                 series: [
                     { name: 'New Users', data: [27, 38, 31, 25, 19, 12] },
@@ -363,7 +365,7 @@ BLADE;
                 ],
             });
         } else {
-            window.LazyChart?.update('docs-revenue-chart', {
+            chart?.update({
                 categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
                 series: [
                     { name: 'New Users', data: [30, 36, 27, 31, 33, 28, 27, 38, 31, 25, 19, 12] },

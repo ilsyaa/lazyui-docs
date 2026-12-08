@@ -2,6 +2,7 @@ import { LazyBaseComponent, LazyUI } from '../core/index.js';
 
 class OtpInputComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.otp-input';
+    static EVENT_PREFIX = 'lazy-otp-';
 
     constructor(element) {
         super(element);
@@ -236,21 +237,16 @@ if (import.meta.hot) {
 }
 
 function resolveOtp(target) {
+    if (!target) return null;
     const el = typeof target === 'string' ? document.getElementById(target) : target;
-    return el ? OtpInputComponent.getOrCreateInstance(el) : null;
+    const root = el?.closest?.('[data-lazy-otp]') ?? (el?.hasAttribute?.('data-lazy-otp') ? el : null);
+    return root ? OtpInputComponent.getOrCreateInstance(root) : null;
 }
 
-window.LazyOtpInput = {
-    getValue(target) {
-        return resolveOtp(target)?.getValue() ?? '';
-    },
-    setValue(target, value, emitEvents = true) {
-        resolveOtp(target)?.setValue(value, emitEvents);
-    },
-    clear(target, focusFirst = true) {
-        resolveOtp(target)?.clear(focusFirst);
-    },
-    focus(target, index = 0) {
-        resolveOtp(target)?.focus(index);
+export const LazyOtpInput = {
+    get(target) {
+        return resolveOtp(target);
     },
 };
+
+window.LazyOtpInput = LazyOtpInput;

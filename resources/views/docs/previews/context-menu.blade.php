@@ -40,7 +40,7 @@ $multiTargetCode = <<<'BLADE'
 
 {{-- 2. Single shared menu instance --}}
 <x-lazy::context-menu id="file-ctx">
-    <x-lazy::context-menu.item onclick="console.log(LazyContextMenu.getContext('file-ctx').payload)">
+    <x-lazy::context-menu.item onclick="console.log(LazyContextMenu.get('file-ctx')?.getContext().payload)">
         Inspect Payload
     </x-lazy::context-menu.item>
     <x-lazy::context-menu.item>Rename</x-lazy::context-menu.item>
@@ -140,21 +140,21 @@ BLADE;
     (() => {
         const bindLogs = () => {
             const log = document.getElementById('docs-ctx-log');
-            const basic = document.getElementById('docs-ctx-basic');
-            const files = document.getElementById('docs-ctx-files');
+            const basic = window.LazyContextMenu?.get('docs-ctx-basic');
+            const files = window.LazyContextMenu?.get('docs-ctx-files');
 
-            if (basic && basic.dataset.docsBound !== 'true') {
-                basic.dataset.docsBound = 'true';
-                basic.addEventListener('lazy-context-menu-select', (e) => {
-                    if (log) log.textContent = `Selected: "${e.detail?.label}"`;
+            if (basic && basic.element.dataset.docsBound !== 'true') {
+                basic.element.dataset.docsBound = 'true';
+                basic.on('select', ({ label }) => {
+                    if (log) log.textContent = `Selected: "${label}"`;
                 });
             }
 
-            if (files && files.dataset.docsBound !== 'true') {
-                files.dataset.docsBound = 'true';
-                files.addEventListener('lazy-context-menu-select', (e) => {
-                    const file = e.detail?.payload?.name || 'file';
-                    const action = e.detail?.item?.dataset?.ctxFileAction || e.detail?.label;
+            if (files && files.element.dataset.docsBound !== 'true') {
+                files.element.dataset.docsBound = 'true';
+                files.on('select', ({ payload, item, label }) => {
+                    const file = payload?.name || 'file';
+                    const action = item?.dataset?.ctxFileAction || label;
                     window.LazyToast?.info(`${action}: ${file}`);
                 });
             }

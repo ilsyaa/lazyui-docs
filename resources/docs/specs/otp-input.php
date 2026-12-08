@@ -40,18 +40,24 @@ return [
         'title' => 'JavaScript API (window.LazyOtpInput)',
         'description' => 'Read, populate, clear, or focus an OTP input programmatically.',
         'methods' => [
-            ['name' => 'getValue', 'signature' => '(target)', 'description' => 'Returns the current combined OTP string for the element or ID.'],
-            ['name' => 'setValue', 'signature' => '(target, value, emitEvents = true)', 'description' => 'Populates slots from a string (sanitized to the configured type/length).'],
-            ['name' => 'clear', 'signature' => '(target, focusFirst = true)', 'description' => 'Clears all digit boxes and optionally focuses the first box.'],
-            ['name' => 'focus', 'signature' => '(target, index = 0)', 'description' => 'Focuses and selects a specific 0-based digit slot.'],
+            ['name' => 'LazyOtpInput.get', 'signature' => '(id): OtpInputComponent|null', 'description' => 'Returns the OtpInputComponent instance (.getValue(), .setValue(), .clear(), .focus(), .on("change"|"complete", fn)).'],
+            ['name' => 'otp.getValue', 'signature' => '(): string', 'description' => 'Returns the current combined OTP string.'],
+            ['name' => 'otp.setValue', 'signature' => '(value, emitEvents = true)', 'description' => 'Populates slots from a string (sanitized to the configured type/length).'],
+            ['name' => 'otp.clear', 'signature' => '(focusFirst = true)', 'description' => 'Clears all digit boxes and optionally focuses the first box.'],
+            ['name' => 'otp.focus', 'signature' => '(index = 0)', 'description' => 'Focuses and selects a specific 0-based digit slot.'],
+            ['name' => 'otp.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change or complete events ({ id, value, complete }). Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-document.getElementById('verify-otp')?.addEventListener('lazy-otp-complete', (e) => {
-    console.log('Completed code:', e.detail.value);
-});
+const otp = LazyOtpInput.get('verify-otp');
 
-// Clear and re-focus first box
-LazyOtpInput.clear('verify-otp');
+if (otp) {
+    otp.on('complete', ({ value }) => {
+        console.log('Completed code:', value);
+    });
+
+    // Clear and re-focus first box
+    otp.clear();
+}
 JS,
     ],
     'notes' => [

@@ -3,6 +3,7 @@ import { LazyBaseComponent, LazyUI } from '../core/index.js';
 
 class AccordionComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.accordion';
+    static EVENT_PREFIX = 'lazy-accordion-';
 
     constructor(element) {
         super(element);
@@ -59,6 +60,30 @@ class AccordionComponent extends LazyBaseComponent {
         }
     }
 
+    _resolveItem(target) {
+        if (!target) return null;
+        if (typeof target === 'string') {
+            const el = document.getElementById(target);
+            return el && this.element.contains(el) ? el : null;
+        }
+        return target instanceof Element && this.element.contains(target) ? target : null;
+    }
+
+    open(target) {
+        const item = this._resolveItem(target);
+        if (item) this.openItem(item);
+    }
+
+    close(target) {
+        const item = this._resolveItem(target);
+        if (item) this.closeItem(item);
+    }
+
+    toggle(target) {
+        const item = this._resolveItem(target);
+        if (item) this.toggleItem(item);
+    }
+
     openAll() {
         if (!this.multiple) return;
         this.getItems().forEach((item) => this.openItem(item));
@@ -69,40 +94,16 @@ class AccordionComponent extends LazyBaseComponent {
     }
 }
 
-function resolveAccordion(id) {
-    if (!id) return null;
-    const el = document.getElementById(id);
-    const root = el?.closest('[data-lazy-accordion]') ?? (el?.hasAttribute('data-lazy-accordion') ? el : null);
+function resolveAccordion(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    const root = el?.closest?.('[data-lazy-accordion]') ?? (el?.hasAttribute?.('data-lazy-accordion') ? el : null);
     return root ? AccordionComponent.getOrCreateInstance(root) : null;
 }
 
 export const LazyAccordion = {
-    open(itemId) {
-        const item = document.getElementById(itemId);
-        const root = item?.closest('[data-lazy-accordion]');
-        if (root && item) {
-            AccordionComponent.getOrCreateInstance(root).openItem(item);
-        }
-    },
-    close(itemId) {
-        const item = document.getElementById(itemId);
-        const root = item?.closest('[data-lazy-accordion]');
-        if (root && item) {
-            AccordionComponent.getOrCreateInstance(root).closeItem(item);
-        }
-    },
-    toggle(itemId) {
-        const item = document.getElementById(itemId);
-        const root = item?.closest('[data-lazy-accordion]');
-        if (root && item) {
-            AccordionComponent.getOrCreateInstance(root).toggleItem(item);
-        }
-    },
-    openAll(accordionId) {
-        resolveAccordion(accordionId)?.openAll();
-    },
-    closeAll(accordionId) {
-        resolveAccordion(accordionId)?.closeAll();
+    get(target) {
+        return resolveAccordion(target);
     },
 };
 

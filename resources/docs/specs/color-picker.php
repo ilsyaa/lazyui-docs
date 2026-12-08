@@ -38,23 +38,29 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyColorPicker)',
-        'description' => 'Programmatically open, close, read, update, or clear a color picker instance by element ID.',
+        'description' => 'Resolve the color picker instance with LazyColorPicker.get(id) to open/close the popover, read/set hex colors, clear selection, and listen to change events via .on().',
         'methods' => [
-            ['name' => 'open', 'signature' => '(id: string) => void', 'description' => 'Opens the floating HSV picker panel for the specified instance.'],
-            ['name' => 'close', 'signature' => '(id?: string | null) => void', 'description' => 'Closes the specified picker panel, or the currently active panel when id is omitted.'],
-            ['name' => 'closeAll', 'signature' => '() => void', 'description' => 'Immediately closes any open color picker panel (automatically triggered on navigation).'],
-            ['name' => 'getValue', 'signature' => '(id: string) => ?string', 'description' => 'Returns the current uppercase hex color string (#RRGGBB or #RRGGBBAA), or null if empty.'],
-            ['name' => 'setValue', 'signature' => '(id: string, value: ?string) => void', 'description' => 'Updates the color from a valid hex string (or clears it when falsy), syncing the trigger, hidden input, and change event.'],
-            ['name' => 'clear', 'signature' => '(id: string) => void', 'description' => 'Clears the selected color and dispatches lazy-colorpicker-change with null values.'],
+            ['name' => 'LazyColorPicker.get', 'signature' => '(id): ColorPickerComponent|null', 'description' => 'Returns the color picker instance for the given element ID.'],
+            ['name' => 'LazyColorPicker.closeAll', 'signature' => '(): void', 'description' => 'Immediately closes any open color picker panel (automatically triggered on navigation).'],
+            ['name' => 'picker.open', 'signature' => '(): void', 'description' => 'Opens the floating HSV picker panel.'],
+            ['name' => 'picker.close', 'signature' => '(): void', 'description' => 'Closes the picker panel.'],
+            ['name' => 'picker.toggle', 'signature' => '(): void', 'description' => 'Toggles the picker panel open or closed.'],
+            ['name' => 'picker.getValue', 'signature' => '(): ?string', 'description' => 'Returns the current uppercase hex color string (#RRGGBB or #RRGGBBAA), or null if empty.'],
+            ['name' => 'picker.setValue', 'signature' => '(value: ?string): void', 'description' => 'Updates the color from a valid hex string (or clears it when falsy), syncing trigger, hidden input, and change event.'],
+            ['name' => 'picker.clear', 'signature' => '(): void', 'description' => 'Clears the selected color and dispatches change with null values.'],
+            ['name' => 'picker.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change events ({ value, hex, alpha }). Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-LazyColorPicker.open('brand_color');
-LazyColorPicker.setValue('brand_color', '#3B82F6');
-const currentHex = LazyColorPicker.getValue('brand_color');
+const picker = LazyColorPicker.get('brand_color');
 
-document.getElementById('brand_color')?.addEventListener('lazy-colorpicker-change', (event) => {
-    console.log(event.detail); // { value: '#3B82F6', hex: '#3B82F6', alpha: 1 }
-});
+if (picker) {
+    picker.on('change', ({ value, hex, alpha }) => {
+        console.log('Color changed:', { value, hex, alpha });
+    });
+
+    picker.setValue('#3B82F6');
+    console.log('Current hex:', picker.getValue());
+}
 JS,
     ],
     'notes' => [

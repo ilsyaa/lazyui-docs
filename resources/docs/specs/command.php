@@ -10,7 +10,7 @@ return [
     ],
     'props' => [
         '<x-lazy::command>' => [
-            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique ID used with data-lazy-command-open="id" and window.LazyCommand.'],
+            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique ID used with data-lazy-command-open="id" and LazyCommand.get(id).'],
             ['name' => 'placeholder', 'type' => 'string', 'default' => "'Search for actions, people, or pages...'", 'description' => 'Placeholder text inside the command search input.'],
             ['name' => 'inline', 'type' => 'bool', 'default' => 'false', 'description' => 'Renders the command palette inline on the page instead of inside a modal <dialog>.'],
             ['name' => 'shortcut', 'type' => 'string|bool', 'default' => "'k'", 'description' => 'Global Cmd/Ctrl + key shortcut to toggle the modal, or false to disable.'],
@@ -54,25 +54,36 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyCommand)',
-        'description' => 'Control command palettes programmatically, switch scope filters, or inject dynamic async search results.',
+        'description' => 'Resolve the command palette instance with LazyCommand.get(id) to open/close modals, control filters, inject async results, and subscribe to events via .on().',
         'methods' => [
-            ['name' => 'open', 'signature' => '(id)', 'description' => 'Opens a modal command palette and focuses the search input.'],
-            ['name' => 'close', 'signature' => '(id)', 'description' => 'Closes an open modal command palette.'],
-            ['name' => 'toggle', 'signature' => '(id)', 'description' => 'Toggles the modal command palette open/closed.'],
-            ['name' => 'setQuery', 'signature' => '(id, query)', 'description' => 'Sets the search query programmatically and updates filtering + highlights.'],
-            ['name' => 'setScope', 'signature' => '(id, scope)', 'description' => 'Activates a scope filter chip (or pass null to clear).'],
-            ['name' => 'setResults', 'signature' => '(id, groupsOrItems)', 'description' => 'Replaces the results list dynamically from JSON/async responses.'],
+            ['name' => 'LazyCommand.get', 'signature' => '(id): CommandComponent|null', 'description' => 'Returns the command palette instance for the given element ID (or DOM element).'],
+            ['name' => 'command.open', 'signature' => '()', 'description' => 'Opens a modal command palette and focuses the search input.'],
+            ['name' => 'command.close', 'signature' => '()', 'description' => 'Closes an open modal command palette.'],
+            ['name' => 'command.toggle', 'signature' => '()', 'description' => 'Toggles the modal command palette open/closed.'],
+            ['name' => 'command.setQuery', 'signature' => '(query: string)', 'description' => 'Sets the search query programmatically and updates filtering + highlights.'],
+            ['name' => 'command.setScope', 'signature' => '(scope: string|null)', 'description' => 'Activates a scope filter chip (or pass null to clear all scopes).'],
+            ['name' => 'command.setResults', 'signature' => '(groupsOrItems: array)', 'description' => 'Replaces the results list dynamically from JSON/async responses.'],
+            ['name' => 'command.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to open, close, search, or select events. Returns an unsubscribe function.'],
+            ['name' => 'command.off', 'signature' => '(event, handler)', 'description' => 'Removes a previously registered event listener.'],
         ],
         'example' => <<<'JS'
-// Open palette & pre-filter by scope/query
-LazyCommand.open('global-command');
-LazyCommand.setScope('global-command', 'users');
-LazyCommand.setQuery('global-command', 'alya');
+const cmd = LazyCommand.get('global-command');
 
-// Listen for item selection
-document.getElementById('global-command').addEventListener('lazy-command-select', (e) => {
-    console.log('Selected:', e.detail.value, e.detail.label);
-});
+if (cmd) {
+    // Subscribe to item selection and search queries
+    cmd.on('select', ({ value, label }) => {
+        console.log('Selected:', value, label);
+    });
+
+    cmd.on('search', ({ query, scopes }) => {
+        console.log('Searching:', query, scopes);
+    });
+
+    // Open palette & pre-filter by scope and query
+    cmd.open();
+    cmd.setScope('users');
+    cmd.setQuery('alya');
+}
 JS,
     ],
 ];

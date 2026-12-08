@@ -107,7 +107,7 @@
 
                 {{-- Text / Heading Dropdown --}}
                 <div class="relative shrink-0" data-doc-dropdown="heading">
-                    <button type="button" data-doc-dropdown-trigger="heading" title="Text style" aria-expanded="false" class="{{ $btnClass }} justify-between gap-2 px-2 text-xs font-medium min-w-[4.75rem]">
+                    <button type="button" data-doc-dropdown-trigger="heading" title="Text style" aria-expanded="false" class="{{ $btnClass }} justify-between gap-2 px-2 text-xs font-medium min-w-19">
                         <span data-doc-heading-label class="truncate">Text</span>
                         <svg class="size-3 shrink-0 opacity-65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                     </button>
@@ -137,7 +137,7 @@
 
                 {{-- Font Family Dropdown (with live search) --}}
                 <div class="relative shrink-0" data-doc-dropdown="font">
-                    <button type="button" data-doc-dropdown-trigger="font" title="Font family" aria-expanded="false" class="{{ $btnClass }} justify-between gap-1.5 px-2 text-xs font-medium max-w-[7.5rem]">
+                    <button type="button" data-doc-dropdown-trigger="font" title="Font family" aria-expanded="false" class="{{ $btnClass }} justify-between gap-1.5 px-2 text-xs font-medium max-w-30">
                         <span data-doc-font-label class="truncate">Default</span>
                         <svg class="size-3 shrink-0 opacity-65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                     </button>
@@ -279,7 +279,7 @@
                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="21" x2="3" y1="6" y2="6" /><line x1="15" x2="3" y1="12" y2="12" /><line x1="17" x2="3" y1="18" y2="18" /></svg>
                         <svg class="size-2.5 opacity-65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                     </button>
-                    <div data-doc-dropdown-menu="align" hidden class="lazy-doc-menu min-w-[8.5rem]">
+                    <div data-doc-dropdown-menu="align" hidden class="lazy-doc-menu min-w-34">
                         <button type="button" data-doc-cmd="align:left" class="lazy-doc-menu-item">Align Left</button>
                         <button type="button" data-doc-cmd="align:center" class="lazy-doc-menu-item">Align Center</button>
                         <button type="button" data-doc-cmd="align:right" class="lazy-doc-menu-item">Align Right</button>
@@ -335,7 +335,7 @@
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><path d="M12 18v-6" /><path d="m9 15 3 3 3-3" /></svg>
                             <svg class="size-2.5 opacity-65" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                         </button>
-                        <div data-doc-dropdown-menu="file" hidden class="lazy-doc-menu min-w-[11.5rem]">
+                        <div data-doc-dropdown-menu="file" hidden class="lazy-doc-menu min-w-46">
                             @if ($allowImportDocx)
                                 <div class="px-2 py-1 text-[10px] font-semibold tracking-wide text-muted uppercase">Open</div>
                                 <button type="button" data-doc-action="import-docx" class="lazy-doc-menu-item">

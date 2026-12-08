@@ -95,6 +95,7 @@ function parseJsonScript(root, selector) {
 
 class ColorPickerComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.colorpicker';
+    static EVENT_PREFIX = 'lazy-colorpicker-';
 
     constructor(element) {
         super(element);
@@ -553,35 +554,20 @@ class ColorPickerComponent extends LazyBaseComponent {
     }
 }
 
-function resolveColorPicker(id) {
-    const el = document.getElementById(id);
+function resolveColorPicker(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
     if (!el) return null;
-    const root = el.closest('[data-lazy-colorpicker]') ?? (el.hasAttribute('data-lazy-colorpicker') ? el : null);
+    const root = el.closest?.('[data-lazy-colorpicker]') ?? (el.hasAttribute?.('data-lazy-colorpicker') ? el : null);
     return root ? ColorPickerComponent.getOrCreateInstance(root) : null;
 }
 
 export const LazyColorPicker = {
-    open(id) {
-        resolveColorPicker(id)?.open();
-    },
-    close(id = null) {
-        if (id) {
-            resolveColorPicker(id)?.close();
-        } else {
-            activeColorPicker?.close();
-        }
+    get(target) {
+        return resolveColorPicker(target);
     },
     closeAll() {
         activeColorPicker?.close(true);
-    },
-    getValue(id) {
-        return resolveColorPicker(id)?.getValue() ?? null;
-    },
-    setValue(id, value) {
-        resolveColorPicker(id)?.setValue(value);
-    },
-    clear(id) {
-        resolveColorPicker(id)?.clear();
     },
 };
 

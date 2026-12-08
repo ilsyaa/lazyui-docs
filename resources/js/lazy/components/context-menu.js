@@ -34,6 +34,7 @@ function getFocusableItems(container) {
 
 class ContextMenuComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.contextMenu';
+    static EVENT_PREFIX = 'lazy-context-menu-';
 
     constructor(element) {
         super(element);
@@ -269,6 +270,10 @@ class ContextMenuComponent extends LazyBaseComponent {
         }
     }
 
+    getContext() {
+        return { target: this.contextTarget, payload: this.contextPayload };
+    }
+
     destroy() {
         clearTimeout(this.subHoverTimer);
         this.close(true);
@@ -470,13 +475,8 @@ function resolveMenu(id) {
 }
 
 window.LazyContextMenu = {
-    open: (id, x, y, targetEl = null, payload = undefined) => resolveMenu(id)?.open(x, y, targetEl, payload),
-    close: (id) => resolveMenu(id)?.close(),
+    get: resolveMenu,
     closeAll,
-    getContext(id) {
-        const inst = resolveMenu(id);
-        return inst ? { target: inst.contextTarget, payload: inst.contextPayload } : null;
-    },
     init: initAllContextMenus,
     destroy: destroyAllContextMenus,
 };

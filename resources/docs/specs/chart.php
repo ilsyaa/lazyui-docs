@@ -11,7 +11,7 @@ return [
                 'name' => 'id',
                 'type' => 'string|null',
                 'default' => 'auto',
-                'description' => 'Root element ID used with LazyChart.get(id) and LazyChart.update(id, payload). Auto-generated when omitted.',
+                'description' => 'Root element ID used to resolve the chart instance via LazyChart.get(id). Auto-generated when omitted.',
             ],
             [
                 'name' => 'type',
@@ -97,43 +97,30 @@ return [
     'events' => [],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyChart)',
-        'description' => 'Programmatic helpers exposed on window.LazyChart for updating series, accessing ApexCharts instances, and managing chart lifecycle.',
+        'description' => 'Resolve the chart instance with LazyChart.get(id) to update series/categories, refresh theme colors, or access the underlying ApexCharts instance via .chart.',
         'methods' => [
-            [
-                'name' => 'LazyChart.init',
-                'signature' => '(root = document)',
-                'description' => 'Mounts any uninitialized [data-lazy-chart] elements inside the given root node.',
-            ],
-            [
-                'name' => 'LazyChart.get',
-                'signature' => '(idOrEl)',
-                'description' => 'Returns the underlying ApexCharts instance for the chart ID or DOM element (or null).',
-            ],
-            [
-                'name' => 'LazyChart.update',
-                'signature' => '(idOrEl, { series, categories, options })',
-                'description' => 'Merges updated series, categories, or raw ApexCharts options and smoothly re-renders the chart.',
-            ],
-            [
-                'name' => 'LazyChart.destroy',
-                'signature' => '(idOrEl)',
-                'description' => 'Destroys the ApexCharts instance and disposes its component registration.',
-            ],
+            ['name' => 'LazyChart.get', 'signature' => '(idOrEl): ChartComponent|null', 'description' => 'Returns the ChartComponent instance for the given ID or DOM element.'],
+            ['name' => 'LazyChart.init', 'signature' => '(root = document): void', 'description' => 'Mounts any uninitialized [data-lazy-chart] elements inside the given root node.'],
+            ['name' => 'chart.chart', 'signature' => 'ApexCharts|null', 'description' => 'Accesses the underlying native ApexCharts instance (e.g., chart.chart.dataURI()).'],
+            ['name' => 'chart.update', 'signature' => '({ series, categories, options }): void', 'description' => 'Merges updated series, categories, or raw ApexCharts options and smoothly re-renders the chart.'],
+            ['name' => 'chart.refreshTheme', 'signature' => '(): void', 'description' => 'Re-reads CSS semantic theme tokens and updates the chart palette.'],
+            ['name' => 'chart.destroy', 'signature' => '(): void', 'description' => 'Destroys the underlying ApexCharts instance.'],
         ],
         'example' => <<<'JS'
-// Update series, categories, or ApexCharts options at runtime
-LazyChart.update('docs-revenue-chart', {
-    categories: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    series: [
-        { name: 'Revenue', data: [25100, 27400, 26900, 31200, 33800, 36400] },
-    ],
-});
+const chart = LazyChart.get('docs-revenue-chart');
 
-// Access the underlying ApexCharts instance
-const apex = LazyChart.get('docs-revenue-chart');
+if (chart) {
+    // Update series, categories, or ApexCharts options at runtime
+    chart.update({
+        categories: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        series: [
+            { name: 'Revenue', data: [25100, 27400, 26900, 31200, 33800, 36400] },
+        ],
+    });
 
-// Destroy a chart instance manually
-LazyChart.destroy('docs-revenue-chart');
+    // Access the underlying native ApexCharts instance
+    chart.chart?.toggleSeries('Revenue');
+}
 JS,
     ],
     'notes' => [

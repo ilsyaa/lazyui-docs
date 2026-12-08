@@ -35,6 +35,7 @@ function parseJsonScript(root, selector) {
 
 class TimePickerComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.timepicker';
+    static EVENT_PREFIX = 'lazy-timepicker-';
 
     constructor(element) {
         super(element);
@@ -641,35 +642,20 @@ class TimePickerComponent extends LazyBaseComponent {
     }
 }
 
-function resolveTimePicker(id) {
-    const el = document.getElementById(id);
+function resolveTimePicker(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
     if (!el) return null;
-    const root = el.closest('[data-lazy-timepicker]') ?? (el.hasAttribute('data-lazy-timepicker') ? el : null);
+    const root = el.closest?.('[data-lazy-timepicker]') ?? (el.hasAttribute?.('data-lazy-timepicker') ? el : null);
     return root ? TimePickerComponent.getOrCreateInstance(root) : null;
 }
 
 export const LazyTimePicker = {
-    open(id) {
-        resolveTimePicker(id)?.open();
-    },
-    close(id = null) {
-        if (id) {
-            resolveTimePicker(id)?.close();
-        } else {
-            activeTimePicker?.close();
-        }
+    get(target) {
+        return resolveTimePicker(target);
     },
     closeAll() {
         activeTimePicker?.close(true);
-    },
-    getValue(id) {
-        return resolveTimePicker(id)?.getValue() ?? null;
-    },
-    setValue(id, value) {
-        resolveTimePicker(id)?.setValue(value);
-    },
-    clear(id) {
-        resolveTimePicker(id)?.clear();
     },
 };
 

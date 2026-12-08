@@ -5,11 +5,11 @@ return [
         'resources/views/lazy-components/steps/index.blade.php' => 'Root stepper/wizard wrapper managing current step, orientation, variant, linear navigation, and validation mode.',
         'resources/views/lazy-components/steps/item.blade.php' => 'Step header indicator supporting default numbered circles, custom icons, bar progress style, and route links.',
         'resources/views/lazy-components/steps/panel.blade.php' => 'Step content panel automatically toggled and transitioned when switching wizard steps.',
-        'resources/js/lazy/components/steps.js' => 'Interactive wizard controller with HTML5 required validation, async onBeforeChange guards, and window.LazySteps API.',
+        'resources/js/lazy/components/steps.js' => 'Interactive wizard controller with HTML5 required validation, async before-change guards via .on(), and window.LazySteps.get(id).',
     ],
     'props' => [
         '<x-lazy::steps>' => [
-            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique ID used with window.LazySteps methods and onBeforeChange guards.'],
+            ['name' => 'id', 'type' => 'string|null', 'default' => 'auto', 'description' => 'Unique ID used to resolve the instance via LazySteps.get(id).'],
             ['name' => 'current', 'type' => 'int', 'default' => '1', 'description' => 'Initial active step number (1-based).'],
             ['name' => 'orientation', 'type' => 'string', 'default' => "'horizontal'", 'description' => 'Layout direction: horizontal (stacks on mobile) or vertical.'],
             ['name' => 'variant', 'type' => 'string', 'default' => "'default'", 'description' => 'Visual style: default, chevron, bar, centered, icon-bar, detailed, or cards.'],
@@ -39,30 +39,50 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazySteps)',
-        'description' => 'Control multi-step wizards programmatically, register async before-change guards, and update step statuses dynamically.',
+        'description' => 'Resolve the component instance with LazySteps.get(id) to navigate steps, register async before-change guards via .on(), and update step statuses dynamically.',
         'methods' => [
-            ['name' => 'next', 'signature' => '(id)', 'description' => 'Advances one step after running HTML5 validation and onBeforeChange guards.'],
-            ['name' => 'prev', 'signature' => '(id)', 'description' => 'Returns to the previous step.'],
-            ['name' => 'go', 'signature' => '(id, step)', 'description' => 'Navigates to a specific 1-based step number.'],
-            ['name' => 'onBeforeChange', 'signature' => '(id, async ({ from, to, direction }) => boolean)', 'description' => 'Registers a sync or async guard; return false to block navigation.'],
-            ['name' => 'setStatus', 'signature' => '(id, step, status)', 'description' => 'Overrides a step status (complete, current, upcoming, error, or auto).'],
-            ['name' => 'get', 'signature' => '(id)', 'description' => 'Returns { current, total } for the stepper instance.'],
+            ['name' => 'LazySteps.get', 'signature' => '(id): StepsComponent|null', 'description' => 'Returns the stepper instance for the given element ID (or DOM element).'],
+            ['name' => 'steps.next', 'signature' => '()', 'description' => 'Advances one step after running HTML5 validation and registered before-change guards.'],
+            ['name' => 'steps.prev', 'signature' => '()', 'description' => 'Returns to the previous step.'],
+            ['name' => 'steps.go', 'signature' => '(step: number)', 'description' => 'Navigates to a specific 1-based step number.'],
+            ['name' => 'steps.setStatus', 'signature' => '(step: number, status: string)', 'description' => 'Overrides a step status (complete, current, upcoming, error, or auto).'],
+            ['name' => 'steps.getState', 'signature' => '(): { current, total }', 'description' => 'Returns the current 1-based step and total step count.'],
+            ['name' => 'steps.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to before-change (sync/async guard returning false to cancel), change, or invalid. Returns an unsubscribe function.'],
+            ['name' => 'steps.off', 'signature' => '(event, handler)', 'description' => 'Removes a previously registered event listener or before-change guard.'],
         ],
         'example' => <<<'JS'
-// Async server-side guard before advancing from step 1
-LazySteps.onBeforeChange('onboarding-wizard', async ({ from, direction }) => {
-    if (direction === 'next' && from === 1) {
-        const res = await fetch('/api/check-email');
-        if (!res.ok) {
-            LazySteps.setStatus('onboarding-wizard', 1, 'error');
-            return false;
-        }
-    }
-    return true;
-});
+const steps = LazySteps.get('onboarding-wizard');
 
-// Navigate programmatically
-LazySteps.next('onboarding-wizard');
+if (steps) {
+    // Async server-side guard before advancing from step 1
+    const unbindGuard = steps.on('before-change', async ({ from, direction }) => {
+        if (direction === 'next' && from === 1) {
+            const res = await fetch('/api/check-email');
+            if (!res.ok) {
+                steps.setStatus(1, 'error');
+                return false;
+            }
+            steps.setStatus(1, 'auto');
+        }
+        return true;
+    });
+
+    // React whenever the active step changes
+    steps.on('change', ({ step, previous, direction }) => {
+        console.log(`Moved ${direction}: ${previous} -> ${step}`, steps.getState());
+    });
+
+    // React when HTML5 required validation blocks advancing
+    steps.on('invalid', ({ step }) => {
+        console.warn(`Step ${step} has incomplete required fields`);
+    });
+
+    // Navigate programmatically
+    steps.next();
+
+    // Optional: remove guard manually (also auto-cleaned on wire:navigate)
+    // unbindGuard();
+}
 JS,
     ],
     'notes' => [

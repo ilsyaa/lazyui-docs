@@ -50,7 +50,7 @@ return [
         ],
     ],
     'js_api' => [
-        'title' => 'window.LazyToast',
+        'title' => 'JavaScript API (window.LazyToast)',
         'description' => 'Global notification manager returning a fluent toast handle ({ id, update, success, error, warning, info, dismiss }). Methods accept a string title or ToastOptions ({ id, title, description, variant, duration, dismissible, action: { label, onClick, dismiss? } }), plus an optional second argument as an options object or numeric duration in ms.',
         'methods' => [
             [

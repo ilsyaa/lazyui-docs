@@ -157,13 +157,18 @@ return [
         ],
     ],
     'js_api' => [
-        'title' => 'window.LazyDropdown',
+        'title' => 'JavaScript API (window.LazyDropdown)',
         'description' => 'Programmatic helper to open, close, or toggle floating dropdown menus by ID.',
         'methods' => [
             [
+                'name' => 'get',
+                'signature' => '(id: string) => DropdownComponent | null',
+                'description' => 'Returns the DropdownComponent instance (.open(), .close(), .toggle(), .on("opened"|"closed", fn)).',
+            ],
+            [
                 'name' => 'open',
                 'signature' => '(id: string) => void',
-                'description' => 'Opens the dropdown matching id and closes any other currently open dropdown.',
+                'description' => 'Shorthand alias that opens the dropdown matching id and closes any other currently open dropdown.',
             ],
             [
                 'name' => 'close',
@@ -182,9 +187,15 @@ return [
             ],
         ],
         'example' => <<<'JS'
-LazyDropdown.open('workspace-menu');
-LazyDropdown.toggle('workspace-menu');
-LazyDropdown.close();
+const dropdown = LazyDropdown.get('workspace-menu');
+
+if (dropdown) {
+    dropdown.on('opened', ({ id }) => console.log('Menu opened:', id));
+    dropdown.on('closed', ({ id }) => console.log('Menu closed:', id));
+    dropdown.toggle();
+}
+
+// Close all active dropdowns
 LazyDropdown.closeAll();
 JS,
     ],

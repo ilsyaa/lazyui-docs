@@ -52,6 +52,7 @@ function buildLocalFiles(existingList = []) {
 
 class FileUploadComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.fileupload';
+    static EVENT_PREFIX = 'lazy-fileupload-';
 
     constructor(element) {
         super(element);
@@ -326,6 +327,10 @@ class FileUploadComponent extends LazyBaseComponent {
         this.pond?.removeFiles();
     }
 
+    getPond() {
+        return this.pond;
+    }
+
     getFiles() {
         return this.pond ? this.pond.getFiles().map((f) => f.file) : [];
     }
@@ -338,25 +343,17 @@ class FileUploadComponent extends LazyBaseComponent {
     }
 }
 
-function resolveFileUpload(id) {
-    const el = document.getElementById(id);
+function resolveFileUpload(target) {
+    if (!target) return null;
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
     if (!el) return null;
-    const root = el.closest('[data-lazy-fileupload]') ?? (el.hasAttribute('data-lazy-fileupload') ? el : null);
+    const root = el.closest?.('[data-lazy-fileupload]') ?? (el.hasAttribute?.('data-lazy-fileupload') ? el : null);
     return root ? FileUploadComponent.getOrCreateInstance(root) : null;
 }
 
 export const LazyFileUpload = {
-    getPond(id) {
-        return resolveFileUpload(id)?.pond ?? null;
-    },
-    getFiles(id) {
-        return resolveFileUpload(id)?.getFiles() ?? [];
-    },
-    setExisting(id, files = []) {
-        resolveFileUpload(id)?.setExisting(files);
-    },
-    clear(id) {
-        resolveFileUpload(id)?.clear();
+    get(target) {
+        return resolveFileUpload(target);
     },
 };
 
@@ -365,7 +362,7 @@ window.LazyFileUpload = LazyFileUpload;
 window.addEventListener('lazy-fileupload-sync', (event) => {
     const detail = event.detail || {};
     if (detail.id && Array.isArray(detail.existing)) {
-        LazyFileUpload.setExisting(detail.id, detail.existing);
+        LazyFileUpload.get(detail.id)?.setExisting(detail.existing);
     }
 });
 

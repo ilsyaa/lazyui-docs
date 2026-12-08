@@ -119,38 +119,35 @@ return [
         [
             'name' => 'lazy-slider-change',
             'detail' => '{ value: number|{ min: number, max: number }, min: number, max: number, range: boolean }',
-            'description' => 'Dispatched on the root [data-lazy-slider] element whenever the value changes via pointer drag, keyboard input, LazySlider.setValue(), or LazySlider.reset().',
+            'description' => 'Dispatched on the root [data-lazy-slider] element whenever the value changes via pointer drag, keyboard input, slider.setValue(), or slider.reset().',
         ],
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazySlider)',
-        'description' => 'Programmatic helpers exposed on window.LazySlider targeting a slider instance by its element ID.',
+        'description' => 'Resolve the slider instance with LazySlider.get(id) to read/set values, reset to defaults, and subscribe to change events via .on().',
         'methods' => [
-            [
-                'name' => 'LazySlider.getValue',
-                'signature' => '(id: string): number|{ min: number, max: number }|null',
-                'description' => 'Returns the current numeric value in single mode, or { min, max } in range mode.',
-            ],
-            [
-                'name' => 'LazySlider.setValue',
-                'signature' => '(id: string, value: number|[number, number]|{ min: number, max: number }): void',
-                'description' => 'Snaps the value(s) to the configured step and bounds, updates the UI and hidden inputs, and dispatches lazy-slider-change.',
-            ],
-            [
-                'name' => 'LazySlider.reset',
-                'signature' => '(id: string): void',
-                'description' => 'Restores the slider to its initial rendered value(s) and dispatches lazy-slider-change.',
-            ],
+            ['name' => 'LazySlider.get', 'signature' => '(id): SliderComponent|null', 'description' => 'Returns the slider instance for the given element ID.'],
+            ['name' => 'slider.getValue', 'signature' => '(): number|{ min, max }|null', 'description' => 'Returns the current numeric value in single mode, or { min, max } in range mode.'],
+            ['name' => 'slider.setValue', 'signature' => '(value: number|[number, number]|{ min, max }): void', 'description' => 'Snaps value(s) to step and bounds, updates UI and hidden inputs, and dispatches change.'],
+            ['name' => 'slider.reset', 'signature' => '(): void', 'description' => 'Restores the slider to its initial rendered value(s) and dispatches change.'],
+            ['name' => 'slider.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change events ({ value, min, max, range }). Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-const volume = LazySlider.getValue('volume-slider');
-LazySlider.setValue('volume-slider', 75);
-LazySlider.setValue('price-range', [200, 800]);
-LazySlider.reset('volume-slider');
+const volume = LazySlider.get('volume-slider');
 
-document.getElementById('volume-slider')?.addEventListener('lazy-slider-change', (event) => {
-    console.log(event.detail); // { value, min, max, range }
-});
+if (volume) {
+    volume.on('change', ({ value, range }) => {
+        console.log('Volume:', value, 'Range mode:', range);
+    });
+
+    volume.setValue(75);
+    console.log('Current:', volume.getValue());
+    // volume.reset();
+}
+
+// Range slider
+const price = LazySlider.get('price-range');
+price?.setValue([200, 800]);
 JS,
     ],
     'notes' => [

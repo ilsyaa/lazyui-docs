@@ -26,6 +26,7 @@ function syncStackAttributes() {
 
 class DialogComponent extends LazyBaseComponent {
     static DATA_KEY = 'lazy.dialog';
+    static EVENT_PREFIX = 'lazy-dialog-';
 
     constructor(element) {
         super(element);
@@ -150,7 +151,8 @@ function resolveDialogElement(id) {
 
 export const LazyDialog = {
     get(id) {
-        return resolveDialogElement(id);
+        const el = resolveDialogElement(id);
+        return el ? DialogComponent.getOrCreateInstance(el) : null;
     },
 
     list() {

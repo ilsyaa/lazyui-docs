@@ -8,7 +8,7 @@ return [
     ],
     'props' => [
         '<x-lazy::timeline>' => [
-            ['name' => 'id', 'type' => 'string|null', 'default' => 'null', 'description' => 'Optional element ID for replaying animations via LazyTimeline.animate(id).'],
+            ['name' => 'id', 'type' => 'string|null', 'default' => 'null', 'description' => 'Optional element ID for resolving the instance via LazyTimeline.get(id).'],
             ['name' => 'compact', 'type' => 'bool', 'default' => 'false', 'description' => 'Reduces vertical spacing between timeline entries.'],
             ['name' => 'line', 'type' => 'string', 'default' => "'solid'", 'description' => 'Connector line style: solid or dashed.'],
             ['name' => 'animate', 'type' => 'bool', 'default' => 'true', 'description' => 'Enables viewport-aware staggered marker pop, connector draw-down, and content reveal animations.'],
@@ -29,13 +29,15 @@ return [
     'events' => [],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyTimeline)',
-        'description' => 'Replay timeline draw-down and staggered reveal animations programmatically.',
+        'description' => 'Resolve the timeline instance with LazyTimeline.get(id) to replay draw-down and staggered reveal animations programmatically.',
         'methods' => [
-            ['name' => 'animate', 'signature' => '(id)', 'description' => 'Replays the staggered marker pop, vertical line draw-down, and content slide-fade animation.'],
+            ['name' => 'LazyTimeline.get', 'signature' => '(id): TimelineComponent|null', 'description' => 'Returns the timeline instance for the given element ID (or DOM element).'],
+            ['name' => 'timeline.animate', 'signature' => '()', 'description' => 'Replays the staggered marker pop, vertical line draw-down, and content slide-fade animation.'],
         ],
         'example' => <<<'JS'
 // Replay the timeline entrance animation on demand
-LazyTimeline.animate('deploy-log');
+const timeline = LazyTimeline.get('deploy-log');
+timeline?.animate();
 JS,
     ],
     'notes' => [

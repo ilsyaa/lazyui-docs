@@ -69,29 +69,36 @@ return [
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyAutocomplete)',
-        'description' => 'Control autocomplete instances programmatically using the input element ID.',
+        'description' => 'Resolve the autocomplete instance with LazyAutocomplete.get(id) to open/close suggestions, update datasets or values, and subscribe to events via .on().',
         'methods' => [
-            ['name' => 'open', 'signature' => '(id: string) => void', 'description' => 'Opens the suggestion panel for the specified autocomplete instance.'],
-            ['name' => 'close', 'signature' => '(id?: string | null) => void', 'description' => 'Closes the specified autocomplete panel, or the currently active panel when id is omitted.'],
-            ['name' => 'closeAll', 'signature' => '() => void', 'description' => 'Immediately closes any open autocomplete panel (automatically called on navigation).'],
-            ['name' => 'getValue', 'signature' => '(id: string) => string | string[] | null', 'description' => 'Returns the current input string in single mode, or an array of selected tag values in multiple mode.'],
-            ['name' => 'setValue', 'signature' => '(id: string, value: string | array) => void', 'description' => 'Programmatically sets the input text (single mode) or replaces selected chips and hidden inputs (multiple mode).'],
-            ['name' => 'setOptions', 'signature' => '(id: string, options: object[]) => void', 'description' => 'Replaces the dataset dynamically and re-filters immediately if the suggestion panel is open.'],
+            ['name' => 'LazyAutocomplete.get', 'signature' => '(id): AutocompleteComponent|null', 'description' => 'Returns the autocomplete instance for the given input or root element ID.'],
+            ['name' => 'LazyAutocomplete.closeAll', 'signature' => '(): void', 'description' => 'Immediately closes any open autocomplete panel (automatically called on navigation).'],
+            ['name' => 'autocomplete.open', 'signature' => '(): void', 'description' => 'Opens the suggestion panel.'],
+            ['name' => 'autocomplete.close', 'signature' => '(): void', 'description' => 'Closes the suggestion panel.'],
+            ['name' => 'autocomplete.getValue', 'signature' => '(): string|string[]|null', 'description' => 'Returns the current input string (single mode) or array of selected tag values (multiple mode).'],
+            ['name' => 'autocomplete.setValue', 'signature' => '(value: string|array): void', 'description' => 'Programmatically sets the input text (single mode) or replaces selected chips and hidden inputs (multiple mode).'],
+            ['name' => 'autocomplete.setOptions', 'signature' => '(options: object[]): void', 'description' => 'Replaces the dataset dynamically and re-filters immediately if the suggestion panel is open.'],
+            ['name' => 'autocomplete.clear', 'signature' => '(): void', 'description' => 'Clears the input or all selected chips and dispatches change.'],
+            ['name' => 'autocomplete.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to change or search events. Returns an unsubscribe function.'],
         ],
         'example' => <<<'JS'
-LazyAutocomplete.open('city-autocomplete');
-LazyAutocomplete.setOptions('city-autocomplete', [
-    { value: 'jkt', label: 'Jakarta', description: 'DKI Jakarta' },
-    { value: 'bdg', label: 'Bandung', description: 'West Java' },
-]);
+const city = LazyAutocomplete.get('city-autocomplete');
 
-const current = LazyAutocomplete.getValue('tags-autocomplete');
-LazyAutocomplete.setValue('tags-autocomplete', ['laravel', 'livewire']);
-
-document.getElementById('city-autocomplete')?.closest('[data-lazy-autocomplete]')
-    ?.addEventListener('lazy-autocomplete-change', (event) => {
-        console.log(event.detail);
+if (city) {
+    city.on('change', ({ value, item }) => {
+        console.log('Selected:', value, item);
     });
+
+    city.setOptions([
+        { value: 'jkt', label: 'Jakarta', description: 'DKI Jakarta' },
+        { value: 'bdg', label: 'Bandung', description: 'West Java' },
+    ]);
+    city.open();
+}
+
+const tags = LazyAutocomplete.get('tags-autocomplete');
+tags?.setValue(['laravel', 'livewire']);
+console.log(tags?.getValue());
 JS,
     ],
     'notes' => [

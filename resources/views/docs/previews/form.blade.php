@@ -43,7 +43,8 @@ $ajaxCode = <<<'BLADE'
 </x-lazy::form>
 
 <script>
-    LazyForm('post-editor-form').on((type, detail) => {
+    const form = LazyForm.get('post-editor-form');
+    form?.on((type, detail) => {
         if (type === 'after-submit' && detail.status === 'success') {
             LazyToast.success(detail.response.message);
         }
@@ -182,7 +183,7 @@ PHP;
     {{-- Mode 2: Built-in AJAX Mode --}}
     <x-docs.preview
         title="Mode 2: AJAX Mode (ajax + disable-on-submit + Save & Stay / Save & Exit)"
-        description="Hits Laravel PATCH /docs/demo/form via fetch() without page reload. Try clearing the Title field to test real 422 validation errors, and check the Console for all LazyForm().on() params."
+        description="Hits Laravel PATCH /docs/demo/form via fetch() without page reload. Try clearing the Title field to test real 422 validation errors, and check the Console for all LazyForm.get(id).on() params."
         :code="$ajaxCode"
     >
         <div class="w-full max-w-2xl space-y-3">
@@ -267,7 +268,7 @@ PHP;
             const standardEl = document.getElementById('docs-demo-standard-form');
             if (standardEl && standardEl.dataset.demoBound !== 'true') {
                 standardEl.dataset.demoBound = 'true';
-                LazyForm(standardEl).on('cancelled', () => {
+                LazyForm.get(standardEl)?.on('cancelled', () => {
                     window.LazyToast?.info('Deletion cancelled.');
                 });
             }
@@ -278,7 +279,7 @@ PHP;
                 ajaxEl.dataset.demoBound = 'true';
                 let ajaxToast = null;
 
-                LazyForm(ajaxEl).on((type, detail, customEvent) => {
+                LazyForm.get(ajaxEl)?.on((type, detail, customEvent) => {
                     console.log('[LazyForm]', {
                         type,
                         detail,
@@ -318,7 +319,7 @@ PHP;
             const lwPreview = document.getElementById('docs-demo-livewire-preview');
             if (lwPreview && lwPreview.dataset.demoBound !== 'true') {
                 lwPreview.dataset.demoBound = 'true';
-                LazyForm(lwPreview).on((type, detail) => {
+                LazyForm.get(lwPreview)?.on((type, detail) => {
                     if (type === 'submitting') {
                         detail.event.preventDefault();
                         setTimeout(() => {

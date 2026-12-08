@@ -59,7 +59,8 @@ $realtimeCode = <<<'BLADE'
 </x-lazy::stat.group>
 
 <script>
-    LazyStat.update('live-revenue', {
+    const revenue = LazyStat.get('live-revenue');
+    revenue?.update({
         value: '$54,810',
         delta: '+16.8%',
         description: 'updated just now',
@@ -135,7 +136,7 @@ BLADE;
 
     <x-docs.preview
         title="Realtime Updates & Count-Up Animation"
-        description="Stat cards automatically animate in and count up on load. Call LazyStat.update(id, payload) for smooth realtime value and delta transitions."
+        description="Stat cards automatically animate in and count up on load. Resolve an instance with LazyStat.get(id) and call .update(payload) for smooth realtime value and delta transitions."
         :code="$realtimeCode"
         bare
     >
@@ -163,7 +164,7 @@ BLADE;
                 <x-lazy::button id="docs-live-stream-btn" size="xs" variant="secondary" onclick="window.__docsToggleStatStream?.(this)">
                     Start Live Stream
                 </x-lazy::button>
-                <x-lazy::button size="xs" variant="ghost" onclick="LazyStat.animate('docs-live-revenue'); LazyStat.animate('docs-live-latency');">
+                <x-lazy::button size="xs" variant="ghost" onclick="LazyStat.get('docs-live-revenue')?.animate(); LazyStat.get('docs-live-latency')?.animate();">
                     Replay Load Animation
                 </x-lazy::button>
             </div>
@@ -173,15 +174,18 @@ BLADE;
 
 <script>
     window.__docsBumpStats = (mode) => {
+        const revenue = window.LazyStat?.get('docs-live-revenue');
+        const latency = window.LazyStat?.get('docs-live-latency');
+
         if (mode === 'surge') {
             const nextRev = 50000 + Math.floor(Math.random() * 18000);
             const pct = (12 + Math.random() * 14).toFixed(1);
-            LazyStat.update('docs-live-revenue', {
+            revenue?.update({
                 value: `$${nextRev.toLocaleString('en-US')}`,
                 delta: `+${pct}%`,
                 description: 'updated just now',
             });
-            LazyStat.update('docs-live-latency', {
+            latency?.update({
                 value: `${24 + Math.floor(Math.random() * 14)} ms`,
                 delta: `-${(4 + Math.random() * 9).toFixed(1)}%`,
                 trend: 'up',
@@ -190,12 +194,12 @@ BLADE;
         } else {
             const nextRev = 38000 + Math.floor(Math.random() * 7000);
             const pct = (2 + Math.random() * 6).toFixed(1);
-            LazyStat.update('docs-live-revenue', {
+            revenue?.update({
                 value: `$${nextRev.toLocaleString('en-US')}`,
                 delta: `-${pct}%`,
                 description: 'vs previous hour',
             });
-            LazyStat.update('docs-live-latency', {
+            latency?.update({
                 value: `${65 + Math.floor(Math.random() * 30)} ms`,
                 delta: `+${(8 + Math.random() * 10).toFixed(1)}%`,
                 trend: 'down',
