@@ -242,7 +242,7 @@ $jsRows = [
                             id="mp-keyframes"
                             type="text"
                             size="sm"
-                            value='{"opacity":[0,1],"y":[16,0],"rotate":[-4,0]}'
+                            :value='json_encode(["opacity" => [0, 1], "y" => [16, 0], "rotate" => [-4, 0]])'
                             class="font-mono"
                         />
                     </div>
