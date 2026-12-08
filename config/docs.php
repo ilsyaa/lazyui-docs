@@ -43,6 +43,11 @@ return [
                 'description' => 'Dashboard KPI metric card with auto-detected trend delta, semantic icon badge, footer slot, link support, and responsive stat.group grid.',
                 'component' => '<x-lazy::stat>',
             ],
+            'steps' => [
+                'title' => 'Steps',
+                'description' => 'Multi-step progress indicator and interactive wizard supporting horizontal/vertical/bar variants, per-step required validation, async guards, and LazySteps JS API.',
+                'component' => '<x-lazy::steps>',
+            ],
             'table' => [
                 'title' => 'Table',
                 'description' => 'Lightweight zero-JS HTML table with composable sub-components, striped/bordered/compact density, sticky headers, empty state, and pagination footer.',
@@ -52,6 +57,11 @@ return [
                 'title' => 'Tabs',
                 'description' => 'Tab component with 3 variants (pill, underline, vertical), Motion spring sliding active indicator, keyboard navigation, and route-link support.',
                 'component' => '<x-lazy::tabs>',
+            ],
+            'timeline' => [
+                'title' => 'Timeline',
+                'description' => 'Zero-JS vertical activity log and audit feed with semantic status dots, custom icons, timestamps, dashed/solid connectors, and rich body slots.',
+                'component' => '<x-lazy::timeline>',
             ],
         ],
 
