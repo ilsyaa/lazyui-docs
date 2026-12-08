@@ -77,8 +77,18 @@ it('publishes the LazyUI agent skill via php artisan lazy:skill', function () {
         ])->assertSuccessful();
 
         expect(File::isFile("{$fullPath}/SKILL.md"))->toBeTrue();
+        expect(File::isFile("{$fullPath}/references/motion.md"))->toBeTrue();
         expect(File::isFile("{$fullPath}/references/components/input/form.md"))->toBeTrue();
     } finally {
         File::deleteDirectory($fullPath);
     }
+});
+
+it('renders the core motion utility docs page', function () {
+    $this->get('/docs/motion')
+        ->assertOk()
+        ->assertSee('Motion Utility')
+        ->assertSee('window.LazyMotion')
+        ->assertSee('data-lazy-motion')
+        ->assertSee('data-docs-toc', false);
 });

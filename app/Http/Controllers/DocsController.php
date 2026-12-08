@@ -22,6 +22,13 @@ class DocsController extends Controller
         ]);
     }
 
+    public function motion(): View
+    {
+        return view('docs.motion', [
+            'navigation' => $this->navigation(),
+        ]);
+    }
+
     public function show(string $category, string $slug): View
     {
         $entry = config("docs.categories.{$category}.{$slug}");
