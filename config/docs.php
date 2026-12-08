@@ -8,6 +8,11 @@ return [
                 'description' => 'Collapsible stacked panels with smooth height animation, single/multiple modes, grouped/separated/ghost variants, and keyboard navigation.',
                 'component' => '<x-lazy::accordion>',
             ],
+            'avatar' => [
+                'title' => 'Avatar',
+                'description' => 'User profile avatar with automatic initials fallback, image error handling, semantic status indicators, sizes, shapes, and stacked avatar groups.',
+                'component' => '<x-lazy::avatar>',
+            ],
             'badge' => [
                 'title' => 'Badge',
                 'description' => 'Compact status and category label supporting semantic variants, soft/solid/outline appearances, status dots, icons, links, and removable tags.',
