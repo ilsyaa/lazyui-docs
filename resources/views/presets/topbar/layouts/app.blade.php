@@ -8,7 +8,7 @@
 
     <title>@yield('title', 'Topbar — ' . config('app.name', 'Laravel'))</title>
 
-    <script src="{{ asset('assets/lazy/theme.js') }}" data-navigate-once></script>
+    <script src="{{ asset('lazy/theme.js') }}" data-navigate-once></script>
 
     @vite(['resources/css/lazy/app.css', 'resources/js/lazy/app.js'])
     @stack('styles')

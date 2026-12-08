@@ -25,7 +25,7 @@ BASH;
 $viteCode = <<<'BLADE'
 <head>
     ...
-    <script src="{{ asset('assets/lazy/theme.js') }}" data-navigate-once></script>
+    <script src="{{ asset('lazy/theme.js') }}" data-navigate-once></script>
     @vite(['resources/css/lazy/app.css', 'resources/js/lazy/app.js'])
 </head>
 BLADE;
@@ -53,7 +53,7 @@ php artisan lazy:skill --target=.agents/skills/lazyui --force
 BASH;
 
 $commandSummaryRows = [
-    ['name' => 'lazy:install', 'type' => 'artisan', 'default' => '—', 'description' => 'Required first step: installs core CSS tokens, core JS (LazyUI, LazyBaseComponent, animate, LazyMotion), and public/assets/lazy/theme.js.'],
+    ['name' => 'lazy:install', 'type' => 'artisan', 'default' => '—', 'description' => 'Required first step: installs core CSS tokens, core JS (LazyUI, LazyBaseComponent, animate, LazyMotion), and public/lazy/theme.js.'],
     ['name' => 'lazy:preset {path}', 'type' => '--preset=', 'default' => 'interactive', 'description' => 'Optional (if you want a ready-made shell): generates a full layout preset (sidebar-inset, topbar, or dual-sidebar) with views, JS, and routes.'],
     ['name' => 'lazy:component {name}', 'type' => '--silent, --no-npm', 'default' => '—', 'description' => 'Publishes a Blade component (<x-lazy::name>) along with its companion JS/CSS and npm dependencies, or pass "all".'],
     ['name' => 'lazy:skill', 'type' => '--target=, --force', 'default' => 'interactive', 'description' => 'Optional: publishes SKILL.md and references/ into your AI coding agent directory (.agents, .claude, .cursor, or custom).'],
@@ -115,7 +115,7 @@ $commandSummaryRows = [
                         <p class="text-xs font-medium text-primary">1.2 Run the core installer</p>
                         <x-docs.code lang="bash" :code="$installCode" />
                         <p class="text-xs text-secondary">
-                            This copies theme CSS tokens (<code class="font-mono text-primary">resources/css/lazy/</code>), core JS including <code class="font-mono text-primary">LazyMotion</code> (<code class="font-mono text-primary">resources/js/lazy/core/</code>), and <code class="font-mono text-primary">public/assets/lazy/theme.js</code>.
+                            This copies theme CSS tokens (<code class="font-mono text-primary">resources/css/lazy/</code>), core JS including <code class="font-mono text-primary">LazyMotion</code> (<code class="font-mono text-primary">resources/js/lazy/core/</code>), and <code class="font-mono text-primary">public/lazy/theme.js</code>.
                         </p>
                     </div>
                 </div>

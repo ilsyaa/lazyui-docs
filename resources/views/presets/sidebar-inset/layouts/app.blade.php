@@ -8,7 +8,7 @@
 
     <title>@yield('title', ucfirst('admin') . ' — ' . config('app.name', 'Laravel'))</title>
 
-    <script src="{{ asset('assets/lazy/theme.js') }}?v={{ @filemtime(public_path('assets/lazy/theme.js')) }}" data-navigate-once></script>
+    <script src="{{ asset('lazy/theme.js') }}?v={{ @filemtime(public_path('lazy/theme.js')) }}" data-navigate-once></script>
     <script data-navigate-once>if(localStorage.getItem('lazy_sidebar_mode')==='minimal')document.documentElement.setAttribute('sidebar-mode','minimal');</script>
 
     @vite(['resources/css/lazy/app.css', 'resources/js/lazy/app.js'])

@@ -8,7 +8,7 @@
 
     <title>@yield('title', 'Dual Sidebar — Presets')</title>
 
-    <script src="{{ asset('assets/lazy/theme.js') }}?v={{ @filemtime(public_path('assets/lazy/theme.js')) }}" data-navigate-once></script>
+    <script src="{{ asset('lazy/theme.js') }}?v={{ @filemtime(public_path('lazy/theme.js')) }}" data-navigate-once></script>
     <script data-navigate-once>(function(){try{var m=localStorage.getItem('lazy_dual_module')||'overview';document.documentElement.setAttribute('dual-module',m);if(localStorage.getItem('lazy_dual_panel')==='collapsed')document.documentElement.setAttribute('dual-panel','collapsed');}catch(e){}})();</script>
 
     @vite(['resources/css/lazy/app.css', 'resources/js/lazy/app.js'])
