@@ -33,7 +33,7 @@ it('renders all 31 component docs pages with installation, published files, exam
         }
     }
 
-    expect($checked)->toBe(42);
+    expect($checked)->toBe(43);
 });
 
 it('displays preset compatibility badges on layout component docs', function () {

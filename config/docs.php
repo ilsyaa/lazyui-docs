@@ -101,6 +101,11 @@ return [
                 'description' => 'Versatile input component with label support, automatic validation, prefix/suffix, input groups, and built-in interactive controls.',
                 'component' => '<x-lazy::input>',
             ],
+            'number-input' => [
+                'title' => 'Number Input',
+                'description' => 'Numeric stepper input with split/stacked controls, hold-to-repeat, decimal precision math, min/max clamping, prefix/suffix, and LazyNumberInput JS API.',
+                'component' => '<x-lazy::number-input>',
+            ],
             'otp-input' => [
                 'title' => 'OTP Input',
                 'description' => 'Verification code and PIN input with auto-advance, full-code paste, separator groups, mask mode, and completion events.',
