@@ -236,11 +236,11 @@ $ssrCode = <<<'BLADE'
     :src="route('users.data')"
     :server-side="true"
     :columns="[
-        ['data' => 'name', 'name' => 'name', 'align' => 'start'],
-        ['data' => 'email', 'name' => 'email', 'align' => 'start'],
-        ['data' => 'department_name', 'name' => 'department_name', 'align' => 'start'],
-        ['data' => 'salary', 'name' => 'salary', 'align' => 'start'],
-        ['data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'align' => 'center'],
+        ['data' => 'name', 'name' => 'name', 'label' => 'User', 'align' => 'start'],
+        ['data' => 'email', 'name' => 'email', 'label' => 'Email', 'align' => 'start'],
+        ['data' => 'department_name', 'name' => 'department_name', 'label' => 'Department', 'align' => 'start'],
+        ['data' => 'salary', 'name' => 'salary', 'label' => 'Salary', 'align' => 'start'],
+        ['data' => 'action', 'name' => 'action', 'label' => 'Action', 'orderable' => false, 'searchable' => false, 'hideable' => false, 'align' => 'center'],
     ]"
     :order="[[0, 'asc']]"
     selectable
@@ -248,17 +248,7 @@ $ssrCode = <<<'BLADE'
         ['label' => 'Activate', 'action' => 'activate'],
         ['label' => 'Delete Selected', 'action' => 'delete', 'variant' => 'danger'],
     ]"
->
-    <thead>
-        <tr>
-            <th>User</th>
-            <th>Email</th>
-            <th>Department</th>
-            <th>Salary</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-</x-lazy::datatable>
+/>
 BLADE;
 
 $yajraBackendCode = <<<'PHP'

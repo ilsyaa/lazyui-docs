@@ -199,12 +199,35 @@
         </div>
     @endif
 
+    @php
+        $slotHtml = $slot->toHtml();
+        $hasThead = str_contains($slotHtml, '<thead');
+    @endphp
+
     <table
         id="{{ $tableId }}"
         data-lazy-datatable
         data-dt-config='@json($dtConfig)'
         class="display w-full"
     >
+        @if (! $hasThead && $columns !== [])
+            <thead>
+                <tr>
+                    @foreach ($columns as $col)
+                        @php
+                            $colLabel = $col['label'] ?? $col['title'] ?? \Illuminate\Support\Str::headline($col['name'] ?? $col['data'] ?? '');
+                        @endphp
+                        <th
+                            @isset($col['align']) data-align="{{ $col['align'] }}" @endisset
+                            @if (($col['searchable'] ?? true) === false) data-searchable="false" @endif
+                            @if (($col['orderable'] ?? true) === false) data-orderable="false" @endif
+                            @if (($col['hideable'] ?? true) === false) data-hideable="false" @endif
+                            @isset($col['width']) data-width="{{ $col['width'] }}" @endisset
+                        >{{ $colLabel }}</th>
+                    @endforeach
+                </tr>
+            </thead>
+        @endif
         {{ $slot }}
     </table>
 

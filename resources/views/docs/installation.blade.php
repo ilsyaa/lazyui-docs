@@ -44,6 +44,10 @@ php artisan lazy:component all
 php artisan lazy:component datatable --no-npm
 BASH;
 
+$templateCode = <<<'BASH'
+php artisan lazy:template
+BASH;
+
 $skillCode = <<<'BASH'
 # Interactive target selection (.agents, .claude, .cursor, or custom)
 php artisan lazy:skill
@@ -56,6 +60,7 @@ $commandSummaryRows = [
     ['name' => 'lazy:install', 'type' => 'artisan', 'default' => '—', 'description' => 'Required first step: installs core CSS tokens, core JS (LazyUI, LazyBaseComponent, animate, LazyMotion), and public/lazy/theme.js.'],
     ['name' => 'lazy:preset {path}', 'type' => '--preset=', 'default' => 'interactive', 'description' => 'Optional (if you want a ready-made shell): generates a full layout preset (sidebar-inset, topbar, or dual-sidebar) with views, JS, and routes.'],
     ['name' => 'lazy:component {name}', 'type' => '--silent, --no-npm', 'default' => '—', 'description' => 'Publishes a Blade component (<x-lazy::name>) along with its companion JS/CSS and npm dependencies, or pass "all".'],
+    ['name' => 'lazy:template', 'type' => 'interactive', 'default' => '—', 'description' => 'Optional: launches an interactive step-by-step generator for ready-to-use feature templates (e.g. CRUD with DataTable).'],
     ['name' => 'lazy:skill', 'type' => '--target=, --force', 'default' => 'interactive', 'description' => 'Optional: publishes SKILL.md and references/ into your AI coding agent directory (.agents, .claude, .cursor, or custom).'],
 ];
 @endphp
@@ -171,8 +176,22 @@ $commandSummaryRows = [
 
             {{-- Step 4 --}}
             <x-docs.section
-                id="step-4-skill"
-                title="Step 4 — Publish AI Agent Skill (Optional)"
+                id="step-4-templates"
+                title="Step 4 — Generate Feature Templates (Optional)"
+                description="Run the interactive generator to scaffold complete CRUD modules step by step."
+            >
+                <div class="space-y-3">
+                    <x-docs.code lang="bash" :code="$templateCode" />
+                    <p class="text-xs text-secondary">
+                        The CLI walks you through selecting a template, resource name, UI style (Sheet or Page), and target layout panel.
+                    </p>
+                </div>
+            </x-docs.section>
+
+            {{-- Step 5 --}}
+            <x-docs.section
+                id="step-5-skill"
+                title="Step 5 — Publish AI Agent Skill (Optional)"
                 description="Publish SKILL.md and all component + LazyMotion references into your AI coding assistant directory."
             >
                 <x-docs.code lang="bash" :code="$skillCode" />

@@ -1162,8 +1162,8 @@ LazyUI.on('click', '.lazy-datatable [data-dt-bulk-action]', (btn) => {
         dt,
         instance: dt,
         table: tableEl,
-        clearSelection: () => LazyDataTable.clearSelection(tableEl),
-        reload: (resetPaging = false) => LazyDataTable.reload(tableEl, resetPaging),
+        clearSelection: () => LazyDataTable.get(tableEl)?.clearSelection(),
+        reload: (resetPaging = false) => LazyDataTable.get(tableEl)?.reload(resetPaging),
     };
 
     if (typeof registered === 'function') {

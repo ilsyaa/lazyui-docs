@@ -32,7 +32,7 @@ return [
                 'name' => 'columns',
                 'type' => 'array',
                 'default' => '[]',
-                'description' => 'Column definitions passed to DataTables (data, name, orderable, searchable, render) plus LazyUI helpers (align, searchType, hideable).',
+                'description' => 'Column definitions passed to DataTables (data, name, orderable, searchable, render) plus LazyUI helpers (label/title, align, searchType, hideable, width). Auto-generates <thead> when no <thead> is passed in the slot.',
             ],
             [
                 'name' => 'order',
@@ -201,7 +201,7 @@ return [
     'slots' => [
         [
             'name' => 'default',
-            'description' => 'Table <thead> (and <tbody> for client-side HTML tables). Supports data-align, data-search-type, data-searchable="false", and data-hideable="false" on <th>, plus data-row-id and data-expand on <tr>.',
+            'description' => 'Optional <thead> (auto-generated from :columns when omitted) and <tbody> for client-side HTML tables. Supports data-align, data-search-type, data-searchable="false", and data-hideable="false" on <th>, plus data-row-id and data-expand on <tr>.',
         ],
         [
             'name' => 'filters',

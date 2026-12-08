@@ -109,3 +109,81 @@ it('returns json groups from the command demo endpoint', function () {
         ->assertOk()
         ->assertJsonStructure(['groups']);
 });
+
+it('renders the full-page crud template demos and supports user crud lifecycle', function () {
+    $this->get('/templates/crud/sheet')
+        ->assertOk()
+        ->assertSee('Users')
+        ->assertSee('CRUD (Sheet)')
+        ->assertSee('tpl-sheet-crud-table');
+
+    $this->get('/templates/crud/page')
+        ->assertOk()
+        ->assertSee('Users')
+        ->assertSee('CRUD (Page)')
+        ->assertSee('tpl-page-crud-table');
+
+    $this->get('/templates/crud/page/create')
+        ->assertOk()
+        ->assertSee('Create User');
+
+    $createdId = $this->postJson('/templates/crud', [
+        'name' => 'LazyUI Demo User',
+        'email' => 'demo-crud-test-1@example.com',
+        'role' => 'Engineer',
+        'status' => 'active',
+        'salary' => 75000,
+    ])->assertCreated()
+        ->assertJsonPath('data.name', 'LazyUI Demo User')
+        ->json('data.id');
+
+    $this->get("/templates/crud/page/{$createdId}")
+        ->assertOk()
+        ->assertSee('demo-crud-test-1@example.com');
+
+    $this->get("/templates/crud/page/{$createdId}/edit")
+        ->assertOk()
+        ->assertSee('demo-crud-test-1@example.com');
+
+    $this->getJson('/templates/crud/sheet?draw=1')
+        ->assertOk()
+        ->assertJsonStructure(['draw', 'recordsTotal', 'recordsFiltered', 'data']);
+
+    $this->getJson('/templates/crud/page?draw=1')
+        ->assertOk()
+        ->assertJsonStructure(['draw', 'recordsTotal', 'recordsFiltered', 'data']);
+
+    $this->putJson("/templates/crud/{$createdId}", [
+        'name' => 'LazyUI Demo User Updated',
+        'email' => 'demo-crud-test-1@example.com',
+        'role' => 'Manager',
+        'status' => 'invited',
+        'salary' => 90000,
+    ])->assertOk()
+        ->assertJsonPath('data.name', 'LazyUI Demo User Updated')
+        ->assertJsonPath('data.role', 'Manager');
+
+    $this->deleteJson('/templates/crud', [
+        'ids' => [$createdId],
+    ])->assertOk();
+
+    $bulkOne = $this->postJson('/templates/crud', [
+        'name' => 'Bulk Temp A',
+        'email' => 'demo-bulk-a@example.com',
+        'role' => 'Member',
+        'status' => 'active',
+        'salary' => 50000,
+    ])->assertCreated()->json('data.id');
+
+    $bulkTwo = $this->postJson('/templates/crud', [
+        'name' => 'Bulk Temp B',
+        'email' => 'demo-bulk-b@example.com',
+        'role' => 'Member',
+        'status' => 'active',
+        'salary' => 52000,
+    ])->assertCreated()->json('data.id');
+
+    $this->deleteJson('/templates/crud', ['ids' => [$bulkOne, $bulkTwo]])
+        ->assertOk()
+        ->assertJsonPath('deleted', 2);
+});

@@ -13,10 +13,10 @@
                 ],
                 [
                     'title' => 'Installation & CLI',
-                    'description' => 'Composer setup and Artisan commands (lazy:install, lazy:component, lazy:preset, lazy:skill)',
+                    'description' => 'Composer setup and Artisan commands (lazy:install, lazy:component, lazy:preset, lazy:template, lazy:skill)',
                     'category' => 'Getting Started',
                     'url' => route('docs.installation'),
-                    'keywords' => 'install installation cli artisan composer lazy:install lazy:component lazy:preset lazy:skill setup',
+                    'keywords' => 'install installation cli artisan composer lazy:install lazy:component lazy:preset lazy:template lazy:skill setup',
                     'action' => null,
                 ],
                 [
