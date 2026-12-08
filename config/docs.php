@@ -152,6 +152,11 @@ return [
                 'description' => 'Zero-component alert & confirmation modal (LazyAlert.confirm / choose / error / success) that adapts to desktop and mobile bottom sheets.',
                 'component' => '<x-lazy::alert>',
             ],
+            'context-menu' => [
+                'title' => 'Context Menu',
+                'description' => 'Right-click and mobile long-press menu with viewport-clamped pointer positioning, keyboard navigation, nested submenus, and multi-target row binding.',
+                'component' => '<x-lazy::context-menu>',
+            ],
             'dialog' => [
                 'title' => 'Dialog',
                 'description' => 'Centered modal dialog powered by native <dialog> with spring animations, optional header & footer, bare mode for advanced layouts, and automatic scrollable body.',
