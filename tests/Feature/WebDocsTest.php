@@ -33,7 +33,7 @@ it('renders all 31 component docs pages with installation, published files, exam
         }
     }
 
-    expect($checked)->toBe(39);
+    expect($checked)->toBe(40);
 });
 
 it('displays preset compatibility badges on layout component docs', function () {
@@ -102,4 +102,10 @@ it('renders the installation and cli docs page', function () {
         ->assertSee('lazy:preset')
         ->assertSee('lazy:skill')
         ->assertSee('data-docs-toc', false);
+});
+
+it('returns json groups from the command demo endpoint', function () {
+    $this->getJson('/docs/demo/command?q=a')
+        ->assertOk()
+        ->assertJsonStructure(['groups']);
 });

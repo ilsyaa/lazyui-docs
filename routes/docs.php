@@ -8,6 +8,7 @@ Route::prefix('docs')->name('docs.')->group(function () {
     Route::get('/installation', [DocsController::class, 'installation'])->name('installation');
     Route::get('/motion', [DocsController::class, 'motion'])->name('motion');
     Route::get('/demo/datatable', [DocsController::class, 'datatableDemo'])->name('demo.datatable');
+    Route::get('/demo/command', [DocsController::class, 'commandDemo'])->name('demo.command');
     Route::post('/demo/tiptap/upload', [DocsController::class, 'tiptapUploadDemo'])->name('demo.tiptap.upload');
     Route::match(['post', 'patch'], '/demo/form', [DocsController::class, 'formDemo'])->name('demo.form');
     Route::delete('/demo/form/standard', [DocsController::class, 'formStandardDemo'])->name('demo.form.standard');

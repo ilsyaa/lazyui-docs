@@ -152,6 +152,11 @@ return [
                 'description' => 'Zero-component alert & confirmation modal (LazyAlert.confirm / choose / error / success) that adapts to desktop and mobile bottom sheets.',
                 'component' => '<x-lazy::alert>',
             ],
+            'command' => [
+                'title' => 'Command',
+                'description' => 'Command palette (⌘K / Ctrl+K) and inline search with scope filter chips, live group counts, match highlighting, and async remote search.',
+                'component' => '<x-lazy::command>',
+            ],
             'context-menu' => [
                 'title' => 'Context Menu',
                 'description' => 'Right-click and mobile long-press menu with viewport-clamped pointer positioning, keyboard navigation, nested submenus, and multi-target row binding.',

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Department;
 use App\Models\User;
 use App\Support\DocsInspector;
 use Illuminate\Contracts\View\View;
@@ -180,6 +181,71 @@ class DocsController extends Controller
                 'slug' => $validated['slug'],
             ],
             'saved_at' => now()->format('H:i:s'),
+        ]);
+    }
+
+    /**
+     * Async / SSR search endpoint for <x-lazy::command src="..."> preview.
+     */
+    public function commandDemo(Request $request): JsonResponse
+    {
+        $query = trim((string) $request->query('q', ''));
+        $scopes = array_filter(explode(',', (string) $request->query('scope', '')));
+
+        $groups = [];
+
+        if ($scopes === [] || in_array('users', $scopes, true)) {
+            $users = User::query()
+                ->leftJoin('departments', 'departments.id', '=', 'users.department_id')
+                ->when($query !== '', function ($q) use ($query): void {
+                    $q->where(function ($sub) use ($query): void {
+                        $sub->where('users.name', 'like', "%{$query}%")
+                            ->orWhere('users.email', 'like', "%{$query}%")
+                            ->orWhere('departments.name', 'like', "%{$query}%");
+                    });
+                })
+                ->orderBy('users.name')
+                ->limit(6)
+                ->get(['users.id', 'users.name', 'users.email', 'departments.name as department_name']);
+
+            if ($users->isNotEmpty()) {
+                $groups[] = [
+                    'label' => 'Users',
+                    'items' => $users->map(fn ($user): array => [
+                        'value' => "user:{$user->id}",
+                        'scope' => 'users',
+                        'title' => $user->name,
+                        'subtitle' => $user->email,
+                        'meta' => $user->department_name ?: 'Member',
+                    ])->all(),
+                ];
+            }
+        }
+
+        if ($scopes === [] || in_array('departments', $scopes, true)) {
+            $departments = Department::query()
+                ->withCount('users')
+                ->when($query !== '', fn ($q) => $q->where('name', 'like', "%{$query}%"))
+                ->orderBy('name')
+                ->limit(4)
+                ->get(['id', 'name']);
+
+            if ($departments->isNotEmpty()) {
+                $groups[] = [
+                    'label' => 'Departments',
+                    'items' => $departments->map(fn (Department $dept): array => [
+                        'value' => "dept:{$dept->id}",
+                        'scope' => 'departments',
+                        'title' => $dept->name,
+                        'subtitle' => 'Department',
+                        'meta' => "{$dept->users_count} members",
+                    ])->all(),
+                ];
+            }
+        }
+
+        return response()->json([
+            'groups' => $groups,
         ]);
     }
 
