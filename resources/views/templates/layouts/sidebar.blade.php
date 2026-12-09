@@ -1,7 +1,7 @@
 <div class="flex min-h-0 flex-1 flex-col">
     {{-- Brand --}}
     <div data-lazy-sidebar-header class="relative flex items-center px-3 pt-3 pb-2">
-        <a data-lazy-sidebar-brand href="{{ route('templates.crud.sheet') }}" wire:navigate class="flex min-w-0 flex-1 items-center justify-between rounded-lg px-2.5 py-1.5 transition-colors hover:bg-elevated lg:mr-10">
+        <a data-lazy-sidebar-brand href="{{ route('templates.crud.index') }}" wire:navigate class="flex min-w-0 flex-1 items-center justify-between rounded-lg px-2.5 py-1.5 transition-colors hover:bg-elevated lg:mr-10">
             <div class="flex min-w-0 items-center gap-2.5">
                 <span class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent text-xs font-bold text-accent-foreground">
                     L
@@ -31,22 +31,8 @@
         <x-lazy::layout.nav label="Templates Navigation">
             <x-lazy::layout.nav.group label="Templates" variant="label" collapsible open>
                 <x-lazy::layout.nav.item
-                    href="{{ route('templates.crud.sheet') }}"
-                    :active="request()->routeIs('templates.crud.sheet')"
-                    :navigate="true"
-                >
-                    <x-slot:icon>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="3" y="4" width="18" height="16" rx="3" />
-                            <path d="M14 4v16" />
-                        </svg>
-                    </x-slot:icon>
-                    CRUD (Sheet)
-                </x-lazy::layout.nav.item>
-
-                <x-lazy::layout.nav.item
-                    href="{{ route('templates.crud.page.index') }}"
-                    :active="request()->routeIs('templates.crud.page.*')"
+                    href="{{ route('templates.crud.index') }}"
+                    :active="request()->routeIs('templates.crud.*')"
                     :navigate="true"
                 >
                     <x-slot:icon>

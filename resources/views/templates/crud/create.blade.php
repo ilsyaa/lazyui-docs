@@ -1,24 +1,16 @@
 @extends('templates.layouts.app')
 
-@section('title', 'Create User · CRUD (Page) — LazyUI Templates')
-
-@section('breadcrumb')
-    <x-lazy::breadcrumb>
-        <x-lazy::breadcrumb.item href="{{ route('docs.index') }}">Docs</x-lazy::breadcrumb.item>
-        <x-lazy::breadcrumb.item href="{{ route('templates.crud.page.index') }}" :navigate="true">CRUD (Page)</x-lazy::breadcrumb.item>
-        <x-lazy::breadcrumb.item current>Create</x-lazy::breadcrumb.item>
-    </x-lazy::breadcrumb>
-@endsection
+@section('title', 'Create User')
 
 @section('content')
     <div class="mx-auto max-w-3xl space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-semibold tracking-tight text-primary">Create User</h1>
-                <p class="mt-1 text-sm text-muted">Standard multi-page form with Save &amp; Stay or Save &amp; Exit intents.</p>
+                <p class="mt-1 text-sm text-muted">Fill in the details below to create a new user.</p>
             </div>
 
-            <x-lazy::button size="sm" variant="secondary" :href="route('templates.crud.page.index')" wire:navigate>
+            <x-lazy::button variant="secondary" :href="route('templates.crud.index')" wire:navigate>
                 Back to Users
             </x-lazy::button>
         </div>
@@ -30,14 +22,14 @@
                 disable-on-submit
                 error-summary
             >
-                @include('templates.crud.page._form', ['user' => null])
+                @include('templates.crud._form', ['user' => null])
 
                 <x-lazy::form.actions divided>
-                    <x-lazy::button variant="secondary" :href="route('templates.crud.page.index')" wire:navigate>
+                    <x-lazy::button variant="secondary" :href="route('templates.crud.index')" wire:navigate>
                         Cancel
                     </x-lazy::button>
                     <x-lazy::button type="submit" name="intent" value="stay" variant="outline">
-                        Save &amp; Stay
+                        Save &amp; Create Another
                     </x-lazy::button>
                     <x-lazy::button type="submit" name="intent" value="exit">
                         Create User

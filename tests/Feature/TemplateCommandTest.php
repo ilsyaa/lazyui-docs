@@ -19,11 +19,9 @@ afterEach(function () {
     }
 });
 
-it('generates a sheet crud template with datatable, form requests, and idempotent routes', function () {
+it('generates a crud template with page views and idempotent routes', function () {
     $this->cleanupPaths = [
         app_path('Http/Controllers/SampleWidgetController.php'),
-        app_path('Http/Requests/StoreSampleWidgetRequest.php'),
-        app_path('Http/Requests/UpdateSampleWidgetRequest.php'),
         resource_path('views/sample-widgets'),
     ];
 
@@ -31,36 +29,36 @@ it('generates a sheet crud template with datatable, form requests, and idempoten
         'template' => 'crud',
         '--resource' => 'sample-widgets',
         '--model' => 'SampleWidget',
-        '--ui' => 'sheet',
         '--force' => true,
         '--skip-components' => true,
         '--no-interaction' => true,
     ])->assertSuccessful();
 
     expect(File::exists(app_path('Http/Controllers/SampleWidgetController.php')))->toBeTrue()
-        ->and(File::exists(app_path('Http/Requests/StoreSampleWidgetRequest.php')))->toBeTrue()
-        ->and(File::exists(app_path('Http/Requests/UpdateSampleWidgetRequest.php')))->toBeTrue()
+        ->and(File::exists(app_path('Http/Requests/StoreSampleWidgetRequest.php')))->toBeFalse()
+        ->and(File::exists(app_path('Http/Requests/UpdateSampleWidgetRequest.php')))->toBeFalse()
         ->and(File::exists(resource_path('views/sample-widgets/index.blade.php')))->toBeTrue()
-        ->and(File::exists(resource_path('views/sample-widgets/create.blade.php')))->toBeFalse();
+        ->and(File::exists(resource_path('views/sample-widgets/create.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-widgets/show.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-widgets/edit.blade.php')))->toBeTrue()
+        ->and(File::exists(resource_path('views/sample-widgets/_form.blade.php')))->toBeTrue();
 
     $controller = File::get(app_path('Http/Controllers/SampleWidgetController.php'));
     expect($controller)
         ->toContain('public function index(Request $request): View|JsonResponse')
         ->toContain('if ($request->expectsJson())')
-        ->toContain('DataTables::eloquent($query)')
+        ->toContain('DataTables::eloquent(SampleWidget::query())->toJson()')
         ->toContain('public function destroy(Request $request): JsonResponse|RedirectResponse')
+        ->toContain('$request->validate($this->rules())')
         ->not->toContain('bulkDestroy')
-        ->not->toContain('public function data()')
-        ->not->toContain('public function create(): View')
-        ->not->toContain('edit_url');
+        ->not->toContain('public function data()');
 
     $view = File::get(resource_path('views/sample-widgets/index.blade.php'));
     expect($view)
         ->toContain('<x-lazy::datatable')
-        ->toContain('<x-lazy::sheet')
-        ->toContain('LazyDataTable?.get(')
-        ->toContain('LazySheet?.get(')
-        ->toContain('LazyForm?.get(');
+        ->toContain(':delete-url=')
+        ->toContain('<x-lazy::datatable.render name="action">')
+        ->not->toContain('@push(\'scripts\')');
 
     $routes = File::get(base_path('routes/web.php'));
     expect($routes)
@@ -73,7 +71,6 @@ it('generates a sheet crud template with datatable, form requests, and idempoten
         'template' => 'crud',
         '--resource' => 'sample-widgets',
         '--model' => 'SampleWidget',
-        '--ui' => 'sheet',
         '--force' => true,
         '--skip-components' => true,
         '--no-interaction' => true,
@@ -86,7 +83,6 @@ it('generates a sheet crud template with datatable, form requests, and idempoten
 it('generates a multi-page crud template with create, edit, and _form views', function () {
     $this->cleanupPaths = [
         app_path('Http/Controllers/SamplePanel'),
-        app_path('Http/Requests/SamplePanel'),
         resource_path('views/sample-panel'),
     ];
 
@@ -102,8 +98,6 @@ it('generates a multi-page crud template with create, edit, and _form views', fu
     ])->assertSuccessful();
 
     expect(File::exists(app_path('Http/Controllers/SamplePanel/SampleOrderController.php')))->toBeTrue()
-        ->and(File::exists(app_path('Http/Requests/SamplePanel/StoreSampleOrderRequest.php')))->toBeTrue()
-        ->and(File::exists(app_path('Http/Requests/SamplePanel/UpdateSampleOrderRequest.php')))->toBeTrue()
         ->and(File::exists(resource_path('views/sample-panel/sample-orders/index.blade.php')))->toBeTrue()
         ->and(File::exists(resource_path('views/sample-panel/sample-orders/create.blade.php')))->toBeTrue()
         ->and(File::exists(resource_path('views/sample-panel/sample-orders/show.blade.php')))->toBeTrue()
@@ -116,8 +110,13 @@ it('generates a multi-page crud template with create, edit, and _form views', fu
         ->toContain('public function create(): View')
         ->toContain('public function show(SampleOrder $sampleOrder): View')
         ->toContain('public function edit(SampleOrder $sampleOrder): View')
-        ->toContain("->addColumn('show_url', fn (SampleOrder \$sampleOrder): string => route('sample-panel.sample-orders.show', \$sampleOrder))")
-        ->toContain("->addColumn('edit_url', fn (SampleOrder \$sampleOrder): string => route('sample-panel.sample-orders.edit', \$sampleOrder))");
+        ->toContain('DataTables::eloquent(SampleOrder::query())->toJson()');
+
+    $view = File::get(resource_path('views/sample-panel/sample-orders/index.blade.php'));
+    expect($view)
+        ->toContain('<x-lazy::datatable.render name="action">')
+        ->toContain('<x-lazy::dropdown')
+        ->not->toContain('@push(\'scripts\')');
 });
 
 it('rejects invalid template or ui variant', function () {

@@ -111,19 +111,12 @@ it('returns json groups from the command demo endpoint', function () {
 });
 
 it('renders the full-page crud template demos and supports user crud lifecycle', function () {
-    $this->get('/templates/crud/sheet')
+    $this->get('/templates/crud')
         ->assertOk()
         ->assertSee('Users')
-        ->assertSee('CRUD (Sheet)')
-        ->assertSee('tpl-sheet-crud-table');
+        ->assertSee('users-table');
 
-    $this->get('/templates/crud/page')
-        ->assertOk()
-        ->assertSee('Users')
-        ->assertSee('CRUD (Page)')
-        ->assertSee('tpl-page-crud-table');
-
-    $this->get('/templates/crud/page/create')
+    $this->get('/templates/crud/create')
         ->assertOk()
         ->assertSee('Create User');
 
@@ -137,19 +130,15 @@ it('renders the full-page crud template demos and supports user crud lifecycle',
         ->assertJsonPath('data.name', 'LazyUI Demo User')
         ->json('data.id');
 
-    $this->get("/templates/crud/page/{$createdId}")
+    $this->get("/templates/crud/{$createdId}")
         ->assertOk()
         ->assertSee('demo-crud-test-1@example.com');
 
-    $this->get("/templates/crud/page/{$createdId}/edit")
+    $this->get("/templates/crud/{$createdId}/edit")
         ->assertOk()
         ->assertSee('demo-crud-test-1@example.com');
 
-    $this->getJson('/templates/crud/sheet?draw=1')
-        ->assertOk()
-        ->assertJsonStructure(['draw', 'recordsTotal', 'recordsFiltered', 'data']);
-
-    $this->getJson('/templates/crud/page?draw=1')
+    $this->getJson('/templates/crud?draw=1')
         ->assertOk()
         ->assertJsonStructure(['draw', 'recordsTotal', 'recordsFiltered', 'data']);
 

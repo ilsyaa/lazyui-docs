@@ -19,6 +19,7 @@
     'hoverable' => true,
     'selectable' => false,
     'rowKey' => 'id',
+    'deleteUrl' => null,
     'bulkActions' => [],
     'filterMode' => 'popover',
     'filterTitle' => 'Filters',
@@ -55,6 +56,7 @@
         'expandable' => (bool) $expandable,
         'expandMode' => $expandMode,
         'rowKey' => $rowKey,
+        'deleteUrl' => $deleteUrl,
         'bulkActions' => $bulkActions !== [] ? array_values($bulkActions) : null,
     ], static fn (mixed $v): bool => $v !== null);
 

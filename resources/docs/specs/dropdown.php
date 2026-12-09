@@ -133,7 +133,7 @@ return [
     'slots' => [
         [
             'name' => 'trigger',
-            'description' => 'Trigger element wrapper on <x-lazy::dropdown> that toggles the floating menu panel.',
+            'description' => 'Optional trigger element wrapper on <x-lazy::dropdown> that toggles the floating menu panel. Defaults to a ••• icon button when omitted.',
         ],
         [
             'name' => 'default',

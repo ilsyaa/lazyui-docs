@@ -472,7 +472,25 @@ const syncSelectionUI = (tableEl) => {
 const applyColumnRenderers = (tableEl, userConfig) => {
     if (!Array.isArray(userConfig.columns) || userConfig.columns.length === 0) return;
 
+    const wrapper = tableEl.closest('.lazy-datatable');
+    const slotTemplates = {};
+    (wrapper || tableEl).querySelectorAll('template[data-dt-col]').forEach((tpl) => {
+        const colKey = tpl.getAttribute('data-dt-col');
+        if (!colKey) return;
+        const html = tpl.innerHTML;
+        slotTemplates[colKey] = (data, type, row) => {
+            if (type !== 'display') return data;
+            return html.replace(/\{([a-zA-Z0-9_.]+)\}/g, (_match, key) => {
+                if (key === 'value') return escapeHtml(data ?? '');
+                const val = row && typeof row === 'object' ? resolvePath(row, key) : undefined;
+                return escapeHtml(val ?? '');
+            });
+        };
+        tpl.remove();
+    });
+
     const registered = {
+        ...slotTemplates,
         ...(window.__lazyDtRenderers?.[tableEl.id] || {}),
         ...(columnRenderers.get(tableEl.id) || {}),
     };
@@ -505,7 +523,10 @@ const initDataTable = (tableEl) => {
     prepareExpandableMarkup(tableEl, userConfig);
     prepareSelectableMarkup(tableEl, userConfig);
     applyColumnAlignments(tableEl, userConfig);
-    const { selectable, expandable, expandMode, columnSearch, columnSearchPosition, rowKey, bulkActions, ...dtUserOptions } = userConfig;
+    const { selectable, expandable, expandMode, columnSearch, columnSearchPosition, rowKey, bulkActions, deleteUrl, ...dtUserOptions } = userConfig;
+    if (deleteUrl) {
+        deleteUrls.set(tableEl, deleteUrl);
+    }
     expandModes.set(tableEl, expandMode === 'single' ? 'single' : 'multi');
     if (!selectionStores.has(tableEl)) {
         selectionStores.set(tableEl, new Set());
@@ -1130,6 +1151,52 @@ LazyUI.on('click', '.lazy-datatable [data-dt-clear-selection]', (btn) => {
 });
 
 const bulkHandlers = new Map();
+const deleteUrls = new WeakMap();
+
+const performDeclarativeDelete = async (tableEl, url, ids, title, clearSelection = false) => {
+    if (!tableEl || !url || !Array.isArray(ids) || ids.length === 0) return;
+
+    if (window.LazyAlert?.danger) {
+        const ok = await window.LazyAlert.danger({
+            title,
+            description: 'This action cannot be undone.',
+        });
+        if (!ok) return;
+    }
+
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const res = await fetch(url, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            ...(csrf ? { 'X-CSRF-TOKEN': csrf } : {}),
+        },
+        body: JSON.stringify({ ids }),
+    });
+
+    if (res.ok) {
+        if (clearSelection) {
+            LazyDataTable.get(tableEl)?.clearSelection();
+        }
+        LazyDataTable.get(tableEl)?.reload(false);
+        const payload = await res.json().catch(() => null);
+        window.LazyToast?.success(payload?.message || `${ids.length} record(s) deleted.`);
+    } else {
+        window.LazyToast?.error('Failed to delete record(s).');
+    }
+};
+
+LazyUI.on('click', '.lazy-datatable [data-dt-delete]', (btn) => {
+    const wrapper = btn.closest('.lazy-datatable');
+    const tableEl = wrapper?.querySelector('table[data-lazy-datatable]');
+    const id = btn.getAttribute('data-dt-delete');
+    const url = btn.getAttribute('data-dt-url') || (tableEl ? deleteUrls.get(tableEl) : null);
+    if (!tableEl || !id || !url) return;
+
+    const title = btn.getAttribute('data-dt-confirm') || 'Delete this record?';
+    performDeclarativeDelete(tableEl, url, [id], title, false);
+});
 
 LazyUI.on('click', '.lazy-datatable [data-dt-bulk-action]', (btn) => {
     const wrapper = btn.closest('.lazy-datatable');
@@ -1154,8 +1221,6 @@ LazyUI.on('click', '.lazy-datatable [data-dt-bulk-action]', (btn) => {
     );
 
     const registered = tableEl.id ? bulkHandlers.get(tableEl.id) : null;
-    if (!registered) return;
-
     const ctx = {
         action,
         ids,
@@ -1168,8 +1233,20 @@ LazyUI.on('click', '.lazy-datatable [data-dt-bulk-action]', (btn) => {
 
     if (typeof registered === 'function') {
         registered(action, ids, ctx);
-    } else if (typeof registered === 'object' && typeof registered[action] === 'function') {
+        return;
+    }
+
+    if (registered && typeof registered === 'object' && typeof registered[action] === 'function') {
         registered[action](ids, ctx);
+        return;
+    }
+
+    if (action === 'delete' && ids.length > 0) {
+        const url = btn.getAttribute('data-dt-url') || deleteUrls.get(tableEl);
+        if (url) {
+            const title = btn.getAttribute('data-dt-confirm') || `Delete ${ids.length} selected record(s)?`;
+            performDeclarativeDelete(tableEl, url, ids, title, true);
+        }
     }
 });
 

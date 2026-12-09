@@ -19,30 +19,6 @@
     </div>
 
     <div class="flex shrink-0 items-center gap-1.5">
-        <div class="hidden items-center gap-1 rounded-lg bg-elevated/70 p-0.5 sm:inline-flex">
-            <a
-                href="{{ route('templates.crud.sheet') }}"
-                wire:navigate
-                @class([
-                    'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-                    'bg-card text-primary shadow-xs' => request()->routeIs('templates.crud.sheet'),
-                    'text-muted hover:text-primary' => ! request()->routeIs('templates.crud.sheet'),
-                ])
-            >
-                Sheet
-            </a>
-            <a
-                href="{{ route('templates.crud.page.index') }}"
-                wire:navigate
-                @class([
-                    'rounded-md px-2.5 py-1 text-xs font-medium transition-colors',
-                    'bg-card text-primary shadow-xs' => request()->routeIs('templates.crud.page.*'),
-                    'text-muted hover:text-primary' => ! request()->routeIs('templates.crud.page.*'),
-                ])
-            >
-                Page
-            </a>
-        </div>
 
         <a
             href="{{ route('docs.index') }}"

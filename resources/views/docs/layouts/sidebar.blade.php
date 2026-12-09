@@ -84,11 +84,8 @@
                             <path d="M3 9h18M9 21V9" />
                         </svg>
                     </x-slot:icon>
-                    <x-lazy::layout.nav.item href="{{ route('templates.crud.sheet') }}" :active="request()->routeIs('templates.crud.sheet')">
-                        CRUD (Sheet)
-                    </x-lazy::layout.nav.item>
-                    <x-lazy::layout.nav.item href="{{ route('templates.crud.page.index') }}" :active="request()->routeIs('templates.crud.page.*')">
-                        CRUD (Page)
+                    <x-lazy::layout.nav.item href="{{ route('templates.crud.index') }}" :active="request()->routeIs('templates.crud.*')">
+                        CRUD
                     </x-lazy::layout.nav.item>
                 </x-lazy::layout.nav.group>
             </x-lazy::layout.nav.group>

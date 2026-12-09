@@ -131,6 +131,12 @@ return [
                 'description' => 'JSON row key (or data-row-id attribute on <tr>) used to track selected row IDs.',
             ],
             [
+                'name' => 'deleteUrl',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Endpoint URL for declarative DELETE requests via data-dt-delete="{id}" (with optional data-dt-confirm) or data-dt-bulk-action="delete".',
+            ],
+            [
                 'name' => 'bulkActions',
                 'type' => 'array',
                 'default' => '[]',
@@ -201,7 +207,7 @@ return [
     'slots' => [
         [
             'name' => 'default',
-            'description' => 'Optional <thead> (auto-generated from :columns when omitted) and <tbody> for client-side HTML tables. Supports data-align, data-search-type, data-searchable="false", and data-hideable="false" on <th>, plus data-row-id and data-expand on <tr>.',
+            'description' => 'Optional <thead> (auto-generated from :columns when omitted), <tbody> for client-side HTML tables, and <x-lazy::datatable.render name="..."> Blade cell templates with {field}, {nested.field}, and {value} placeholders.',
         ],
         [
             'name' => 'filters',

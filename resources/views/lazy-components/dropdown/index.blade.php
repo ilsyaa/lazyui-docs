@@ -22,17 +22,29 @@
     @if ($matchTrigger) data-match-trigger @endif
     {{ $attributes->only('class')->class(['relative inline-block']) }}
 >
-    @isset($trigger)
-        <div
-            data-lazy-dropdown-trigger
-            aria-haspopup="menu"
-            aria-expanded="false"
-            aria-controls="{{ $dropdownId }}-menu"
-            class="inline-flex"
-        >
+    <div
+        data-lazy-dropdown-trigger
+        aria-haspopup="menu"
+        aria-expanded="false"
+        aria-controls="{{ $dropdownId }}-menu"
+        class="inline-flex"
+    >
+        @isset($trigger)
             {{ $trigger }}
-        </div>
-    @endisset
+        @else
+            <button
+                type="button"
+                aria-label="Actions"
+                class="inline-flex size-8 cursor-pointer items-center justify-center rounded-md text-secondary transition-colors hover:bg-elevated hover:text-primary"
+            >
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="5" cy="12" r="2" />
+                    <circle cx="12" cy="12" r="2" />
+                    <circle cx="19" cy="12" r="2" />
+                </svg>
+            </button>
+        @endisset
+    </div>
 
     <div
         id="{{ $dropdownId }}-menu"
