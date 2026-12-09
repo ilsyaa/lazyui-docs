@@ -1,0 +1,36 @@
+name: Sync LazyUI Package
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/lazyui/**'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    name: Split & push packages/lazyui
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check push token secret
+        env:
+          TOKEN: ${{ secrets.LAZYUI_PUSH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Missing LAZYUI_PUSH_TOKEN secret. Add a PAT with Contents (Read & Write) permission on ilsyaa/lazyui in repository secrets."
+            exit 1
+          fi
+
+      - name: Split packages/lazyui and push to ilsyaa/lazyui
+        env:
+          TOKEN: ${{ secrets.LAZYUI_PUSH_TOKEN }}
+        run: |
+          git subtree split --prefix=packages/lazyui -b lazyui-split
+          git push "https://x-access-token:${TOKEN}@github.com/ilsyaa/lazyui.git" lazyui-split:main
