@@ -42,20 +42,11 @@
     @if ($hoverable) data-hoverable @endif
     {{ $attributes->class(['lazy-datatable lazy-surface relative w-full rounded-2xl bg-card']) }}
 >
-    @if ($hasHeader)
-        <div
-            data-dt-header
-            {{ $header->attributes->class(['lazy-dt-header flex flex-wrap items-center justify-between gap-3 px-5 py-4']) }}
-        >
-            {{ $header }}
-        </div>
-    @endif
-
     @if ($hasBulk)
         <div
             data-dt-bulk-bar
             hidden
-            class="overflow-hidden border-t border-subtle/50 bg-elevated/45"
+            class="overflow-hidden rounded-t-2xl border-b border-subtle/50 bg-elevated/45"
         >
             <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-xs">
                 <div class="flex items-center gap-2">
@@ -68,6 +59,15 @@
                     {{ $bulk }}
                 </div>
             </div>
+        </div>
+    @endif
+
+    @if ($hasHeader)
+        <div
+            data-dt-header
+            {{ $header->attributes->class(['lazy-dt-header flex flex-wrap items-center justify-between gap-3 px-5 py-4']) }}
+        >
+            {{ $header }}
         </div>
     @endif
 
