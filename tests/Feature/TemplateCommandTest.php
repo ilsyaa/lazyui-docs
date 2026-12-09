@@ -84,7 +84,7 @@ it('generates a crud template with page views and idempotent routes', function (
     expect(substr_count($routesAfter, "Route::resource('sample-widgets'"))->toBe(1);
 });
 
-it('generates a multi-page crud template with create, edit, and _form views', function () {
+it('generates a panel crud template with create, show, edit, and _form views', function () {
     $this->cleanupPaths = [
         app_path('Http/Controllers/SamplePanel'),
         resource_path('views/sample-panel'),
@@ -94,7 +94,6 @@ it('generates a multi-page crud template with create, edit, and _form views', fu
         'template' => 'crud',
         '--resource' => 'sample-orders',
         '--model' => 'SampleOrder',
-        '--ui' => 'page',
         '--panel' => 'sample-panel',
         '--force' => true,
         '--skip-components' => true,
@@ -125,16 +124,9 @@ it('generates a multi-page crud template with create, edit, and _form views', fu
         ->not->toContain('@push(\'scripts\')');
 });
 
-it('rejects invalid template or ui variant', function () {
+it('rejects invalid template name', function () {
     $this->artisan('lazy:template', [
         'template' => 'unknown-template',
-        '--no-interaction' => true,
-    ])->assertFailed();
-
-    $this->artisan('lazy:template', [
-        'template' => 'crud',
-        '--resource' => 'items',
-        '--ui' => 'invalid-ui',
         '--no-interaction' => true,
     ])->assertFailed();
 });
