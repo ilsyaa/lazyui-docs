@@ -3,7 +3,7 @@
 @section('title', 'Users')
 
 @section('content')
-    <div class="space-y-6">
+    <x-lazy::layout.container size="wide" class="space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <h1 class="text-xl font-semibold tracking-tight text-primary">Users</h1>
@@ -101,5 +101,5 @@
                 <x-lazy::datatable.pagination />
             </x-slot:footer>
         </x-lazy::datatable>
-    </div>
+    </x-lazy::layout.container>
 @endsection

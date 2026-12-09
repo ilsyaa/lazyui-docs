@@ -39,9 +39,7 @@
             @include('templates.layouts.header')
 
             <div class="w-full px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
-                <x-lazy::layout.container :size="$containerSize ?? 'wide'" :centered="$containerCentered ?? true">
-                    @yield('content')
-                </x-lazy::layout.container>
+                @yield('content')
             </div>
         </main>
     </div>
