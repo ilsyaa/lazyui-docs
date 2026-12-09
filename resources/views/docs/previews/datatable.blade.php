@@ -25,14 +25,6 @@ $statusOptions = [
     ['value' => 'inactive', 'label' => 'Inactive'],
 ];
 
-$ssrColumns = [
-    ['data' => 'name', 'name' => 'users.name', 'align' => 'start'],
-    ['data' => 'department_name', 'name' => 'department_name', 'align' => 'start'],
-    ['data' => 'salary', 'name' => 'users.salary', 'searchType' => 'number', 'align' => 'start'],
-    ['data' => 'created_at', 'name' => 'users.created_at', 'searchType' => 'datetime', 'align' => 'start'],
-    ['data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'align' => 'center'],
-];
-
 $basicMembers = [
     [
         'initials' => 'AP',
@@ -157,11 +149,11 @@ $basicMembers = [
 ];
 
 $basicCode = <<<'BLADE'
-<x-lazy::datatable
-    :page-length="5"
-    :length-menu="[5, 10, 25]"
-    search-placeholder="Search members, roles, or departments..."
->
+<x-lazy::datatable :page-length="5">
+    <x-slot:header>
+        <x-lazy::datatable.search placeholder="Search members, roles, or departments..." class="w-full sm:w-72" />
+    </x-slot:header>
+
     <thead>
         <tr>
             <th>Member</th>
@@ -172,148 +164,135 @@ $basicCode = <<<'BLADE'
         </tr>
     </thead>
     <tbody>
-        <tr>
-            <td data-order="Alya Putri">
-                <div class="flex items-center gap-3">
-                    <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-xs font-semibold text-sky-600 dark:text-sky-400">AP</span>
-                    <div class="min-w-0">
-                        <div class="truncate font-medium text-primary">Alya Putri</div>
-                        <div class="truncate text-xs text-muted">alya.putri@lazyui.dev</div>
-                    </div>
-                </div>
-            </td>
-            <td>
-                <div class="font-medium text-primary">Lead Designer</div>
-                <div class="text-xs text-muted">Jakarta · Hybrid</div>
-            </td>
-            <td><x-lazy::badge size="xs">Design</x-lazy::badge></td>
-            <td data-order="6800" class="font-mono text-xs font-medium tabular-nums text-primary">$6,800</td>
-            <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
-        </tr>
-        <tr>
-            <td data-order="Raka Pratama">
-                <div class="flex items-center gap-3">
-                    <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-xs font-semibold text-emerald-600 dark:text-emerald-400">RP</span>
-                    <div class="min-w-0">
-                        <div class="truncate font-medium text-primary">Raka Pratama</div>
-                        <div class="truncate text-xs text-muted">raka.pratama@lazyui.dev</div>
-                    </div>
-                </div>
-            </td>
-            <td>
-                <div class="font-medium text-primary">Staff Engineer</div>
-                <div class="text-xs text-muted">Bandung · Remote</div>
-            </td>
-            <td><x-lazy::badge size="xs">Engineering</x-lazy::badge></td>
-            <td data-order="8400" class="font-mono text-xs font-medium tabular-nums text-primary">$8,400</td>
-            <td><x-lazy::badge variant="success" size="sm" dot>Active</x-lazy::badge></td>
-        </tr>
-        <tr>
-            <td data-order="Bima Santoso">
-                <div class="flex items-center gap-3">
-                    <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-xs font-semibold text-amber-600 dark:text-amber-400">BS</span>
-                    <div class="min-w-0">
-                        <div class="truncate font-medium text-primary">Bima Santoso</div>
-                        <div class="truncate text-xs text-muted">bima.santoso@lazyui.dev</div>
-                    </div>
-                </div>
-            </td>
-            <td>
-                <div class="font-medium text-primary">QA Engineer</div>
-                <div class="text-xs text-muted">Surabaya · Remote</div>
-            </td>
-            <td><x-lazy::badge size="xs">Engineering</x-lazy::badge></td>
-            <td data-order="4900" class="font-mono text-xs font-medium tabular-nums text-primary">$4,900</td>
-            <td><x-lazy::badge variant="warning" size="sm" dot>Pending</x-lazy::badge></td>
-        </tr>
+        @foreach ($members as $member)
+            <tr>
+                <td data-order="{{ $member['name'] }}">{{ $member['name'] }}</td>
+                <td>{{ $member['role'] }}</td>
+                <td><x-lazy::badge size="xs">{{ $member['department'] }}</x-lazy::badge></td>
+                <td data-order="{{ $member['salary'] }}">${{ number_format($member['salary']) }}</td>
+                <td><x-lazy::badge :variant="$member['variant']" size="sm" dot>{{ $member['status'] }}</x-lazy::badge></td>
+            </tr>
+        @endforeach
     </tbody>
+
+    <x-slot:footer>
+        <div class="flex items-center gap-3">
+            <x-lazy::datatable.length :menu="[5, 10, 25]" />
+            <x-lazy::datatable.info />
+        </div>
+        <x-lazy::datatable.pagination />
+    </x-slot:footer>
 </x-lazy::datatable>
 BLADE;
 
-$ssrCode = <<<'BLADE'
-<x-lazy::datatable
-    id="users-ssr"
-    :src="route('users.data')"
-    :server-side="true"
-    :columns="[
-        ['data' => 'name', 'name' => 'name', 'label' => 'User', 'align' => 'start'],
-        ['data' => 'email', 'name' => 'email', 'label' => 'Email', 'align' => 'start'],
-        ['data' => 'department_name', 'name' => 'department_name', 'label' => 'Department', 'align' => 'start'],
-        ['data' => 'salary', 'name' => 'salary', 'label' => 'Salary', 'align' => 'start'],
-        ['data' => 'action', 'name' => 'action', 'label' => 'Action', 'orderable' => false, 'searchable' => false, 'hideable' => false, 'align' => 'center'],
-    ]"
-    :order="[[0, 'asc']]"
-    selectable
-    :bulk-actions="[
-        ['label' => 'Activate', 'action' => 'activate'],
-        ['label' => 'Delete Selected', 'action' => 'delete', 'variant' => 'danger'],
-    ]"
-/>
+$externalControlsCode = <<<'BLADE'
+{{-- Controls placed anywhere outside <x-lazy::datatable> using for="table-id" --}}
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <x-lazy::datatable.search for="users-table" placeholder="Search users..." class="w-full sm:w-64" />
+
+    <div class="flex items-center gap-2">
+        <x-lazy::datatable.filters for="users-table" mode="popover" title="Filter users">
+            <x-lazy::select name="role" label="Role" size="sm" native :options="$roles" />
+        </x-lazy::datatable.filters>
+
+        <x-lazy::datatable.column-toggle for="users-table" />
+    </div>
+</div>
+
+<x-lazy::datatable id="users-table" :src="route('users.index')" :server-side="true">
+    <x-slot:columns>
+        <x-lazy::datatable.column data="name" />
+        <x-lazy::datatable.column data="email" />
+        <x-lazy::datatable.column data="role" />
+    </x-slot:columns>
+</x-lazy::datatable>
+
+<div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+    <x-lazy::datatable.info for="users-table" />
+    <x-lazy::datatable.pagination for="users-table" />
+</div>
 BLADE;
 
 $yajraBackendCode = <<<'PHP'
 // routes/web.php
-Route::get('/users/data', [UserController::class, 'data'])->name('users.data');
+Route::delete('users', [UserController::class, 'destroy'])->name('users.destroy');
+Route::resource('users', UserController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update']);
 
-// app/Http/Controllers/UserController.php
+// app/Http/Controllers/UserController.php (Pure JSON — zero HTML in PHP)
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 use Yajra\DataTables\Facades\DataTables;
 
-public function data(Request $request): JsonResponse
+public function index(Request $request): View|JsonResponse
 {
-    $query = User::query()
-        ->leftJoin('departments', 'departments.id', '=', 'users.department_id')
-        ->select([
-            'users.id',
-            'users.name',
-            'users.email',
-            'users.role',
-            'users.status',
-            'users.salary',
-            'departments.name as department_name',
+    if ($request->expectsJson()) {
+        $query = User::query()
+            ->leftJoin('departments', 'departments.id', '=', 'users.department_id')
+            ->select([
+                'users.id',
+                'users.name',
+                'users.email',
+                'users.role',
+                'users.status',
+                'users.salary',
+                'departments.name as department_name',
+            ]);
+
+        return DataTables::eloquent($query)
+            ->filter(function ($q) use ($request): void {
+                $filters = $request->input('filters', []);
+                if (! is_array($filters)) {
+                    return;
+                }
+
+                $q->when($filters['department_id'] ?? null, fn ($b, $dept) => $b->where('users.department_id', (int) $dept))
+                    ->when($filters['role'] ?? null, fn ($b, $role) => $b->where('users.role', (string) $role));
+            }, true)
+            ->filterColumn('department_name', fn ($q, string $kw) => $q->where('departments.name', 'like', "%{$kw}%"))
+            ->orderColumn('department_name', fn ($q, string $dir) => $q->orderBy('departments.name', $dir))
+            ->toJson();
+    }
+
+    return view('users.index');
+}
+
+// Unified single & bulk delete — receives { "ids": [...] } from data-dt-delete
+public function destroy(Request $request): JsonResponse|RedirectResponse
+{
+    $validated = $request->validate([
+        'ids' => ['required', 'array', 'min:1'],
+        'ids.*' => ['required'],
+    ]);
+
+    $deleted = User::query()->whereKey($validated['ids'])->delete();
+
+    if ($request->expectsJson()) {
+        return response()->json([
+            'message' => "{$deleted} users deleted.",
+            'deleted' => $deleted,
         ]);
+    }
 
-    return DataTables::eloquent($query)
-        // Custom filter slot values from ?filters[...]
-        ->filter(function ($q) use ($request): void {
-            $filters = $request->input('filters', []);
-            if (! is_array($filters)) {
-                return;
-            }
-
-            $q->when($filters['department_id'] ?? null, fn ($b, $dept) => $b->where('users.department_id', (int) $dept))
-                ->when($filters['role'] ?? null, fn ($b, $role) => $b->where('users.role', (string) $role))
-                ->when($filters['status'] ?? null, fn ($b, $status) => $b->where('users.status', (string) $status));
-        }, true)
-        // Map joined alias column for global search & ColumnControl search
-        ->filterColumn('department_name', function ($q, string $keyword): void {
-            $q->where('departments.name', 'like', "%{$keyword}%");
-        })
-        ->orderColumn('department_name', function ($q, string $order): void {
-            $q->orderBy('departments.name', $order);
-        })
-        ->addColumn('action', fn (User $user): string => view('users.partials.actions', ['user' => $user])->render())
-        ->rawColumns(['action'])
-        ->toJson();
+    return to_route('users.index')->with('status', "{$deleted} users deleted.");
 }
 PHP;
 @endphp
 
 <div class="space-y-8">
     <x-docs.preview
-        title="Basic Usage"
-        description="Drop a standard HTML table inside <x-lazy::datatable> for zero-config client-side search, numeric sorting via data-order, and multi-page pagination."
+        title="Basic Usage (Client-Side HTML)"
+        description="Compose header search and footer length/info/pagination slots around a standard HTML table for zero-JS client-side search, numeric sorting via data-order, and pagination."
         :code="$basicCode"
         bare
     >
-        <x-lazy::datatable
-            id="docs-dt-basic"
-            :page-length="5"
-            :length-menu="[5, 10, 25]"
-            search-placeholder="Search members, roles, or departments..."
-        >
+        <x-lazy::datatable id="docs-dt-basic" :page-length="5">
+            <x-slot:header>
+                <x-lazy::datatable.search placeholder="Search members, roles, or departments..." class="w-full sm:w-72" />
+            </x-slot:header>
+
             <thead>
                 <tr>
                     <th>Member</th>
@@ -353,6 +332,14 @@ PHP;
                     </tr>
                 @endforeach
             </tbody>
+
+            <x-slot:footer>
+                <div class="flex items-center gap-3">
+                    <x-lazy::datatable.length :menu="[5, 10, 25]" />
+                    <x-lazy::datatable.info />
+                </div>
+                <x-lazy::datatable.pagination />
+            </x-slot:footer>
         </x-lazy::datatable>
     </x-docs.preview>
 
@@ -366,7 +353,7 @@ PHP;
                 class="text-base font-medium text-primary"
             >Interactive SSR Playground (1,500 Users)</h3>
             <p class="mt-0.5 text-sm text-secondary">
-                Server-side DataTables backed by 1,500 seeded <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">User</code> records, <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">leftJoin</code> department sorting, bulk actions, and <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">&lt;x-lazy::dropdown&gt;</code> row actions.
+                Server-side DataTable composed entirely in Blade via <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">&lt;x-slot:header&gt;</code>, <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">&lt;x-slot:columns&gt;</code>, <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">&lt;x-lazy::datatable.column&gt;</code>, <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">&lt;x-lazy::datatable.expand&gt;</code>, <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">&lt;x-slot:bulk&gt;</code>, and <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">&lt;x-slot:footer&gt;</code>.
             </p>
         </div>
 
@@ -437,7 +424,7 @@ PHP;
                 </div>
 
                 <div class="inline-flex items-center gap-2 text-xs text-secondary">
-                    <span class="font-medium text-muted">Col Search</span>
+                    <span class="font-medium text-muted">Col Control</span>
                     <x-lazy::select
                         id="dt-pg-col-search-pos"
                         size="sm"
@@ -464,116 +451,108 @@ PHP;
                 id="docs-dt-playground"
                 :src="route('docs.demo.datatable')"
                 :server-side="true"
-                :columns="$ssrColumns"
-                :order="[[0, 'asc']]"
+                :order="[['name', 'asc']]"
                 :page-length="10"
-                :length-menu="[10, 25, 50, 100]"
-                selectable
-                expandable
-                column-toggle
-                column-search
-                filter-mode="popover"
-                filter-title="Filter users"
-                :bulk-actions="[
-                    ['label' => 'Activate', 'action' => 'activate'],
-                    ['label' => 'Delete Selected', 'action' => 'delete', 'variant' => 'danger'],
-                ]"
+                column-control="top"
             >
-                <x-slot:filters>
-                    <x-lazy::select
-                        name="department_id"
-                        label="Department"
-                        size="sm"
-                        native
-                        :options="$departmentOptions"
-                    />
+                <x-slot:header>
+                    <x-lazy::datatable.search placeholder="Search 1,500 users..." class="w-full sm:w-64" />
 
-                    <x-lazy::select
-                        name="role"
-                        label="Role"
-                        size="sm"
-                        native
-                        :options="$roleOptions"
-                    />
+                    <div class="flex flex-wrap items-center gap-2">
+                        <x-lazy::datatable.filters mode="popover" title="Filter users">
+                            <x-lazy::select name="department_id" label="Department" size="sm" native :options="$departmentOptions" />
+                            <x-lazy::select name="role" label="Role" size="sm" native :options="$roleOptions" />
+                            <x-lazy::select name="status" label="Status" size="sm" native :options="$statusOptions" />
+                            <x-lazy::date-picker name="joined" mode="range" label="Joined date" size="sm" clearable presets />
+                            <x-lazy::input name="salary_min" type="number" label="Min salary" size="sm" placeholder="4000" />
+                            <x-lazy::input name="salary_max" type="number" label="Max salary" size="sm" placeholder="9000" />
+                            <div class="flex items-end pb-2">
+                                <x-lazy::switch name="active_only" label="Active users only" size="sm" />
+                            </div>
+                        </x-lazy::datatable.filters>
 
-                    <x-lazy::select
-                        name="status"
-                        label="Status"
-                        size="sm"
-                        native
-                        :options="$statusOptions"
-                    />
-
-                    <x-lazy::date-picker
-                        name="joined"
-                        mode="range"
-                        label="Joined date"
-                        size="sm"
-                        clearable
-                        presets
-                    />
-
-                    <x-lazy::input
-                        name="salary_min"
-                        type="number"
-                        label="Min salary"
-                        size="sm"
-                        placeholder="4000"
-                    />
-
-                    <x-lazy::input
-                        name="salary_max"
-                        type="number"
-                        label="Max salary"
-                        size="sm"
-                        placeholder="9000"
-                    />
-
-                    <div class="flex items-end pb-2">
-                        <x-lazy::switch name="active_only" label="Active users only" size="sm" />
+                        <x-lazy::datatable.column-toggle />
                     </div>
-                </x-slot:filters>
+                </x-slot:header>
 
-                <x-slot:expand>
+                <x-slot:columns>
+                    <x-lazy::datatable.column data="name" name="users.name" label="User" control="string">
+                        <div class="min-w-0">
+                            <div class="truncate font-medium text-primary">{row.name}</div>
+                            <div class="truncate text-xs text-muted">{row.email}</div>
+                        </div>
+                    </x-lazy::datatable.column>
+
+                    <x-lazy::datatable.column data="department_name" name="department_name" label="Department" />
+
+                    <x-lazy::datatable.column data="salary" name="users.salary" label="Salary" control="number" />
+
+                    <x-lazy::datatable.column data="created_at" name="users.created_at" label="Created" control="datetime" />
+
+                    <x-lazy::datatable.column label="Action" align="center" :orderable="false" :searchable="false" :hideable="false">
+                        <x-lazy::dropdown position="bottom-end" width="w-40">
+                            <x-lazy::dropdown.item data-dt-row-action="view" data-dt-row-id="{row.id}" data-dt-row-name="{row.name}">
+                                View details
+                            </x-lazy::dropdown.item>
+                            <x-lazy::dropdown.item data-dt-row-action="edit" data-dt-row-id="{row.id}" data-dt-row-name="{row.name}">
+                                Edit user
+                            </x-lazy::dropdown.item>
+                            <x-lazy::dropdown.separator />
+                            <x-lazy::dropdown.item variant="danger" data-dt-row-action="delete" data-dt-row-id="{row.id}" data-dt-row-name="{row.name}">
+                                Delete
+                            </x-lazy::dropdown.item>
+                        </x-lazy::dropdown>
+                    </x-lazy::datatable.column>
+                </x-slot:columns>
+
+                <x-lazy::datatable.expand>
                     <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
                         <div>
                             <div class="text-[11px] font-medium text-muted">User ID</div>
-                            <div class="mt-0.5 font-mono text-xs text-primary">#{id}</div>
+                            <div class="mt-0.5 font-mono text-xs text-primary">#{row.id}</div>
                         </div>
                         <div>
                             <div class="text-[11px] font-medium text-muted">Full Name</div>
-                            <div class="mt-0.5 text-xs font-medium text-primary">{name}</div>
+                            <div class="mt-0.5 text-xs font-medium text-primary">{row.name}</div>
                         </div>
                         <div>
                             <div class="text-[11px] font-medium text-muted">Department</div>
-                            <div class="mt-0.5 text-xs text-primary">{department_name}</div>
+                            <div class="mt-0.5 text-xs text-primary">{row.department_name}</div>
                         </div>
                         <div>
                             <div class="text-[11px] font-medium text-muted">Joined Date</div>
-                            <div class="mt-0.5 text-xs tabular-nums text-primary">{joined_at}</div>
+                            <div class="mt-0.5 text-xs tabular-nums text-primary">{row.joined_at}</div>
                         </div>
                     </div>
-                </x-slot:expand>
+                </x-lazy::datatable.expand>
 
-                <thead>
-                    <tr>
-                        <th>User</th>
-                        <th>Department</th>
-                        <th>Salary</th>
-                        <th>Created</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
+                <x-slot:bulk>
+                    <x-lazy::button size="xs" variant="secondary" data-dt-bulk-action="activate">
+                        Activate
+                    </x-lazy::button>
+                    <x-lazy::button size="xs" variant="danger" data-dt-bulk-action="delete">
+                        Delete Selected
+                    </x-lazy::button>
+                </x-slot:bulk>
+
+                <x-slot:footer>
+                    <div class="flex items-center gap-3">
+                        <x-lazy::datatable.length :menu="[10, 25, 50, 100]" />
+                        <x-lazy::datatable.info />
+                    </div>
+                    <x-lazy::datatable.pagination />
+                </x-slot:footer>
             </x-lazy::datatable>
+
             <p id="dt-pg-event-log" class="text-xs text-muted">
                 Tip: Try searching across 1,500 users, sorting by Department, selecting rows for bulk actions, or opening the Action dropdown.
             </p>
         </div>
 
         {{-- Generated Blade Config --}}
-        <div class="overflow-hidden rounded-xl border border-subtle/70 bg-card">
-            <div class="flex items-center justify-between border-b border-subtle/60 bg-elevated/40 px-4 py-2">
-                <span class="font-mono text-[11px] text-muted">blade · live config</span>
+        <div data-docs-code-wrap class="lazy-surface overflow-hidden rounded-xl bg-card">
+            <div class="flex items-center justify-between bg-sidebar/70 px-4 py-2">
+                <span class="font-mono text-xs text-muted">blade · live config</span>
                 <button
                     type="button"
                     id="dt-pg-copy"
@@ -586,42 +565,52 @@ PHP;
                     <span id="dt-pg-copy-label">Copy</span>
                 </button>
             </div>
-            <pre class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-primary"><code id="dt-pg-code"></code></pre>
+            <pre class="overflow-x-auto px-4 py-3.5 font-mono text-[13px] leading-relaxed text-primary"><code id="dt-pg-code" data-docs-lang="blade"></code></pre>
         </div>
     </section>
 
     <x-docs.preview
-        title="Full Server-Side Example"
-        description="Complete Blade markup for wiring <x-lazy::datatable> to a Laravel SSR JSON endpoint with selectable rows and bulk actions."
-        :code="$ssrCode"
+        title="Backend Example (Laravel + Yajra)"
+        description="Pure JSON controller returning Yajra DataTables responses alongside a unified single and bulk DELETE endpoint."
+        :code="$yajraBackendCode"
+        lang="php"
+        bare
+    >
+        <div class="lazy-surface rounded-2xl bg-card p-5 text-xs text-secondary space-y-2">
+            <p>
+                <strong class="text-primary">Placeholder contract:</strong>
+                <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">{row.field}</code> reads directly from each JSON row returned by <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">:src</code>,
+                <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">:row.field</code> is the URL-safe alias for Laravel <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">route('users.show', ':row.id')</code> (both path and query params),
+                <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">{value}</code> reads the current column value, and
+                <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">{bulk.ids}</code> / <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">{bulk.count}</code> read the active row selection.
+            </p>
+            <p>
+                <strong class="text-primary">Delete contract:</strong>
+                Both <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">data-dt-delete="{row.id}"</code> and <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">data-dt-delete="{bulk.ids}"</code> send a <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">DELETE</code> request with JSON body <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">{"ids": [...]}</code> to <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">data-dt-url</code>.
+            </p>
+        </div>
+    </x-docs.preview>
+
+    <x-docs.preview
+        title="External Controls (for=&quot;table-id&quot;)"
+        description="Place search, filters, column toggle, length, info, or pagination anywhere outside <x-lazy::datatable> by binding for=&quot;table-id&quot;. Omitting <x-slot:header> or <x-slot:footer> leaves those areas cleanly empty."
+        :code="$externalControlsCode"
         bare
     >
         <div class="lazy-surface rounded-2xl bg-card p-5 text-xs text-secondary">
-            Return <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">{ draw, recordsTotal, recordsFiltered, data }</code> from your controller, and render <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">&lt;x-lazy::dropdown&gt;</code> in the <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">action</code> column.
+            Controls inside <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">&lt;x-slot:header&gt;</code> or <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">&lt;x-slot:footer&gt;</code> auto-bind to the parent table. Controls placed outside bind to any table by ID via <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-primary">for="users-table"</code>.
         </div>
     </x-docs.preview>
-    <x-docs.code lang="php" :code="$yajraBackendCode" />
 
     <x-docs.preview
-        title="Bulk Action Handler (table.onBulk)"
-        description="Register per-action handlers or a single callback on LazyDataTable.get(id) with built-in clearSelection() and reload() helpers."
+        title="Custom Bulk Action Handler (table.onBulk)"
+        description="For non-delete bulk actions (such as Activate or Export), register handlers on LazyDataTable.get(id) with built-in clearSelection() and reload() helpers."
         :code="<<<'JS'
 const table = LazyDataTable.get('users-table');
 
 table?.onBulk({
     activate: async (ids, { clearSelection, reload }) => {
         // await fetch('/users/bulk-activate', { ... });
-        clearSelection();
-        reload();
-    },
-    delete: async (ids, { clearSelection, reload }) => {
-        const ok = await LazyAlert.danger({
-            title: `Delete ${ids.length} selected users?`,
-            description: 'This action cannot be undone.',
-        });
-        if (!ok) return;
-
-        // await fetch('/users/bulk-delete', { ... });
         clearSelection();
         reload();
     },
@@ -639,52 +628,31 @@ JS"
 <script>
 @verbatim
     (() => {
-        const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-        const cellRenderers = {
-            'users.name': (data, type, row) => {
-                if (type !== 'display') return data;
-                return `<div class="min-w-0">
-                    <div class="truncate font-medium text-primary">${esc(row.name)}</div>
-                    <div class="truncate text-xs text-muted">${esc(row.email)}</div>
-                </div>`;
-            },
-            'users.salary': (data, type) => {
-                if (type !== 'display') return data;
-                return `<span class="tabular-nums font-medium">$${Number(data || 0).toLocaleString('en-US')}</span>`;
-            },
-            'users.created_at': (data, type) => {
-                if (type !== 'display') return data;
-                const formatted = data ? String(data).slice(0, 16).replace('T', ' ') : '—';
-                return `<span class="tabular-nums text-muted">${esc(formatted)}</span>`;
-            },
-        };
-        const registerHandlers = () => {
-            const table = window.LazyDataTable?.get('docs-dt-playground');
-            if (!table) return;
-            table.render(cellRenderers);
-            table.onBulk({
-                activate: (ids, { clearSelection }) => {
-                    clearSelection();
-                    window.LazyToast?.success?.('Activated', `${ids.length} selected user(s) activated (demo).`);
-                },
-                delete: async (ids, { clearSelection }) => {
-                    const ok = await window.LazyAlert?.danger({
-                        title: `Delete ${ids.length} selected user(s)?`,
-                        description: 'Demo bulk action confirmation via table.onBulk().',
-                    });
-                    if (!ok) return;
-                    clearSelection();
-                    window.LazyToast?.success?.('Deleted', `${ids.length} selected user(s) deleted (demo).`);
-                },
-            });
+        const formatCurrency = (val) => {
+            const num = Number(val);
+            return Number.isNaN(num)
+                ? String(val ?? '')
+                : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(num);
         };
 
-        (window.__lazyDtRenderers ??= {})['docs-dt-playground'] = cellRenderers;
-        if (window.LazyDataTable?.get) {
-            registerHandlers();
-        } else {
-            document.addEventListener('DOMContentLoaded', registerHandlers, { once: true });
-        }
+        const formatDateTime = (val) => {
+            if (!val) return '—';
+            const d = new Date(val);
+            if (Number.isNaN(d.getTime())) return String(val);
+            return new Intl.DateTimeFormat('en-US', {
+                month: 'short',
+                day: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+            }).format(d);
+        };
+
+        window.__lazyDtRenderers = window.__lazyDtRenderers || {};
+        window.__lazyDtRenderers['docs-dt-playground'] = {
+            'users.salary': (data, type) => (type === 'display' ? `<span class="font-mono text-xs tabular-nums text-primary">${formatCurrency(data)}</span>` : data),
+            'users.created_at': (data, type) => (type === 'display' ? `<span class="text-xs tabular-nums text-muted">${formatDateTime(data)}</span>` : data),
+        };
 
         const wrap = document.getElementById('dt-playground-wrap');
         const dtCard = wrap?.querySelector('.lazy-datatable');
@@ -702,81 +670,80 @@ JS"
 
         if (!dtCard || !densityEl || !borderEl || !filterModeEl || !expandModeEl || !colSearchPosEl || !stripedEl || !hoverableEl || !codeEl) return;
 
-        const popoverEl = dtCard.querySelector('[data-lazy-popover]');
-        const popoverForm = popoverEl?.querySelector('form[data-dt-filters]');
-        const popoverBody = popoverForm?.firstElementChild;
-        const toolbarEl = dtCard.querySelector('[data-dt-toolbar]');
-
-        let collapseBtn = null;
+        let collapseToggleBtn = null;
         let collapsePanel = null;
-        let collapseGrid = null;
+        let popoverRoot = null;
 
-        const ensureCollapseHost = () => {
-            if (collapseBtn && collapsePanel) return;
-            const triggerBtn = popoverEl?.querySelector('[data-lazy-popover-trigger] button');
-            collapseBtn = triggerBtn ? triggerBtn.cloneNode(true) : document.createElement('button');
-            collapseBtn.type = 'button';
-            collapseBtn.setAttribute('data-dt-filter-toggle', '');
-            collapseBtn.setAttribute('aria-expanded', 'false');
-            collapseBtn.hidden = true;
-            toolbarEl?.appendChild(collapseBtn);
-
-            collapsePanel = document.createElement('div');
-            collapsePanel.setAttribute('data-dt-filter-collapse', '');
-            collapsePanel.hidden = true;
-            collapsePanel.className = 'overflow-hidden border-t border-subtle/50 bg-elevated/25';
-
-            const innerWrap = document.createElement('div');
-            innerWrap.className = 'px-5 py-4';
-            collapseGrid = document.createElement('div');
-            collapseGrid.className = 'grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4';
-            innerWrap.appendChild(collapseGrid);
-
-            const footerRow = document.createElement('div');
-            footerRow.className = 'mt-3 flex items-center justify-end gap-2';
-            const resetBtn = popoverForm?.querySelector('[data-dt-filter-reset]')?.cloneNode(true);
-            if (resetBtn) footerRow.appendChild(resetBtn);
-            innerWrap.appendChild(footerRow);
-
-            collapsePanel.appendChild(innerWrap);
-            const topRow = dtCard.querySelector('.dt-layout-row:first-child');
-            if (topRow) {
-                topRow.after(collapsePanel);
-            } else {
-                dtCard.prepend(collapsePanel);
+        const ensureFilterModes = () => {
+            if (!popoverRoot) {
+                const form = dtCard.querySelector('form[data-dt-filters]');
+                popoverRoot = form?.closest('[data-lazy-popover]') || null;
             }
+            if (!popoverRoot) return false;
+
+            if (!collapseToggleBtn) {
+                collapseToggleBtn = document.createElement('button');
+                collapseToggleBtn.type = 'button';
+                collapseToggleBtn.setAttribute('data-dt-filter-toggle', '');
+                collapseToggleBtn.setAttribute('aria-expanded', 'false');
+                collapseToggleBtn.hidden = true;
+                collapseToggleBtn.className = 'lazy-control inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-elevated/80 px-3 text-xs font-medium text-primary transition-colors hover:bg-elevated';
+                collapseToggleBtn.innerHTML = `
+                    <svg class="size-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18M7 12h10M10 18h4" />
+                    </svg>
+                    <span>Filter</span>
+                    <span data-dt-filter-count hidden class="rounded-full bg-accent px-1.5 py-0.5 text-[10px] leading-none font-semibold text-accent-foreground">0</span>
+                `;
+                popoverRoot.before(collapseToggleBtn);
+            }
+
+            if (!collapsePanel) {
+                collapsePanel = document.createElement('div');
+                collapsePanel.setAttribute('data-dt-filter-collapse', '');
+                collapsePanel.hidden = true;
+                collapsePanel.className = 'overflow-hidden border-t border-subtle/50 bg-elevated/25';
+                collapsePanel.innerHTML = `
+                    <form data-dt-filters class="px-5 py-4" onsubmit="return false">
+                        <div data-dt-collapse-grid class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+                        <div class="mt-3 flex items-center justify-end gap-2">
+                            <button type="button" data-dt-filter-reset class="inline-flex h-7 cursor-pointer items-center rounded-md px-2 text-xs font-medium text-muted transition-colors hover:bg-elevated hover:text-primary">Reset</button>
+                        </div>
+                    </form>
+                `;
+                const headerEl = dtCard.querySelector('[data-dt-header]');
+                if (headerEl) {
+                    headerEl.after(collapsePanel);
+                } else {
+                    dtCard.prepend(collapsePanel);
+                }
+            }
+
+            return true;
         };
 
         const applyFilterMode = (mode) => {
-            if (!popoverEl || !popoverForm || !popoverBody) return;
-            ensureCollapseHost();
+            if (!ensureFilterModes()) return;
+
+            const popoverBody = popoverRoot.querySelector('form[data-dt-filters] > div:first-child');
+            const collapseGrid = collapsePanel.querySelector('[data-dt-collapse-grid]');
+            if (!popoverBody || !collapseGrid) return;
 
             if (mode === 'collapse') {
-                popoverEl.hidden = true;
-                popoverForm.removeAttribute('data-dt-filters');
-                collapseBtn.hidden = false;
+                popoverRoot.hidden = true;
+                collapseToggleBtn.hidden = false;
                 while (popoverBody.firstElementChild) {
                     collapseGrid.appendChild(popoverBody.firstElementChild);
                 }
-                const inner = collapsePanel.firstElementChild;
-                if (!inner.firstElementChild?.matches('form')) {
-                    const formWrap = document.createElement('form');
-                    formWrap.setAttribute('data-dt-filters', '');
-                    formWrap.setAttribute('onsubmit', 'return false');
-                    formWrap.className = 'block';
-                    while (inner.firstChild) formWrap.appendChild(inner.firstChild);
-                    inner.appendChild(formWrap);
-                } else {
-                    inner.firstElementChild.setAttribute('data-dt-filters', '');
+                if (collapsePanel.hidden) {
+                    collapseToggleBtn.click();
                 }
             } else {
-                collapseBtn.hidden = true;
-                collapseBtn.setAttribute('aria-expanded', 'false');
+                collapseToggleBtn.hidden = true;
                 collapsePanel.hidden = true;
                 collapsePanel.dataset.dtState = 'closed';
-                collapsePanel.querySelector('form')?.removeAttribute('data-dt-filters');
-                popoverForm.setAttribute('data-dt-filters', '');
-                popoverEl.hidden = false;
+                collapseToggleBtn.setAttribute('aria-expanded', 'false');
+                popoverRoot.hidden = false;
                 while (collapseGrid.firstElementChild) {
                     popoverBody.appendChild(collapseGrid.firstElementChild);
                 }
@@ -804,42 +771,79 @@ JS"
             applyFilterMode(filterMode);
             const table = window.LazyDataTable?.get('docs-dt-playground');
             table?.setExpandMode(expandMode);
-            table?.setColumnSearchPosition(colSearchPos);
+            table?.setColumnControlPosition(colSearchPos);
 
             const attrs = [
                 'id="users-table"',
-                ':src="route(\'users.data\')"',
+                ':src="route(\'users.index\')"',
                 ':server-side="true"',
-                ':columns="$columns"',
-                'selectable',
-                'expandable',
-                'column-toggle',
-                'column-search',
+                ':order="[[\'name\', \'asc\']]"',
+                `column-control="${colSearchPos}"`,
             ];
-            if (colSearchPos !== 'top') attrs.push(`column-search-position="${colSearchPos}"`);
-            if (expandMode !== 'multi') attrs.push(`expand-mode="${expandMode}"`);
-            if (filterMode !== 'popover') attrs.push(`filter-mode="${filterMode}"`);
             if (density !== 'default') attrs.push(`density="${density}"`);
             if (border !== 'horizontal') attrs.push(`border="${border}"`);
             if (striped) attrs.push('striped');
             if (!hoverable) attrs.push(':hoverable="false"');
 
-            codeEl.textContent =
+            const filterAttr = filterMode !== 'popover' ? ` mode="${filterMode}"` : '';
+            const expandAttr = expandMode !== 'multi' ? ` mode="${expandMode}"` : '';
+
+            const liveCode =
                 `<x-lazy::datatable\n    ${attrs.join("\n    ")}\n>\n` +
-                `    <x-slot:filters>\n` +
-                `        <x-lazy::select name="department_id" label="Department" size="sm" native :options="$departments" />\n` +
-                `        <x-lazy::date-picker name="joined" mode="range" label="Joined date" size="sm" clearable presets />\n` +
-                `    </x-slot:filters>\n\n` +
-                `    <thead>\n` +
-                `        <tr>\n` +
-                `            <th>User</th>\n` +
-                `            <th>Department</th>\n` +
-                `            <th>Salary</th>\n` +
-                `            <th>Created</th>\n` +
-                `            <th>Action</th>\n` +
-                `        </tr>\n` +
-                `    </thead>\n` +
+                `    <x-slot:header>\n` +
+                `        <x-lazy::datatable.search placeholder="Search users..." class="w-full sm:w-64" />\n\n` +
+                `        <div class="flex flex-wrap items-center gap-2">\n` +
+                `            <x-lazy::datatable.filters${filterAttr} title="Filter users">\n` +
+                `                <x-lazy::select name="department_id" label="Department" size="sm" native :options="$departments" />\n` +
+                `                <x-lazy::date-picker name="joined" mode="range" label="Joined date" size="sm" clearable presets />\n` +
+                `            </x-lazy::datatable.filters>\n` +
+                `            <x-lazy::datatable.column-toggle />\n` +
+                `        </div>\n` +
+                `    </x-slot:header>\n\n` +
+                `    <x-slot:columns>\n` +
+                `        <x-lazy::datatable.column data="name" label="User" control="string">\n` +
+                `            <div class="min-w-0">\n` +
+                `                <p class="truncate font-medium text-primary">{row.name}</p>\n` +
+                `                <p class="truncate text-xs text-muted">{row.email}</p>\n` +
+                `            </div>\n` +
+                `        </x-lazy::datatable.column>\n` +
+                `        <x-lazy::datatable.column data="department_name" name="departments.name" label="Department" :control="false" />\n` +
+                `        <x-lazy::datatable.column data="salary" align="end" control="number" />\n` +
+                `        <x-lazy::datatable.column data="created_at" label="Created" control="datetime" />\n` +
+                `        <x-lazy::datatable.column label="Action" align="center" :orderable="false" :searchable="false" :hideable="false">\n` +
+                `            <x-lazy::dropdown position="bottom-end" width="w-40">\n` +
+                `                {{-- Named route (:row.id) or direct URL ({row.id}) --}}\n` +
+                `                <x-lazy::dropdown.item :href="route('users.show', ':row.id')" :navigate="true">View</x-lazy::dropdown.item>\n` +
+                `                <x-lazy::dropdown.item href="/users/{row.id}/edit" :navigate="true">Edit</x-lazy::dropdown.item>\n` +
+                `                <x-lazy::dropdown.separator />\n` +
+                `                <x-lazy::dropdown.item variant="danger" data-dt-delete="{row.id}" data-dt-url="{{ route('users.destroy') }}" data-dt-confirm="Delete {row.name}?">Delete</x-lazy::dropdown.item>\n` +
+                `            </x-lazy::dropdown>\n` +
+                `        </x-lazy::datatable.column>\n` +
+                `    </x-slot:columns>\n\n` +
+                `    <x-lazy::datatable.expand${expandAttr}>\n` +
+                `        <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">\n` +
+                `            <div>{row.department_name}</div>\n` +
+                `            <div>{row.joined_at}</div>\n` +
+                `        </div>\n` +
+                `    </x-lazy::datatable.expand>\n\n` +
+                `    <x-slot:bulk>\n` +
+                `        <x-lazy::button size="xs" variant="danger" data-dt-delete="{bulk.ids}" data-dt-url="{{ route('users.destroy') }}" data-dt-confirm="Delete {bulk.count} selected users?">\n` +
+                `            Delete Selected\n` +
+                `        </x-lazy::button>\n` +
+                `    </x-slot:bulk>\n\n` +
+                `    <x-slot:footer>\n` +
+                `        <div class="flex items-center gap-3">\n` +
+                `            <x-lazy::datatable.length :menu="[10, 25, 50, 100]" />\n` +
+                `            <x-lazy::datatable.info />\n` +
+                `        </div>\n` +
+                `        <x-lazy::datatable.pagination />\n` +
+                `    </x-slot:footer>\n` +
                 `</x-lazy::datatable>`;
+
+            codeEl.dataset.rawCode = liveCode;
+            codeEl.textContent = liveCode;
+            delete codeEl.dataset.shikiDone;
+            window.highlightDocsCode?.();
         };
 
         [densityEl, borderEl, filterModeEl, expandModeEl, colSearchPosEl, stripedEl, hoverableEl].forEach((el) => {
@@ -848,7 +852,7 @@ JS"
 
         copyBtn?.addEventListener('click', async () => {
             try {
-                await navigator.clipboard.writeText(codeEl.textContent || '');
+                await navigator.clipboard.writeText(codeEl.dataset.rawCode || codeEl.textContent || '');
                 if (copyLabel) copyLabel.textContent = 'Copied!';
                 setTimeout(() => {
                     if (copyLabel) copyLabel.textContent = 'Copy';
@@ -873,15 +877,34 @@ JS"
             eventLog.textContent = `Row action "${action}" clicked for #${id} (${name}).`;
         });
 
-        dtCard.addEventListener('lazy:datatable:ready', () => {
-            if (collapsePanel) {
-                const topRow = dtCard.querySelector('.dt-layout-row:first-child');
-                if (topRow) topRow.after(collapsePanel);
-            }
-            sync();
-        });
+        const initPlaygroundBulk = () => {
+            const table = window.LazyDataTable?.get('docs-dt-playground');
+            table?.onBulk({
+                activate: (ids, { clearSelection }) => {
+                    window.LazyToast?.success(`Activated ${ids.length} user(s).`);
+                    clearSelection();
+                },
+                delete: async (ids, { clearSelection }) => {
+                    const ok = await window.LazyAlert?.danger({
+                        title: `Delete ${ids.length} selected user(s)?`,
+                        description: 'This is a demo preview — no database records will be removed.',
+                    });
+                    if (!ok) return;
+                    window.LazyToast?.info(`Demo: would delete IDs [${ids.join(', ')}].`);
+                    clearSelection();
+                },
+            });
+        };
 
-        sync();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                initPlaygroundBulk();
+                sync();
+            });
+        } else {
+            initPlaygroundBulk();
+            sync();
+        }
     })();
 @endverbatim
 </script>

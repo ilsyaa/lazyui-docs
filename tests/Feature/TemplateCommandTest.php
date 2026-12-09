@@ -56,8 +56,12 @@ it('generates a crud template with page views and idempotent routes', function (
     $view = File::get(resource_path('views/sample-widgets/index.blade.php'));
     expect($view)
         ->toContain('<x-lazy::datatable')
-        ->toContain(':delete-url=')
-        ->toContain('<x-lazy::datatable.render name="action">')
+        ->toContain('<x-slot:header>')
+        ->toContain('<x-slot:columns>')
+        ->toContain('<x-lazy::datatable.column')
+        ->toContain('data-dt-delete="{row.id}"')
+        ->toContain('data-dt-delete="{bulk.ids}"')
+        ->toContain('<x-slot:footer>')
         ->not->toContain('@push(\'scripts\')');
 
     $routes = File::get(base_path('routes/web.php'));
@@ -114,8 +118,10 @@ it('generates a multi-page crud template with create, edit, and _form views', fu
 
     $view = File::get(resource_path('views/sample-panel/sample-orders/index.blade.php'));
     expect($view)
-        ->toContain('<x-lazy::datatable.render name="action">')
+        ->toContain('<x-lazy::datatable.column label="Action"')
         ->toContain('<x-lazy::dropdown')
+        ->toContain('data-dt-delete="{row.id}"')
+        ->toContain('data-dt-delete="{bulk.ids}"')
         ->not->toContain('@push(\'scripts\')');
 });
 

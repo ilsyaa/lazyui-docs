@@ -89,6 +89,8 @@ async function highlightDocsCode() {
     });
 }
 
+window.highlightDocsCode = highlightDocsCode;
+
 let tocObserver = null;
 
 function initDocsToc() {

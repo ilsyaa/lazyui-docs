@@ -5,8 +5,8 @@ return [
         'yajra/laravel-datatables-oracle' => '^13.3',
     ],
     'file_notes' => [
-        'resources/js/lazy/components/datatable.js' => 'Zero-jQuery DataTables.net v2 integration with selection/bulk actions, filter forms, column search operators, expandable child rows, and wire:navigate cleanup.',
-        'resources/css/lazy/components/datatable.css' => 'Adaptive density, border variants, pagination controls, and semantic token styling for DataTables.',
+        'resources/js/lazy/components/datatable.js' => 'Zero-jQuery DataTables.net v2 runtime with composable Blade slots, DOM column parsing, {row.*}/{bulk.*} interpolation, external for="table-id" controls, ColumnControl, expandable rows, and declarative DELETE.',
+        'resources/css/lazy/components/datatable.css' => 'Adaptive density, border variants, pagination pills, and semantic token styling for DataTables (including external controls).',
     ],
     'props' => [
         '<x-lazy::datatable>' => [
@@ -14,13 +14,13 @@ return [
                 'name' => 'id',
                 'type' => 'string|null',
                 'default' => 'auto',
-                'description' => 'Table element ID used with LazyDataTable helpers. Auto-generated when omitted.',
+                'description' => 'Table element ID used for external for="table-id" controls and LazyDataTable.get(id). Auto-generated when omitted.',
             ],
             [
                 'name' => 'src',
                 'type' => 'string|null',
                 'default' => 'null',
-                'description' => 'Ajax JSON endpoint URL (e.g., a Laravel controller route or Yajra DataTables endpoint).',
+                'description' => 'Ajax JSON endpoint URL (e.g., a Laravel controller route returning DataTables::eloquent(...)->toJson()).',
             ],
             [
                 'name' => 'serverSide',
@@ -29,16 +29,10 @@ return [
                 'description' => 'Enables DataTables serverSide processing when src is provided.',
             ],
             [
-                'name' => 'columns',
-                'type' => 'array',
-                'default' => '[]',
-                'description' => 'Column definitions passed to DataTables (data, name, orderable, searchable, render) plus LazyUI helpers (label/title, align, searchType, hideable, width). Auto-generates <thead> when no <thead> is passed in the slot.',
-            ],
-            [
                 'name' => 'order',
                 'type' => 'array|null',
                 'default' => 'null',
-                'description' => "Initial sort order, e.g. [[0, 'asc']]. Automatically shifted when selectable or expandable columns are prepended.",
+                'description' => "Initial sort order by index ([[0, 'asc']]) or column data/name key ([['name', 'asc']]). Automatically shifted when bulk selection or expand columns are prepended.",
             ],
             [
                 'name' => 'pageLength',
@@ -47,64 +41,34 @@ return [
                 'description' => 'Default number of rows displayed per page.',
             ],
             [
-                'name' => 'lengthMenu',
-                'type' => 'array',
-                'default' => '[10, 25, 50, 100]',
-                'description' => 'Page-size choices shown in the length dropdown.',
-            ],
-            [
-                'name' => 'searching',
-                'type' => 'bool',
-                'default' => 'true',
-                'description' => 'Shows or hides the global search input.',
-            ],
-            [
-                'name' => 'ordering',
-                'type' => 'bool',
-                'default' => 'true',
-                'description' => 'Enables or disables column header sorting.',
-            ],
-            [
-                'name' => 'paging',
-                'type' => 'bool',
-                'default' => 'true',
-                'description' => 'Enables or disables pagination controls.',
-            ],
-            [
-                'name' => 'info',
-                'type' => 'bool',
-                'default' => 'true',
-                'description' => 'Shows or hides the "Showing X–Y of Z" summary text.',
-            ],
-            [
                 'name' => 'stateSave',
                 'type' => 'bool',
                 'default' => 'false',
                 'description' => 'Persists pagination, search, sorting, and column visibility in localStorage.',
             ],
             [
-                'name' => 'searchPlaceholder',
+                'name' => 'rowKey',
                 'type' => 'string',
-                'default' => "'Search...'",
-                'description' => 'Placeholder text inside the global search input.',
+                'default' => "'id'",
+                'description' => 'JSON row key (or data-row-id attribute on <tr>) used to track selected row IDs.',
+            ],
+            [
+                'name' => 'columnControl',
+                'type' => "'top'|'bottom'|bool|null",
+                'default' => 'null',
+                'description' => "Enables the ColumnControl per-column search row globally and sets its position ('top' in <thead> or 'bottom' in <tfoot>; true = 'top'). Also activates automatically at 'top' if any <x-lazy::datatable.column> sets control.",
             ],
             [
                 'name' => 'density',
                 'type' => "'compact'|'default'|'relaxed'",
                 'default' => "'default'",
-                'description' => 'Controls row and toolbar padding density.',
+                'description' => 'Controls row, header, and footer padding density.',
             ],
             [
                 'name' => 'border',
                 'type' => "'horizontal'|'dashed'|'full'|'none'",
                 'default' => "'horizontal'",
                 'description' => 'Controls row divider and cell grid border styling.',
-            ],
-            [
-                'name' => 'bordered',
-                'type' => 'bool',
-                'default' => 'false',
-                'description' => 'Shorthand alias for border="full".',
             ],
             [
                 'name' => 'striped',
@@ -119,190 +83,251 @@ return [
                 'description' => 'Highlights rows on pointer hover.',
             ],
             [
-                'name' => 'selectable',
-                'type' => 'bool',
-                'default' => 'false',
-                'description' => 'Prepends selection checkboxes, a select-all header checkbox, and the animated bulk actions bar.',
-            ],
-            [
-                'name' => 'rowKey',
-                'type' => 'string',
-                'default' => "'id'",
-                'description' => 'JSON row key (or data-row-id attribute on <tr>) used to track selected row IDs.',
-            ],
-            [
-                'name' => 'deleteUrl',
-                'type' => 'string|null',
-                'default' => 'null',
-                'description' => 'Endpoint URL for declarative DELETE requests via data-dt-delete="{id}" (with optional data-dt-confirm) or data-dt-bulk-action="delete".',
-            ],
-            [
-                'name' => 'bulkActions',
-                'type' => 'array',
-                'default' => '[]',
-                'description' => "Bulk action buttons rendered when rows are selected, e.g. [['label' => 'Delete', 'action' => 'delete', 'variant' => 'danger']].",
-            ],
-            [
-                'name' => 'filterMode',
-                'type' => "'popover'|'collapse'",
-                'default' => "'popover'",
-                'description' => 'Presentation for <x-slot:filters>: a floating popover menu or a collapsible panel below the toolbar.',
-            ],
-            [
-                'name' => 'filterTitle',
-                'type' => 'string',
-                'default' => "'Filters'",
-                'description' => 'Header title displayed inside the filter popover.',
-            ],
-            [
-                'name' => 'filterWidth',
-                'type' => 'string',
-                'default' => "'w-80 max-w-[calc(100vw-2rem)]'",
-                'description' => 'Tailwind width classes applied to the filter popover panel.',
-            ],
-            [
-                'name' => 'columnToggle',
-                'type' => 'bool',
-                'default' => 'false',
-                'description' => 'Adds a Columns popover button to toggle individual column visibility (respects hideable: false / data-hideable="false").',
-            ],
-            [
-                'name' => 'columnSearch',
-                'type' => 'bool',
-                'default' => 'false',
-                'description' => 'Adds a per-column search row with type-aware operators (string, number, date, datetime) via searchType or data-search-type on <th>.',
-            ],
-            [
-                'name' => 'columnSearchPosition',
-                'type' => "'top'|'bottom'",
-                'default' => "'top'",
-                'description' => 'Places the per-column search row below column headers (top) or in the table footer (bottom).',
-            ],
-            [
-                'name' => 'columnControl',
-                'type' => 'bool',
-                'default' => 'false',
-                'description' => 'Alias for columnSearch matching the DataTables ColumnControl search protocol.',
-            ],
-            [
-                'name' => 'expandable',
-                'type' => 'bool',
-                'default' => 'false',
-                'description' => 'Prepends an expand chevron column to toggle animated child detail rows.',
-            ],
-            [
-                'name' => 'expandMode',
-                'type' => "'multi'|'single'",
-                'default' => "'multi'",
-                'description' => 'Allows multiple child rows open at once (multi) or auto-closes sibling rows like an accordion (single).',
-            ],
-            [
                 'name' => 'config',
                 'type' => 'array',
                 'default' => '[]',
-                'description' => 'Extra raw DataTables options merged into the final configuration (such as emptyText, zeroRecordsText, pagingType, or language).',
+                'description' => 'Extra raw DataTables options merged into the final configuration (such as emptyText, zeroRecordsText, or language).',
+            ],
+        ],
+        '<x-lazy::datatable.column>' => [
+            [
+                'name' => 'data',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'JSON property key for this column. Omit (null) for pure action columns whose slot interpolates {row.*}.',
+            ],
+            [
+                'name' => 'name',
+                'type' => 'string|null',
+                'default' => 'data',
+                'description' => 'Optional SQL/Yajra column name (defaults to data). Only needed when querying joined aliases such as departments.name.',
+            ],
+            [
+                'name' => 'label',
+                'type' => 'string|null',
+                'default' => 'Str::headline(data)',
+                'description' => 'Column header text. Automatically derived from data when omitted.',
+            ],
+            [
+                'name' => 'align',
+                'type' => "'start'|'center'|'end'|null",
+                'default' => 'null',
+                'description' => 'Aligns both header and body cells for this column.',
+            ],
+            [
+                'name' => 'orderable',
+                'type' => 'bool',
+                'default' => 'true',
+                'description' => 'Enables or disables sorting on this column.',
+            ],
+            [
+                'name' => 'searchable',
+                'type' => 'bool',
+                'default' => 'true',
+                'description' => 'Includes or excludes this column from global search and ColumnControl.',
+            ],
+            [
+                'name' => 'control',
+                'type' => "bool|'string'|'number'|'date'|'datetime'|null",
+                'default' => 'null',
+                'description' => 'Controls per-column search for this column: true/type enables it, false disables it, null inherits root columnControl.',
+            ],
+            [
+                'name' => 'hideable',
+                'type' => 'bool',
+                'default' => 'true',
+                'description' => 'Set false to lock this column out of the Columns visibility toggle menu.',
+            ],
+            [
+                'name' => 'visible',
+                'type' => 'bool',
+                'default' => 'true',
+                'description' => 'Initial column visibility state.',
+            ],
+            [
+                'name' => 'width',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Optional CSS width passed to DataTables (e.g., "120px").',
+            ],
+        ],
+        '<x-lazy::datatable.search>' => [
+            [
+                'name' => 'placeholder',
+                'type' => 'string',
+                'default' => "'Search...'",
+                'description' => 'Placeholder text inside the global search input.',
+            ],
+            [
+                'name' => 'for',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Target DataTable ID when placed outside <x-lazy::datatable>.',
+            ],
+        ],
+        '<x-lazy::datatable.filters>' => [
+            [
+                'name' => 'mode',
+                'type' => "'popover'|'collapse'",
+                'default' => "'popover'",
+                'description' => 'Renders filters inside a floating popover or a collapsible bar docked below the table header.',
+            ],
+            [
+                'name' => 'title',
+                'type' => 'string',
+                'default' => "'Filters'",
+                'description' => 'Header title shown inside the filter popover.',
+            ],
+            [
+                'name' => 'width',
+                'type' => 'string',
+                'default' => "'w-80 max-w-[calc(100vw-2rem)]'",
+                'description' => 'Tailwind width classes for the filter popover panel.',
+            ],
+            [
+                'name' => 'label',
+                'type' => 'string',
+                'default' => "'Filter'",
+                'description' => 'Trigger button label.',
+            ],
+            [
+                'name' => 'for',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Target DataTable ID when placed outside <x-lazy::datatable>.',
+            ],
+        ],
+        '<x-lazy::datatable.column-toggle>' => [
+            [
+                'name' => 'label',
+                'type' => 'string',
+                'default' => "'Columns'",
+                'description' => 'Trigger button label.',
+            ],
+            [
+                'name' => 'title',
+                'type' => 'string',
+                'default' => "'Columns'",
+                'description' => 'Popover header title.',
+            ],
+            [
+                'name' => 'for',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Target DataTable ID when placed outside <x-lazy::datatable>.',
+            ],
+        ],
+        '<x-lazy::datatable.length>' => [
+            [
+                'name' => 'menu',
+                'type' => 'array',
+                'default' => '[10, 25, 50, 100]',
+                'description' => 'Page-size choices rendered in the select dropdown.',
+            ],
+            [
+                'name' => 'for',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Target DataTable ID when placed outside <x-lazy::datatable>.',
+            ],
+        ],
+        '<x-lazy::datatable.info>' => [
+            [
+                'name' => 'for',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Target DataTable ID when placed outside <x-lazy::datatable>.',
+            ],
+        ],
+        '<x-lazy::datatable.pagination>' => [
+            [
+                'name' => 'for',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Target DataTable ID when placed outside <x-lazy::datatable>.',
+            ],
+        ],
+        '<x-lazy::datatable.expand>' => [
+            [
+                'name' => 'mode',
+                'type' => "'multi'|'single'",
+                'default' => "'multi'",
+                'description' => 'Allows multiple child rows open at once (multi) or auto-closes sibling rows like an accordion (single). Leave slot empty for auto-grid.',
             ],
         ],
     ],
     'slots' => [
         [
-            'name' => 'default',
-            'description' => 'Optional <thead> (auto-generated from :columns when omitted), <tbody> for client-side HTML tables, and <x-lazy::datatable.render name="..."> Blade cell templates with {field}, {nested.field}, and {value} placeholders.',
+            'name' => 'header',
+            'description' => 'Optional top toolbar area. Not rendered when omitted. Place <x-lazy::datatable.search>, <x-lazy::datatable.filters>, <x-lazy::datatable.column-toggle>, or standard buttons freely inside.',
         ],
         [
-            'name' => 'filters',
-            'description' => 'Form inputs rendered inside the Filter popover or collapsible filter bar. Changes automatically reload Ajax tables with filters[name] query params and update the active filter badge.',
-        ],
-        [
-            'name' => 'toolbar',
-            'description' => 'Additional buttons or controls rendered in the top-right toolbar alongside Filter and Columns.',
+            'name' => 'columns',
+            'description' => 'Declares table columns via <x-lazy::datatable.column>. Any column with inner slot content automatically renders that Blade template using {row.*}, :row.* (for Laravel route() helpers), and {value} placeholders.',
         ],
         [
             'name' => 'bulk',
-            'description' => 'Custom buttons or markup rendered inside the floating bulk actions bar alongside :bulk-actions.',
+            'description' => 'Action buttons shown inside the floating bulk bar when rows are selected. Presence of this slot automatically enables row selection checkboxes. Use data-dt-delete="{bulk.ids}" data-dt-url="..." for zero-JS bulk delete.',
         ],
         [
-            'name' => 'expand',
-            'description' => 'Template markup for expandable child rows supporting automatically HTML-escaped {field} and {nested.field} placeholders.',
+            'name' => 'footer',
+            'description' => 'Optional bottom area. Not rendered when omitted. Place <x-lazy::datatable.length>, <x-lazy::datatable.info>, and <x-lazy::datatable.pagination> freely inside.',
+        ],
+        [
+            'name' => 'default',
+            'description' => 'Accepts <x-lazy::datatable.expand> and/or standard <thead> + <tbody> markup for client-side HTML tables.',
         ],
     ],
     'events' => [
         [
             'name' => 'lazy:datatable:ready',
             'detail' => '{ instance, table }',
-            'description' => 'Dispatched on the .lazy-datatable wrapper once DataTables initialization and toolbar wiring complete.',
+            'description' => 'Dispatched on the .lazy-datatable wrapper once DataTables initialization and control wiring complete.',
         ],
         [
             'name' => 'lazy:datatable:bulk',
             'detail' => '{ action, ids, instance, table }',
-            'description' => 'Dispatched on the .lazy-datatable wrapper whenever a bulk action button is clicked.',
+            'description' => 'Dispatched when a [data-dt-bulk-action] button is clicked.',
         ],
         [
             'name' => 'lazy:datatable:expand',
-            'detail' => '{ shown, row, data, tr, container, instance }',
+            'detail' => '{ shown, row, tr, data, table }',
             'description' => 'Dispatched on the .lazy-datatable wrapper whenever an expandable child row is opened or collapsed.',
         ],
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyDataTable)',
-        'description' => 'Resolve the table instance with LazyDataTable.get(id) to register cell/expand/bulk handlers, reload Ajax data, subscribe to events via .on(), or access the native DataTables v2 instance via .dt.',
+        'description' => 'Optional escape hatch for custom JS cell renderers, custom non-delete bulk actions, or direct DataTables v2 API access via LazyDataTable.get(id).',
         'methods' => [
-            ['name' => 'LazyDataTable.get', 'signature' => '(idOrEl): DataTableComponent|null', 'description' => 'Returns the DataTableComponent instance for the table ID or wrapper element (safe to call before or after mount).'],
-            ['name' => 'LazyDataTable.init', 'signature' => '(): void', 'description' => 'Initializes all unmounted table[data-lazy-datatable] elements in the document.'],
-            ['name' => 'table.dt', 'signature' => 'DataTable|null', 'description' => 'Accesses the underlying native DataTables v2 API instance (e.g., table.dt.search("...").draw()).'],
-            ['name' => 'table.reload', 'signature' => '(resetPaging = false): void', 'description' => 'Reloads Ajax data while optionally keeping the current pagination page.'],
-            ['name' => 'table.getSelectedIds', 'signature' => '(): string[]', 'description' => 'Returns an array of currently selected row IDs.'],
-            ['name' => 'table.clearSelection', 'signature' => '(): void', 'description' => 'Clears all selected row IDs and collapses the bulk actions bar.'],
-            ['name' => 'table.onBulk', 'signature' => '(handlerOrMap): this', 'description' => 'Registers per-action handlers ({ activate, delete }) or a catch-all callback receiving (ids, { action, dt, table, clearSelection, reload }).'],
-            ['name' => 'table.render', 'signature' => '(mapOrCol, fn?): this', 'description' => 'Registers custom JS cell renderers (data, type, row, meta) => string keyed by column name or data field.'],
+            ['name' => 'LazyDataTable.get', 'signature' => '(idOrEl): DataTableComponent | null', 'description' => 'Resolves the DataTable wrapper instance (safe before or after mount).'],
+            ['name' => 'table.dt', 'signature' => 'DataTables.Api | null', 'description' => 'Underlying native DataTables v2 API instance.'],
+            ['name' => 'table.reload', 'signature' => '(resetPaging = false): void', 'description' => 'Reloads Ajax data while optionally keeping the current page.'],
+            ['name' => 'table.getSelectedIds', 'signature' => '(): string[]', 'description' => 'Returns the array of currently selected row IDs.'],
+            ['name' => 'table.clearSelection', 'signature' => '(): void', 'description' => 'Clears all selected rows and hides the bulk actions bar.'],
+            ['name' => 'table.render', 'signature' => '(mapOrColumn, fn?): this', 'description' => 'Registers JS column renderers before mount.'],
+            ['name' => 'table.onBulk', 'signature' => '(handlerOrMap): this', 'description' => 'Registers custom bulk action handlers for [data-dt-bulk-action].'],
             ['name' => 'table.onExpand', 'signature' => '(renderer): this', 'description' => 'Registers a custom expandable row renderer (data, row, tr) => htmlString | Node.'],
             ['name' => 'table.setExpandMode', 'signature' => "('multi'|'single'): this", 'description' => 'Switches expandable row behavior between multi-open and accordion single-open at runtime.'],
-            ['name' => 'table.setColumnSearchPosition', 'signature' => "('top'|'bottom'): this", 'description' => 'Moves the per-column search row between <thead> (top) and <tfoot> (bottom) at runtime.'],
-            ['name' => 'table.on', 'signature' => '(event, handler): () => void', 'description' => 'Subscribes to ready, expand, or bulk events. Returns an unsubscribe function.'],
+            ['name' => 'table.setColumnControlPosition', 'signature' => "('top'|'bottom'): this", 'description' => 'Moves the ColumnControl row between <thead> and <tfoot> at runtime.'],
+            ['name' => 'LazyDataTable.init', 'signature' => '(): void', 'description' => 'Scans and initializes unmounted table[data-lazy-datatable] elements.'],
         ],
-        'example' => <<<'JS'
-const table = LazyDataTable.get('users-table');
-
-if (table) {
-    // Register custom cell renderers while keeping controller JSON clean
-    table.render({
-        salary: (data, type) => (type === 'display' ? `$${Number(data).toLocaleString()}` : data),
-    });
-
-    // Handle bulk actions with built-in helpers
-    table.onBulk({
-        delete: async (ids, { clearSelection, reload }) => {
-            if (!await LazyAlert.danger({ title: `Delete ${ids.length} users?` })) return;
-            clearSelection();
-            reload();
-        },
-    });
-
-    // Subscribe to lifecycle events
-    table.on('ready', ({ instance }) => console.log('DataTable ready:', instance));
-
-    // Reload Ajax data or access native DataTables v2 API
-    table.reload();
-    table.dt?.search('engineer').draw();
-}
-JS,
     ],
     'notes' => [
         [
-            'title' => 'Laravel SSR & Yajra ColumnControl Protocol',
-            'body' => 'Server-side routes should return standard DataTables JSON ({ draw, recordsTotal, recordsFiltered, data }). Inputs inside <x-slot:filters> are automatically appended as filters[name] query parameters, and per-column search rules send columns[i][columnControl][search] ({ value, logic, type }), matching yajra/laravel-datatables-oracle.',
+            'title' => 'Placeholder & Unified Delete Contract',
+            'body' => 'Inside <x-lazy::datatable.column> and <x-lazy::datatable.expand>, {row.field} reads from the JSON row returned by :src (HTML-escaped including quotes), :row.field (and URL-encoded %3Arow.field) is the URL-safe alias for Laravel named routes such as route(\'users.show\', \':row.id\'), and {value} reads the current cell value. Inside <x-slot:bulk>, {bulk.ids} and {bulk.count} reference the selected rows. Both data-dt-delete="{row.id}" and data-dt-delete="{bulk.ids}" send DELETE { "ids": [...] } to data-dt-url with CSRF and LazyAlert/LazyToast.',
         ],
         [
-            'title' => 'Expandable Row Content Resolution',
-            'body' => 'When expandable is enabled, child row content resolves in order: (1) LazyDataTable.get(id).onExpand(fn), (2) <x-slot:expand> with auto-escaped {field} / {nested.field} placeholders, (3) static data-expand="..." on <tr>, or (4) an automatic responsive key-value grid for JSON objects.',
+            'title' => 'External Controls via for="table-id"',
+            'body' => 'Every control sub-component (search, filters, column-toggle, length, info, pagination) can live inside <x-slot:header>/<x-slot:footer> OR anywhere outside <x-lazy::datatable> by setting for="table-id".',
+        ],
+        [
+            'title' => 'Laravel SSR & Yajra ColumnControl Protocol',
+            'body' => 'Keep controllers pure JSON using DataTables::eloquent($query)->toJson(). Inputs inside <x-lazy::datatable.filters> are sent as filters[name], and ColumnControl rules follow DataTables columns[i][columnControl][search] ({ value, logic, type }), supported natively by yajra/laravel-datatables-oracle.',
         ],
         [
             'title' => 'Zero jQuery & wire:navigate Safe',
             'body' => 'Built on standalone datatables.net v2 with no jQuery dependency. Active DataTables instances are destroyed via LazyUI.onNavigate before Livewire navigation and re-initialized on livewire:navigated.',
-        ],
-        [
-            'title' => 'Vite Vendor Chunking',
-            'body' => 'Group datatables.net into a dedicated vendor-datatables chunk in vite.config.js so table runtime code is cached separately from core LazyUI scripts.',
         ],
     ],
 ];

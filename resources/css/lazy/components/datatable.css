@@ -10,19 +10,9 @@
     font-size: 0.875rem;
 }
 
-/* Top & Bottom Layout Rows (4px grid: 16px 20px) */
-.lazy-datatable .dt-layout-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 1rem 1.25rem;
-}
-
-.lazy-datatable .dt-layout-row:last-child {
-    border-top: 1px solid color-mix(in srgb, var(--color-subtle) 50%, transparent);
-    padding: 0.75rem 1.25rem;
+/* Top & Bottom Layout Rows */
+.lazy-datatable .dt-layout-row:not(.dt-layout-table) {
+    display: none;
 }
 
 .lazy-datatable .dt-layout-row.dt-layout-table {
@@ -46,140 +36,15 @@
     width: 100%;
 }
 
-/* Search & Length Controls (h-8 = 32px, quiet hairline) */
-.lazy-datatable .dt-search,
-.lazy-datatable .dt-length {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-    max-width: 100%;
-    font-size: 0.75rem;
-    color: var(--color-muted);
-}
-
-.lazy-datatable .dt-search::before {
-    content: "";
-    position: absolute;
-    left: 0.625rem;
-    top: 50%;
-    width: 0.875rem;
-    height: 0.875rem;
-    transform: translateY(-50%);
-    background-color: var(--color-muted);
-    pointer-events: none;
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-width='1.75'%3E%3Ccircle cx='11.5' cy='11.5' r='8.5'/%3E%3Cpath d='M18.5 18.5 22 22'/%3E%3C/g%3E%3C/svg%3E");
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-linecap='round' stroke-width='1.75'%3E%3Ccircle cx='11.5' cy='11.5' r='8.5'/%3E%3Cpath d='M18.5 18.5 22 22'/%3E%3C/g%3E%3C/svg%3E");
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    -webkit-mask-size: contain;
-}
-
-.lazy-datatable .dt-input {
-    height: 2rem;
-    border-radius: 0.5rem;
-    padding: 0 0.625rem;
-    font-size: 0.75rem;
-    color: var(--text-primary);
-    background-color: light-dark(var(--bg-card), color-mix(in oklab, var(--bg-elevated) 60%, transparent));
-    box-shadow:
-        var(--control-shadow),
-        0 0 0 1px light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.06));
-    outline: none;
-    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-}
-
-html[theme-style="border"] .lazy-datatable .dt-input {
-    background-color: light-dark(var(--bg-card), color-mix(in oklab, var(--bg-canvas) 50%, transparent));
-    box-shadow: none;
-}
-
-html[theme-style="flat"] .lazy-datatable .dt-input {
-    background-color: color-mix(in oklab, var(--bg-elevated) 75%, transparent);
-    box-shadow: none;
-}
-
-.lazy-datatable .dt-search .dt-input {
-    width: 100%;
-    min-width: 13rem;
-    padding-left: 2rem;
-}
-
-@media (max-width: 639px) {
-    .lazy-datatable .dt-layout-cell.dt-layout-end {
-        width: 100%;
-    }
-
-    .lazy-datatable .dt-search {
-        flex: 1 1 100%;
-        width: 100%;
-    }
-
-    .lazy-datatable .dt-search .dt-input {
-        min-width: 0;
-    }
-}
-
-.lazy-datatable .dt-search .dt-input::-webkit-search-cancel-button,
-.lazy-datatable .dt-search .dt-input::-webkit-search-decoration {
+/* Declarative Search & Length Controls */
+.lazy-dt-search input::-webkit-search-cancel-button,
+.lazy-dt-search input::-webkit-search-decoration {
     -webkit-appearance: none;
     appearance: none;
 }
 
-.lazy-datatable .dt-length {
-    position: relative;
-    gap: 0;
-}
-
-.lazy-datatable .dt-length label:empty {
-    display: none;
-}
-
-.lazy-datatable .dt-length::after {
-    content: "";
-    position: absolute;
-    right: 0.625rem;
-    top: 50%;
-    width: 0.875rem;
-    height: 0.875rem;
-    transform: translateY(-50%);
-    background-color: var(--text-muted);
-    pointer-events: none;
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    -webkit-mask-size: contain;
-}
-
-.lazy-datatable .dt-length .dt-input {
-    appearance: none;
-    -webkit-appearance: none;
-    cursor: pointer;
-    min-width: 4rem;
-    padding-left: 0.75rem;
-    padding-right: 1.875rem;
-    line-height: 2rem;
-    font-variant-numeric: tabular-nums;
-}
-
-.lazy-datatable .dt-length .dt-input option {
-    background-color: var(--bg-card);
-    color: var(--text-primary);
-}
-
-.lazy-datatable .dt-input::placeholder {
-    color: var(--text-muted);
-}
-
-.lazy-datatable .dt-input:focus {
+.lazy-dt-search input:focus,
+.lazy-dt-length select:focus {
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-primary) 10%, transparent);
 }
@@ -389,12 +254,10 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
     vertical-align: middle;
 }
 
-/* Density: compact | default | relaxed (4px grid, aligned px across toolbar/thead/tbody) */
-.lazy-datatable[data-density="compact"] .dt-layout-row {
+/* Density: compact | default | relaxed (4px grid, aligned px across header/footer/thead/tbody) */
+.lazy-datatable[data-density="compact"] .lazy-dt-header,
+.lazy-datatable[data-density="compact"] .lazy-dt-footer {
     padding: 0.75rem 1rem;
-}
-.lazy-datatable[data-density="compact"] .dt-layout-row.dt-layout-table {
-    padding: 0;
 }
 .lazy-datatable[data-density="compact"] table.dataTable thead th {
     padding: 0.75rem 1rem;
@@ -403,11 +266,9 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
     padding: 0.375rem 1rem;
 }
 
-.lazy-datatable[data-density="relaxed"] .dt-layout-row {
+.lazy-datatable[data-density="relaxed"] .lazy-dt-header,
+.lazy-datatable[data-density="relaxed"] .lazy-dt-footer {
     padding: 1.25rem 1.5rem;
-}
-.lazy-datatable[data-density="relaxed"] .dt-layout-row.dt-layout-table {
-    padding: 0;
 }
 .lazy-datatable[data-density="relaxed"] table.dataTable thead th {
     padding: 1rem 1.5rem;
@@ -428,20 +289,20 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
     background-color: transparent;
 }
 
-/* Info & Pagination (4px grid, quiet pills) */
-.lazy-datatable .dt-info {
+/* Info & Pagination (works both inside and outside .lazy-datatable via for="table-id") */
+.dt-info {
     font-size: 0.75rem;
     color: var(--color-muted);
     font-variant-numeric: tabular-nums;
 }
 
-.lazy-datatable .dt-paging nav {
+.dt-paging {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
 }
 
-.lazy-datatable .dt-paging .dt-paging-button {
+.dt-paging .dt-paging-button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -459,18 +320,18 @@ html[theme-style="flat"] .lazy-datatable .dt-input {
     transition: background-color 140ms ease, color 140ms ease;
 }
 
-.lazy-datatable .dt-paging .dt-paging-button:hover:not(.disabled):not(.current) {
+.dt-paging .dt-paging-button:hover:not(.disabled):not(.current) {
     background-color: var(--color-elevated);
     color: var(--color-primary);
 }
 
-.lazy-datatable .dt-paging .dt-paging-button.current {
+.dt-paging .dt-paging-button.current {
     background-color: var(--color-elevated);
     color: var(--color-primary);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-subtle) 85%, transparent);
 }
 
-.lazy-datatable .dt-paging .dt-paging-button.disabled {
+.dt-paging .dt-paging-button.disabled {
     opacity: 0.35;
     cursor: not-allowed;
 }
