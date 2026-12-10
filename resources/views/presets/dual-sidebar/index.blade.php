@@ -13,7 +13,7 @@
 @endsection
 
 @section('content')
-    <div class="space-y-6">
+    <x-lazy::layout.container size="wide" class="space-y-6">
         {{-- Page Header --}}
         <div>
             <h1 class="text-xl font-semibold tracking-tight text-primary">Dual Sidebar</h1>
@@ -67,5 +67,5 @@
                 </div>
             </div>
         </section>
-    </div>
+    </x-lazy::layout.container>
 @endsection
