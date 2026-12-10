@@ -3,15 +3,16 @@
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::time-picker
         name="start_time"
-        label="Start Time (Outline)"
+        label="Start Time"
         value="09:00"
     />
 
     <x-lazy::time-picker
         name="end_time"
-        label="End Time (Filled)"
+        label="End Time"
         variant="filled"
         placeholder="Select end time..."
+        hint="Filled variant without outer border."
     />
 </div>
 BLADE;
@@ -91,21 +92,22 @@ BLADE;
 <div class="mb-10 space-y-8">
     <x-docs.preview
         title="Usage & Variants"
-        description="Standard 24-hour time picker supporting outline and filled variants plus a clearable button."
+        description="Standard 24-hour time picker with clearable support and optional filled variant."
         :code="$usageCode"
     >
         <div class="grid gap-4 md:grid-cols-2">
             <x-lazy::time-picker
                 name="start_time"
-                label="Jam Mulai (Outline)"
+                label="Jam Mulai"
                 value="09:00"
             />
 
             <x-lazy::time-picker
                 name="end_time"
-                label="Jam Selesai (Filled)"
+                label="Jam Selesai"
                 variant="filled"
                 placeholder="Pilih jam selesai..."
+                hint="Varian filled tanpa border luar."
             />
         </div>
     </x-docs.preview>

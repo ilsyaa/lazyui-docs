@@ -3,15 +3,16 @@
 <div class="grid gap-4 md:grid-cols-2">
     <x-lazy::color-picker
         name="brand_color"
-        label="Primary Color (Outline)"
+        label="Primary Color"
         value="#3B82F6"
     />
 
     <x-lazy::color-picker
         name="accent_color"
-        label="Accent Color (Filled)"
+        label="Accent Color"
         variant="filled"
         placeholder="Pick an accent color..."
+        hint="Filled variant without outer border."
     />
 </div>
 BLADE;
@@ -77,15 +78,16 @@ BLADE;
         <div class="grid gap-4 md:grid-cols-2">
             <x-lazy::color-picker
                 name="brand_color"
-                label="Primary Color (Outline)"
+                label="Primary Color"
                 value="#3B82F6"
             />
 
             <x-lazy::color-picker
                 name="accent_color"
-                label="Accent Color (Filled)"
+                label="Accent Color"
                 variant="filled"
                 placeholder="Pick an accent color..."
+                hint="Filled variant without outer border."
             />
         </div>
     </x-docs.preview>
