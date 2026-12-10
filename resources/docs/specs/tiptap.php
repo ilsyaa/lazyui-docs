@@ -75,6 +75,12 @@ return [
                 'description' => 'Tool keys to remove from the selected preset or allowlist.',
             ],
             [
+                'name' => 'codeLanguages',
+                'type' => 'array|null',
+                'default' => 'null',
+                'description' => "Plain list of language slugs (['php', 'go', 'rust']) for the Code Block suggestion pill. Defaults to 15 common languages (users can also type any custom language).",
+            ],
+            [
                 'name' => 'toolbar',
                 'type' => 'bool',
                 'default' => 'true',

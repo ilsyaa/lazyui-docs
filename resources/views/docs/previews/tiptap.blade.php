@@ -65,6 +65,16 @@ BLADE;
                 </div>
                 <pre data-tiptap-demo-output class="max-h-48 overflow-auto rounded-xl border border-subtle bg-elevated/50 p-3 font-mono text-xs leading-relaxed text-secondary whitespace-pre-wrap break-all"></pre>
             </div>
+
+            <div class="space-y-2 border-t border-subtle/80 pt-4">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-secondary">Live Preview</span>
+                    <span class="text-[11px] text-muted">Rendered HTML output</span>
+                </div>
+                <div class="lazy-tiptap-content rounded-xl border border-subtle bg-card p-5">
+                    <div data-tiptap-demo-preview class="ProseMirror min-h-0! p-0!"></div>
+                </div>
+            </div>
         </div>
     </x-docs.preview>
 </div>
@@ -73,9 +83,18 @@ BLADE;
     (() => {
         const syncOutput = () => {
             const output = document.querySelector('[data-tiptap-demo-output]');
+            const preview = document.querySelector('[data-tiptap-demo-preview]');
             const input = document.getElementById('docs-tiptap-demo-input');
-            if (!output || !input) return;
-            output.textContent = input.value || '(empty)';
+            if (!input) return;
+
+            const html = input.value || '';
+            if (output) {
+                output.textContent = html || '(empty)';
+            }
+            if (preview) {
+                preview.innerHTML = html || '<p class="text-xs text-muted italic">(empty)</p>';
+                window.highlightDocsCode?.();
+            }
         };
 
         document.addEventListener('input', (e) => {

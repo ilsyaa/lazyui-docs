@@ -53,13 +53,14 @@ function resolveLang(codeEl) {
 }
 
 async function highlightDocsCode() {
-    const blocks = document.querySelectorAll('[data-docs-code-wrap] pre > code, .lazy-prose pre > code');
+    const blocks = document.querySelectorAll('[data-docs-code-wrap] pre > code, .lazy-prose pre > code, [data-tiptap-demo-preview] pre > code');
     if (blocks.length === 0) return;
 
     const highlighter = await getHighlighter();
 
     blocks.forEach((codeEl) => {
         if (codeEl.dataset.shikiDone === 'true') return;
+        if (codeEl.closest('[data-tiptap-demo-preview]') && !/language-[a-z0-9_-]+/i.test(codeEl.className)) return;
 
         const lang = resolveLang(codeEl);
         const raw = codeEl.textContent || '';
