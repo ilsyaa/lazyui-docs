@@ -2,9 +2,9 @@
 
 return [
     'file_notes' => [
-        'resources/js/lazy/components/tiptap.js' => 'Tiptap v3 rich text editor runtime with PHP-driven extension loading, inline image upload/URL block, find & replace, fullscreen mode, and wire:navigate cleanup.',
-        'resources/css/lazy/components/tiptap.css' => 'Simple Editor toolbar, floating dropdown menus, prose typography, table controls, and inline image upload block styles.',
-        'LazyUI\\Support\\Tiptap' => 'PHP helper providing ALL_TOOLS, PRESETS (minimal, standard, full), resolveTools(), and allowlist-based server-side HTML sanitization.',
+        'resources/js/lazy/components/tiptap.js' => 'Tiptap v3 rich text editor runtime with PHP-driven extension loading, inline image upload/URL block, floating bottom AI dock with inline ProseMirror diff, find & replace, fullscreen mode, and wire:navigate cleanup.',
+        'resources/css/lazy/components/tiptap.css' => 'Simple Editor toolbar, floating dropdown menus, bottom AI dock & inline diff decorations, prose typography, table controls, and inline image upload block styles.',
+        'LazyUI\\Support\\Tiptap' => 'PHP helper providing ALL_TOOLS, PRESETS (minimal, standard, full), resolveTools(), aiSystemPrompt(), and allowlist-based server-side HTML sanitization.',
     ],
     'props' => [
         '<x-lazy::tiptap>' => [
@@ -60,7 +60,7 @@ return [
                 'name' => 'preset',
                 'type' => "'minimal'|'standard'|'full'",
                 'default' => "'standard'",
-                'description' => 'Built-in PHP tool preset: minimal (9 tools), standard (21 tools, omits table/horizontalRule/clearFormat), or full (all 24 tools).',
+                'description' => 'Built-in PHP tool preset: minimal (9 tools), standard (22 tools, omits table/horizontalRule/clearFormat; ai appears when aiUrl is set), or full (all 25 tools).',
             ],
             [
                 'name' => 'tools',
@@ -109,6 +109,18 @@ return [
                 'type' => 'string',
                 'default' => "'image'",
                 'description' => 'Multipart FormData field name sent to uploadUrl.',
+            ],
+            [
+                'name' => 'aiUrl',
+                'type' => 'string|null',
+                'default' => 'null',
+                'description' => 'Backend POST JSON endpoint for the floating bottom AI dock ({ prompt, scope, content, tools } -> { html } or { text }). Enabling aiUrl shows the floating bottom AI prompt bar with inline diff review.',
+            ],
+            [
+                'name' => 'aiActions',
+                'type' => 'array|null',
+                'default' => 'null',
+                'description' => "Custom quick-action items shown above the AI prompt bar on focus. Defaults to ['Proofread', 'Improve writing', 'Make shorter', 'Make longer', 'Summarize'].",
             ],
             [
                 'name' => 'container',
@@ -187,6 +199,11 @@ return [
             'detail' => 'Event (bubbles: true)',
             'description' => 'Dispatched alongside input whenever editor HTML changes, with temporary image upload placeholders stripped.',
         ],
+        [
+            'name' => 'lazy-tiptap-ai (on #<id>)',
+            'detail' => '{ id, prompt, scope, content, tools, signal, resolve, reject }',
+            'description' => "Dispatched when the 'ai' tool is explicitly enabled in :tools without an aiUrl prop, allowing custom JS or Livewire AI integrations.",
+        ],
     ],
     'js_api' => [
         'title' => 'JavaScript API (window.LazyTiptap)',
@@ -223,6 +240,10 @@ JS,
         [
             'title' => 'Server-Side Sanitization (Tiptap::sanitize)',
             'body' => 'Never store unsanitized browser HTML. Call LazyUI\\Support\\Tiptap::sanitize($request->input("content"), preset: "standard", tools: ..., exclude: ...) with the same tool allowlist used in Blade. It strips <script>, <iframe>, <svg>, on* attributes, and unsafe URLs while keeping only tags permitted by the enabled tools.',
+        ],
+        [
+            'title' => 'AI Assistant Dock, Inline Diff & Tiptap::aiSystemPrompt()',
+            'body' => 'Set ai-url="/your-ai-endpoint" to display the floating bottom AI prompt bar with upward quick actions, AbortController stop button, and inline ProseMirror word/block diff review (Reject / Accept). Scope is detected automatically: "selection" when text is highlighted, "document" when editing an existing document without selection, or "insert" when empty. On your Laravel backend (e.g. laravel/ai agent()), pass LazyUI\\Support\\Tiptap::aiSystemPrompt($tools) as instructions and sanitize output with Tiptap::sanitize($response->text, tools: $tools).',
         ],
         [
             'title' => 'Image Upload Backend Contract',

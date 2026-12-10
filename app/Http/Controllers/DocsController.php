@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use LazyUI\Support\Tiptap;
 use Yajra\DataTables\Facades\DataTables;
 
 class DocsController extends Controller
@@ -154,6 +155,65 @@ class DocsController extends Controller
 
         return response()->json([
             'url' => '/storage/'.ltrim($path, '/'),
+        ]);
+    }
+
+    /**
+     * Demo AI Assistant endpoint for the Tiptap Rich Editor preview.
+     */
+    public function tiptapAiDemo(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'prompt' => ['required', 'string', 'max:1000'],
+            'scope' => ['nullable', 'in:selection,document,insert'],
+            'content' => ['nullable', 'string', 'max:20000'],
+            'tools' => ['nullable', 'array'],
+            'tools.*' => ['string'],
+        ]);
+
+        $tools = $validated['tools'] ?? Tiptap::PRESETS['standard'];
+        $prompt = trim($validated['prompt']);
+        $contentHtml = trim((string) ($validated['content'] ?? ''));
+        $plainText = trim(strip_tags($contentHtml));
+        $lower = strtolower($prompt);
+
+        usleep(450000);
+
+        if ($lower === 'proofread' || $lower === 'fix grammar') {
+            $base = $plainText !== ''
+                ? ucfirst(preg_replace('/\s+/', ' ', $plainText) ?? $plainText)
+                : 'This paragraph has been reviewed for spelling, grammar, and punctuation.';
+            $base = preg_replace('/\bhai\b/i', 'Hi', $base) ?? $base;
+            if (! str_ends_with($base, '.') && ! str_ends_with($base, '!') && ! str_ends_with($base, '?')) {
+                $base .= '.';
+            }
+            $html = '<p>'.e($base).'</p>';
+        } elseif ($lower === 'improve writing') {
+            $base = $plainText !== ''
+                ? ucfirst(rtrim($plainText, '.')).' — crafted with clear, concise phrasing.'
+                : 'LazyUI Tiptap delivers a clean, extensible editing experience with strict server-side sanitization.';
+            $html = '<p>'.e($base).'</p>';
+        } elseif ($lower === 'make shorter') {
+            $words = preg_split('/\s+/', $plainText !== '' ? $plainText : 'LazyUI Tiptap simplifies rich-text editing in Laravel with PHP-controlled tools and built-in sanitization.') ?: [];
+            $short = implode(' ', array_slice($words, 0, max(3, (int) ceil(count($words) / 2))));
+            $html = '<p>'.e(rtrim($short, '.,;')).'.</p>';
+        } elseif ($lower === 'make longer') {
+            $existing = $contentHtml !== ''
+                ? $contentHtml
+                : '<p>LazyUI Tiptap pairs a distraction-free Simple Editor toolbar with PHP-controlled extensions.</p>';
+            $html = $existing.'<p>It also includes an inline AI Assistant dock with word-level diff review and strict server-side HTML sanitization.</p>';
+        } elseif ($lower === 'summarize') {
+            $html = '<h3>Summary</h3><ul><li><p>PHP-driven tool presets and allowlists.</p></li><li><p>Floating bottom AI dock with inline Accept / Reject diff review.</p></li><li><p>Automatic HTML sanitization via <code>Tiptap::sanitize()</code>.</p></li></ul>';
+        } elseif ($plainText !== '' && preg_match('/^(?:ubah|ganti|replace)\s+["\']?(.+?)["\']?\s+(?:jadi|menjadi|with|to)\s+["\']?(.+?)["\']?$/i', $prompt, $matches)) {
+            $updated = preg_replace('/'.preg_quote($matches[1], '/').'/i', $matches[2], $plainText, 1) ?? $plainText;
+            $html = '<p>'.e($updated).'</p>';
+        } else {
+            $html = ($contentHtml !== '' ? $contentHtml : '')
+                .'<p><strong>AI Draft</strong> (<em>'.e($prompt).'</em>): Connect <code>ai-url</code> to your Laravel AI SDK <code>agent()</code> endpoint in production.</p>';
+        }
+
+        return response()->json([
+            'html' => Tiptap::sanitize($html, tools: $tools),
         ]);
     }
 

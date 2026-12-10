@@ -12,8 +12,9 @@ $demoCode = <<<'BLADE'
         id="docs-tiptap-demo"
         name="content"
         label="Content"
-        hint="Try Heading dropdown, Highlight swatches, Link pill, + Add image block, Search, or Fullscreen."
+        hint="Try Heading dropdown, Highlight swatches, Link pill, + Add image block, AI Assistant, Search, or Fullscreen."
         upload-url="{{ route('docs.demo.tiptap.upload') }}"
+        ai-url="{{ route('docs.demo.tiptap.ai') }}"
         image-mode="both"
         :max-image-size="5"
         container="prose"
@@ -22,6 +23,82 @@ $demoCode = <<<'BLADE'
     </x-lazy::tiptap>
 </div>
 BLADE;
+
+$uploadBackendCode = <<<'PHP'
+// routes/web.php
+use App\Http\Controllers\EditorImageController;
+
+Route::post('/editor/upload-image', [EditorImageController::class, 'store'])
+    ->middleware('auth')
+    ->name('editor.upload-image');
+
+// app/Http/Controllers/EditorImageController.php
+namespace App\Http\Controllers;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class EditorImageController extends Controller
+{
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'image' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:5120'],
+        ]);
+
+        $path = $validated['image']->store('editor-images', 'public');
+
+        return response()->json([
+            'url' => '/storage/' . ltrim($path, '/'),
+        ]);
+    }
+}
+PHP;
+
+$aiBackendCode = <<<'PHP'
+// routes/web.php
+use App\Http\Controllers\EditorAiController;
+
+Route::post('/editor/ai', [EditorAiController::class, 'generate'])
+    ->middleware('auth')
+    ->name('editor.ai');
+
+// app/Http/Controllers/EditorAiController.php (Laravel AI SDK — composer require laravel/ai)
+namespace App\Http\Controllers;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use LazyUI\Support\Tiptap;
+use function Laravel\Ai\agent;
+
+class EditorAiController extends Controller
+{
+    public function generate(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'prompt' => ['required', 'string', 'max:1000'],
+            'scope' => ['required', 'in:selection,document,insert'],
+            'content' => ['nullable', 'string', 'max:20000'],
+            'tools' => ['nullable', 'array'],
+            'tools.*' => ['string'],
+        ]);
+
+        $tools = $validated['tools'] ?? Tiptap::PRESETS['standard'];
+
+        $response = agent(
+            instructions: Tiptap::aiSystemPrompt($tools),
+        )->prompt(json_encode([
+            'instruction' => $validated['prompt'],
+            'scope' => $validated['scope'],
+            'content' => $validated['content'] ?? null,
+        ], JSON_UNESCAPED_UNICODE));
+
+        return response()->json([
+            'html' => Tiptap::sanitize($response->text, tools: $tools),
+        ]);
+    }
+}
+PHP;
 @endphp
 
 <div class="space-y-8">
@@ -42,8 +119,9 @@ BLADE;
                 id="docs-tiptap-demo"
                 name="content"
                 label="Content"
-                hint="Try Heading dropdown, Highlight swatches, Link pill, + Add image block, Search, or Fullscreen."
+                hint="Try Heading dropdown, Highlight swatches, Link pill, + Add image block, AI Assistant, Search, or Fullscreen."
                 upload-url="{{ route('docs.demo.tiptap.upload') }}"
+                ai-url="{{ route('docs.demo.tiptap.ai') }}"
                 image-mode="both"
                 :max-image-size="5"
                 container="prose"
@@ -77,6 +155,40 @@ BLADE;
             </div>
         </div>
     </x-docs.preview>
+
+    <section id="example-image-upload-backend" class="scroll-mt-20 space-y-3">
+        <div>
+            <h3
+                data-docs-toc-heading
+                data-toc-id="example-image-upload-backend"
+                data-toc-label="Image Upload Backend"
+                data-toc-level="3"
+                class="text-base font-medium text-primary"
+            >Image Upload Backend (Laravel)</h3>
+            <p class="mt-0.5 text-sm text-secondary">
+                Receives <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">POST multipart/form-data</code> with <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">X-CSRF-TOKEN</code> using <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">upload-field</code> (default <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">image</code>) and returns <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">{ "url": "/storage/..." }</code>. Run <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">php artisan storage:link</code> once so public uploads are served.
+            </p>
+        </div>
+
+        <x-docs.code lang="php" :code="$uploadBackendCode" />
+    </section>
+
+    <section id="example-ai-assistant-backend" class="scroll-mt-20 space-y-3">
+        <div>
+            <h3
+                data-docs-toc-heading
+                data-toc-id="example-ai-assistant-backend"
+                data-toc-label="AI Assistant Backend"
+                data-toc-level="3"
+                class="text-base font-medium text-primary"
+            >AI Assistant Backend (Laravel AI SDK)</h3>
+            <p class="mt-0.5 text-sm text-secondary">
+                Backend-agnostic contract: receives <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">POST</code> JSON <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">{ prompt, scope, content, tools }</code> and returns <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">{ "html": "&lt;p&gt;...&lt;/p&gt;" }</code> (or <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">{ "text": "..." }</code> fallback). Use <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">Tiptap::aiSystemPrompt($tools)</code> so the model matches active editor tools, then sanitize with <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">Tiptap::sanitize()</code>.
+            </p>
+        </div>
+
+        <x-docs.code lang="php" :code="$aiBackendCode" />
+    </section>
 </div>
 
 <script>

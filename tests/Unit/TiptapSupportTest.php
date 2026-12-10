@@ -63,3 +63,40 @@ it('only allows html tags and styles matching enabled tools', function () {
         ->toContain('<img src="https://example.com/a.png" alt="ok" style="text-align: center">')
         ->toContain('<table>');
 });
+
+it('preserves safe language classes on code blocks during sanitization', function () {
+    $html = '<pre><code class="language-php">echo 1;</code></pre>'
+        .'<pre><code class="evil-class">echo 2;</code></pre>';
+
+    $clean = Tiptap::sanitize($html, tools: ['codeBlock']);
+    expect($clean)
+        ->toContain('<code class="language-php">echo 1;</code>')
+        ->not->toContain('evil-class');
+
+    $inlineOnly = Tiptap::sanitize($html, tools: ['code']);
+    expect($inlineOnly)
+        ->not->toContain('language-php')
+        ->toContain('<code>echo 1;</code>');
+});
+
+it('builds a context-aware ai system prompt from enabled tools', function () {
+    expect(Tiptap::ALL_TOOLS)->toContain('ai');
+    expect(Tiptap::resolveTools('standard'))->toContain('ai');
+
+    $minimalPrompt = Tiptap::aiSystemPrompt(tools: ['bold', 'italic', 'bulletList']);
+    expect($minimalPrompt)
+        ->toContain('<p>, <br>')
+        ->toContain('<strong>')
+        ->toContain('<em>')
+        ->toContain('<ul><li><p>...</p></li></ul>')
+        ->not->toContain('<h1>')
+        ->not->toContain('<table>')
+        ->not->toContain('language-slug');
+
+    $fullPrompt = Tiptap::aiSystemPrompt(preset: 'full');
+    expect($fullPrompt)
+        ->toContain('<h1>, <h2>, <h3>, <h4>')
+        ->toContain('data-type="taskList"')
+        ->toContain('<pre><code class="language-slug">')
+        ->toContain('<table>');
+});
