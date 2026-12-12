@@ -1,52 +1,92 @@
 @extends('templates.layouts.app')
 
-@section('title', 'User Details')
+@section('title', 'User details')
 
 @section('content')
-    <x-lazy::layout.container size="sm" class="space-y-6">
-        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-subtle/60 pb-5">
-            <div>
-                <a
-                    href="{{ route('templates.crud.index') }}"
-                    wire:navigate
-                    class="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-primary"
-                >
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m15 18-6-6 6-6" />
-                    </svg>
-                    Back to Users
-                </a>
+    @php
+        $recordCode = '#'.str_pad((string) $user->id, 4, '0', STR_PAD_LEFT);
+        $statusVariant = match ($user->status) {
+            'active' => 'success',
+            'pending' => 'warning',
+            'inactive' => 'danger',
+            default => 'default',
+        };
+    @endphp
 
-                <h1 class="text-xl font-semibold tracking-tight text-primary">User Details</h1>
-                <p class="mt-1 text-sm text-muted">Viewing record details for this user.</p>
-            </div>
+    <x-lazy::layout.container size="lg" class="space-y-6 pb-10">
+        <header class="space-y-3">
+            <x-lazy::breadcrumb>
+                <x-lazy::breadcrumb.item :href="route('templates.crud.index')" navigate>Users</x-lazy::breadcrumb.item>
+                <x-lazy::breadcrumb.item active>{{ $recordCode }}</x-lazy::breadcrumb.item>
+            </x-lazy::breadcrumb>
 
-            <x-lazy::button size="sm" :href="route('templates.crud.edit', $user)" wire:navigate>
-                Edit User
-            </x-lazy::button>
-        </div>
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-medium tracking-[-0.015em] text-primary">User details</h1>
+                    <p class="mt-1 text-sm text-secondary">Read-only overview of this member record</p>
+                </div>
 
-        <dl class="divide-y divide-subtle/60">
-            <div class="py-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                <dt class="text-sm font-medium text-muted">Name</dt>
-                <dd class="mt-1 text-sm text-primary sm:col-span-2 sm:mt-0">{{ $user->name ?? '—' }}</dd>
+                <div class="flex items-center gap-2.5">
+                    <span class="font-mono text-xs tabular-nums text-muted">{{ $recordCode }}</span>
+                    <x-lazy::badge :variant="$statusVariant" size="xs" dot>
+                        {{ ucfirst($user->status ?? 'active') }}
+                    </x-lazy::badge>
+                </div>
             </div>
-            <div class="py-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                <dt class="text-sm font-medium text-muted">Email</dt>
-                <dd class="mt-1 text-sm text-primary sm:col-span-2 sm:mt-0">{{ $user->email ?? '—' }}</dd>
-            </div>
-            <div class="py-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                <dt class="text-sm font-medium text-muted">Role</dt>
-                <dd class="mt-1 text-sm text-primary sm:col-span-2 sm:mt-0">{{ $user->role ?? '—' }}</dd>
-            </div>
-            <div class="py-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                <dt class="text-sm font-medium text-muted">Status</dt>
-                <dd class="mt-1 text-sm text-primary sm:col-span-2 sm:mt-0">{{ $user->status ?? '—' }}</dd>
-            </div>
-            <div class="py-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                <dt class="text-sm font-medium text-muted">Salary</dt>
-                <dd class="mt-1 text-sm text-primary sm:col-span-2 sm:mt-0">{{ $user->salary ?? '—' }}</dd>
-            </div>
-        </dl>
+        </header>
+
+        <x-lazy::card class="space-y-5">
+            <x-lazy::form.section
+                title="Profile"
+                description="Name and email displayed across the directory and audit logs."
+                aside
+                divided
+            >
+                <dl class="divide-y divide-subtle/50">
+                    <div class="py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm text-muted">Full name</dt>
+                        <dd class="mt-1 text-sm text-primary sm:col-span-2 sm:mt-0">{{ $user->name ?? '—' }}</dd>
+                    </div>
+                    <div class="py-3 last:pb-0 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm text-muted">Email address</dt>
+                        <dd class="mt-1 text-sm text-primary sm:col-span-2 sm:mt-0">{{ $user->email ?? '—' }}</dd>
+                    </div>
+                </dl>
+            </x-lazy::form.section>
+
+            <x-lazy::form.section
+                title="Role & compensation"
+                description="Access level, account state, and yearly base salary in USD."
+                aside
+            >
+                <dl class="divide-y divide-subtle/50">
+                    <div class="py-3 first:pt-0 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm text-muted">Role</dt>
+                        <dd class="mt-1 text-sm text-primary sm:col-span-2 sm:mt-0">{{ $user->role ?? '—' }}</dd>
+                    </div>
+                    <div class="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm text-muted">Status</dt>
+                        <dd class="mt-1 sm:col-span-2 sm:mt-0">
+                            <x-lazy::badge :variant="$statusVariant" size="sm" dot>
+                                {{ ucfirst($user->status ?? 'active') }}
+                            </x-lazy::badge>
+                        </dd>
+                    </div>
+                    <div class="py-3 last:pb-0 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt class="text-sm text-muted">Annual salary</dt>
+                        <dd class="mt-1 font-mono text-sm tabular-nums text-primary sm:col-span-2 sm:mt-0">${{ number_format((int) ($user->salary ?? 0)) }}/yr</dd>
+                    </div>
+                </dl>
+            </x-lazy::form.section>
+
+            <x-lazy::form.actions divided>
+                <x-lazy::button :href="route('templates.crud.index')" variant="ghost" wire:navigate>
+                    Back to users
+                </x-lazy::button>
+                <x-lazy::button :href="route('templates.crud.edit', $user)" wire:navigate>
+                    Edit user
+                </x-lazy::button>
+            </x-lazy::form.actions>
+        </x-lazy::card>
     </x-lazy::layout.container>
 @endsection

@@ -45,20 +45,25 @@ class CrudController extends Controller
             'password' => Str::random(24),
         ]));
 
+        $intent = $request->input('intent', 'exit');
+        $redirect = $intent === 'stay'
+            ? route('templates.crud.edit', $user)
+            : route('templates.crud.index');
+
         if ($request->expectsJson()) {
+            if ($request->hasSession()) {
+                $request->session()->flash('lazy-toast-success', 'User created successfully.');
+            }
+
             return response()->json([
                 'message' => 'User created successfully.',
+                'redirect' => $redirect,
                 'data' => $user,
             ], 201);
         }
 
-        if ($request->input('intent') === 'stay') {
-            return to_route('templates.crud.edit', $user)
-                ->with('status', 'User created successfully.');
-        }
-
-        return to_route('templates.crud.index')
-            ->with('status', 'User created successfully.');
+        return to_route($intent === 'stay' ? 'templates.crud.edit' : 'templates.crud.index', $intent === 'stay' ? $user : [])
+            ->with('lazy-toast-success', 'User created successfully.');
     }
 
     public function update(Request $request, User $user): JsonResponse|RedirectResponse
@@ -66,19 +71,27 @@ class CrudController extends Controller
         $validated = $request->validate($this->rules($user->id));
         $user->update($validated);
 
+        $intent = $request->input('intent', 'exit');
+        $redirect = $intent === 'stay' ? null : route('templates.crud.index');
+
         if ($request->expectsJson()) {
+            if ($redirect !== null && $request->hasSession()) {
+                $request->session()->flash('lazy-toast-success', 'User updated successfully.');
+            }
+
             return response()->json([
                 'message' => 'User updated successfully.',
+                'redirect' => $redirect,
                 'data' => $user,
             ]);
         }
 
-        if ($request->input('intent') === 'stay') {
-            return back()->with('status', 'User updated successfully.');
+        if ($intent === 'stay') {
+            return back()->with('lazy-toast-success', 'User updated successfully.');
         }
 
         return to_route('templates.crud.index')
-            ->with('status', 'User updated successfully.');
+            ->with('lazy-toast-success', 'User updated successfully.');
     }
 
     public function destroy(Request $request): JsonResponse|RedirectResponse
@@ -98,7 +111,7 @@ class CrudController extends Controller
         }
 
         return to_route('templates.crud.index')
-            ->with('status', "{$deleted} users deleted.");
+            ->with('lazy-toast-success', "{$deleted} users deleted.");
     }
 
     /**
@@ -110,7 +123,7 @@ class CrudController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($ignoreId)],
             'role' => ['required', 'string', 'max:60'],
-            'status' => ['required', Rule::in(['active', 'invited', 'suspended'])],
+            'status' => ['required', Rule::in(['active', 'pending', 'inactive'])],
             'salary' => ['required', 'integer', 'min:0'],
         ];
     }

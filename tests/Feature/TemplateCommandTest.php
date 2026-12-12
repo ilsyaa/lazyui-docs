@@ -50,6 +50,8 @@ it('generates a crud template with page views and idempotent routes', function (
         ->toContain('DataTables::eloquent(SampleWidget::query())->toJson()')
         ->toContain('public function destroy(Request $request): JsonResponse|RedirectResponse')
         ->toContain('$request->validate($this->rules())')
+        ->toContain("->with('lazy-toast-success'")
+        ->not->toContain("->with('status'")
         ->not->toContain('bulkDestroy')
         ->not->toContain('public function data()');
 

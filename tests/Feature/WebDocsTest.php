@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\File;
 
 it('renders the docs index page with all categories', function () {
@@ -118,7 +119,10 @@ it('renders the full-page crud template demos and supports user crud lifecycle',
 
     $this->get('/templates/crud/create')
         ->assertOk()
-        ->assertSee('Create User');
+        ->assertSee('Create user')
+        ->assertSee('data-ajax="true"', false)
+        ->assertSee('data-toast="each"', false)
+        ->assertSee('novalidate', false);
 
     $createdId = $this->postJson('/templates/crud', [
         'name' => 'LazyUI Demo User',
@@ -146,7 +150,7 @@ it('renders the full-page crud template demos and supports user crud lifecycle',
         'name' => 'LazyUI Demo User Updated',
         'email' => 'demo-crud-test-1@example.com',
         'role' => 'Manager',
-        'status' => 'invited',
+        'status' => 'pending',
         'salary' => 90000,
     ])->assertOk()
         ->assertJsonPath('data.name', 'LazyUI Demo User Updated')
@@ -175,4 +179,35 @@ it('renders the full-page crud template demos and supports user crud lifecycle',
     $this->deleteJson('/templates/crud', ['ids' => [$bulkOne, $bulkTwo]])
         ->assertOk()
         ->assertJsonPath('deleted', 2);
+
+    $redirectResponse = $this->post('/templates/crud', [
+        'name' => 'Toast Redirect User',
+        'email' => 'demo-crud-toast@example.com',
+        'role' => 'Engineer',
+        'status' => 'active',
+        'salary' => 80000,
+        'intent' => 'exit',
+    ]);
+
+    $redirectResponse
+        ->assertRedirect('/templates/crud')
+        ->assertSessionHas('lazy-toast-success', 'User created successfully.');
+
+    $toastUser = User::where('email', 'demo-crud-toast@example.com')->firstOrFail();
+
+    $this->followingRedirects()
+        ->put("/templates/crud/{$toastUser->id}", [
+            'name' => 'Toast Redirect User Updated',
+            'email' => 'demo-crud-toast@example.com',
+            'role' => 'Engineer',
+            'status' => 'active',
+            'salary' => 85000,
+            'intent' => 'stay',
+        ])
+        ->assertOk()
+        ->assertSee('data-lazy-toast-flash', false)
+        ->assertSee('User updated successfully.');
+
+    $this->deleteJson('/templates/crud', ['ids' => [$toastUser->id]])
+        ->assertOk();
 });

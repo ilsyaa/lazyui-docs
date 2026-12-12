@@ -89,13 +89,29 @@ it('renders form layout sub-components cleanly', function () {
 });
 
 it('renders ajax mode attributes and error container', function () {
-    $html = Blade::render('<x-lazy::form action="/api/posts" method="POST" ajax error-summary></x-lazy::form>');
+    $html = Blade::render('<x-lazy::form action="/api/posts" method="POST" ajax toast error-summary></x-lazy::form>');
 
     expect($html)
         ->toContain('data-ajax="true"')
+        ->toContain('data-toast="input"')
         ->toContain('data-error-summary="true"')
         ->toContain('data-lazy-form-errors')
         ->toContain('hidden');
+
+    $toastSummaryHtml = Blade::render('<x-lazy::form action="/api/posts" method="POST" ajax toast="summary"></x-lazy::form>');
+
+    expect($toastSummaryHtml)
+        ->toContain('data-toast="summary"');
+
+    $toastFirstHtml = Blade::render('<x-lazy::form action="/api/posts" method="POST" ajax toast="first"></x-lazy::form>');
+
+    expect($toastFirstHtml)
+        ->toContain('data-toast="first"');
+
+    $toastEachHtml = Blade::render('<x-lazy::form action="/api/posts" method="POST" ajax toast="each"></x-lazy::form>');
+
+    expect($toastEachHtml)
+        ->toContain('data-toast="each"');
 });
 
 it('serves the form documentation page and handles demo ajax endpoint', function () {

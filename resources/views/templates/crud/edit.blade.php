@@ -1,48 +1,61 @@
 @extends('templates.layouts.app')
 
-@section('title', 'Edit User')
+@section('title', 'Edit user')
 
 @section('content')
-    <x-lazy::layout.container size="sm" class="space-y-6">
-        <div class="border-b border-subtle/60 pb-5">
-            <a
-                href="{{ route('templates.crud.index') }}"
-                wire:navigate
-                class="mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-primary"
-            >
-                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                </svg>
-                Back to Users
-            </a>
+    @php
+        $recordCode = '#'.str_pad((string) $user->id, 4, '0', STR_PAD_LEFT);
+        $statusVariant = match ($user->status) {
+            'active' => 'success',
+            'pending' => 'warning',
+            'inactive' => 'danger',
+            default => 'default',
+        };
+    @endphp
 
-            <h1 class="text-xl font-semibold tracking-tight text-primary">Edit User</h1>
-            <p class="mt-1 text-sm text-muted">Update the details for this user.</p>
-        </div>
+    <x-lazy::layout.container size="lg" class="space-y-6 pb-10">
+        <header class="space-y-3">
+            <x-lazy::breadcrumb>
+                <x-lazy::breadcrumb.item :href="route('templates.crud.index')" navigate>Users</x-lazy::breadcrumb.item>
+                <x-lazy::breadcrumb.item :href="route('templates.crud.show', $user)" navigate>{{ $recordCode }}</x-lazy::breadcrumb.item>
+                <x-lazy::breadcrumb.item active>Edit</x-lazy::breadcrumb.item>
+            </x-lazy::breadcrumb>
 
-        <x-lazy::form
-            :action="route('templates.crud.update', $user)"
-            method="PUT"
-            disable-on-submit
-            error-summary
-            spacing="lg"
-        >
-            @include('templates.crud._form', ['user' => $user])
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-medium tracking-[-0.015em] text-primary">Edit user</h1>
+                    <p class="mt-1 text-sm text-secondary">Update profile identity, workspace role, and yearly compensation</p>
+                </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-subtle/60 pt-5">
-                <x-lazy::button size="sm" variant="ghost" :href="route('templates.crud.index')" wire:navigate>
-                    Cancel
-                </x-lazy::button>
-
-                <div class="flex flex-wrap items-center gap-2">
-                    <x-lazy::button size="sm" type="submit" name="intent" value="stay" variant="secondary">
-                        Save &amp; Stay
-                    </x-lazy::button>
-                    <x-lazy::button size="sm" type="submit" name="intent" value="exit">
-                        Save changes
-                    </x-lazy::button>
+                <div class="flex items-center gap-2.5">
+                    <span class="font-mono text-xs tabular-nums text-muted">{{ $recordCode }}</span>
+                    <x-lazy::badge :variant="$statusVariant" size="xs" dot>
+                        {{ ucfirst($user->status ?? 'active') }}
+                    </x-lazy::badge>
                 </div>
             </div>
-        </x-lazy::form>
+        </header>
+
+        <x-lazy::card>
+            <x-lazy::form
+                :action="route('templates.crud.update', $user)"
+                method="PUT"
+                ajax
+                toast="each"
+                novalidate
+                disable-on-submit
+            >
+                @include('templates.crud._form', ['user' => $user])
+
+                <x-lazy::form.actions divided>
+                    <x-lazy::button type="submit" name="intent" value="stay" variant="ghost">
+                        Save &amp; stay
+                    </x-lazy::button>
+                    <x-lazy::button type="submit" name="intent" value="exit">
+                        Save changes
+                    </x-lazy::button>
+                </x-lazy::form.actions>
+            </x-lazy::form>
+        </x-lazy::card>
     </x-lazy::layout.container>
 @endsection
